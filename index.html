@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 9.4 — Rondas ampliadas</title>
+<title>Fútbol Challenge 9.6 — Rondas ampliadas</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.4 · DIFICULTAD Y OPCIONES EQUILIBRADAS</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.6 · ESCALADA EQUITATIVA</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -73,7 +73,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  <div class="card muted" id="poolSummary" style="margin-top:14px">Banco ampliado: cargando…</div>
  <div class="sectionhead"><h2>Configuración</h2></div>
  <div class="card settings"><label for="difficulty" class="muted">Dificultad</label><select id="difficulty" class="select"><option value="progressive" selected>Escalada · fácil → imposible</option><option value="easy">Fácil fija</option><option value="normal">Normal fija</option><option value="hard">Difícil fija</option><option value="expert">Experto fijo</option><option value="impossible">IMPOSIBLE · solo especialistas</option></select><label for="roundCount" class="muted">Rondas</label><select id="roundCount" class="select"><option value="10">10 preguntas</option><option value="15">15 preguntas</option><option value="20">20 preguntas</option><option value="25">25 preguntas</option><option value="30">30 preguntas</option><option value="40">40 preguntas</option><option value="50">50 preguntas</option><option value="60">60 preguntas</option><option value="75">75 preguntas</option><option value="100">100 preguntas</option></select></div>
- <p class="muted" style="font-size:13px;margin-top:-8px">Escalada: empieza con una sola pregunta fácil, sube rápidamente a intermedias y reserva la mayor parte de la partida para preguntas difíciles y expertas. También puedes elegir una dificultad fija. Todos los modos son sin cronómetro.</p>
+ <p class="muted" style="font-size:13px;margin-top:-8px">Escalada: reparte las rondas en cinco bloques equilibrados, de fácil a imposible. En 50 rondas tendrás 10 preguntas por nivel. Si un nivel no tiene suficientes preguntas, se completa con el nivel más cercano, sin adelantar preguntas imposibles. También puedes elegir una dificultad fija. Todos los modos son sin cronómetro.</p>
  <div class="sectionhead"><h2>¿Cómo funcionan los puntos?</h2></div><div class="card muted"><b style="color:var(--text)">🟢 Fácil: 100 puntos.</b><br><b style="color:var(--text)">🟡 Intermedio: 200 puntos.</b><br><b style="color:var(--text)">🔴 Difícil: 300 puntos.</b><br><b style="color:var(--text)">🟣 Experto: 400 puntos.<br><b style="color:var(--text)">🟣 Imposible: 500 puntos.</b><br>🔥 Bonus de racha: +25 por cada acierto consecutivo después del primero, hasta +150 por pregunta.<br>⭐ Comodín doble puntos: duplica los puntos base de una respuesta correcta.<br>❌ Respuesta incorrecta: 0 puntos y se reinicia la racha. No hay cronómetro.<br><span style="color:var(--text)">En modo Escalada, las preguntas avanzan hasta Imposible. Imposible solo usa preguntas de nivel especialista y no incluye comodines.</span></div>
 
 
@@ -301,18 +301,37 @@ function questionDifficulty(m,item){
 }
 
 function takeProgressive(scored,needed){
+ // Cinco tramos equilibrados y en orden: 50 rondas = 10 por nivel.
+ // Nunca rellenar los primeros tramos con preguntas imposibles: si falta
+ // contenido de un nivel, se toma del nivel vecino más cercano.
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
- // Reparto equitativo entre cinco niveles: 50 rondas = 10 por nivel,
- // 25 = 5 por nivel, 15 = 3 por nivel, etc. Los sobrantes se asignan
- // empezando por los niveles más accesibles para mantener una progresión natural.
  const base=Math.floor(needed/5),remainder=needed%5;
- const counts=Array.from({length:5},(_,i)=>base+(i<remainder?1:0));
- const selected=[];
- const take=(rank,count)=>{const picked=groups[rank].splice(0,count);selected.push(...picked);return picked.length;};
- for(let rank=1;rank<=5;rank++)take(rank,counts[rank-1]);
- let missing=needed-selected.length;
- for(const rank of [5,4,3,2,1]){if(missing<=0)break;missing-=take(rank,missing);}
- return selected.sort((a,b)=>a.rank-b.rank).map(x=>x.item);
+ const quotas=Array.from({length:5},(_,i)=>base+(i<remainder?1:0));
+ const selectedByRank={1:[],2:[],3:[],4:[],5:[]};
+ const take=(rank,count)=>groups[rank].splice(0,count);
+ for(let rank=1;rank<=5;rank++)selectedByRank[rank]=take(rank,quotas[rank-1]);
+ // Redistribuir faltantes solo desde el nivel más cercano, no desde el extremo opuesto.
+ for(let target=1;target<=5;target++){
+  let missing=quotas[target-1]-selectedByRank[target].length;
+  if(!missing)continue;
+  const donors=Array.from({length:4},(_,i)=>i+1).flatMap(distance=>{
+   const lower=target-distance,upper=target+distance;
+   const valid=[];
+   if(target<=2){if(upper<=5)valid.push(upper);if(lower>=1)valid.push(lower);}
+   else if(target>=4){if(lower>=1)valid.push(lower);if(upper<=5)valid.push(upper);}
+   else {if(lower>=1)valid.push(lower);if(upper<=5)valid.push(upper);}
+   return valid;
+  });
+  for(const donor of donors){
+   if(missing<=0)break;
+   const borrowed=take(donor,missing);
+   selectedByRank[target].push(...borrowed);
+   missing-=borrowed.length;
+  }
+ }
+ // Si el banco completo no alcanza, devolver solo las preguntas disponibles,
+ // manteniendo bloques ordenados de menor a mayor dificultad.
+ return [1,2,3,4,5].flatMap(rank=>selectedByRank[rank]).map(x=>x.item);
 }
 function applyDifficulty(m,pool,needed=1){
  const level=difficultyLevel();
