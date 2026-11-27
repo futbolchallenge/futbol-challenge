@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 9.1 — Rondas ampliadas</title>
+<title>Fútbol Challenge 9.2 — Rondas ampliadas</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.1 · RONDAS AMPLIADAS</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.2 · ¿QUIÉN SOY? CORREGIDO</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -494,21 +494,55 @@ function whoNation(name){
  for(const [nation,names] of Object.entries(WHO_OPTION_POOLS))if(names.includes(name))return nation;
  return null;
 }
-function buildWhoOptions(answer){
- const nation=whoNation(answer);
- const pool=nation?(WHO_OPTION_POOLS[nation]||[]):[];
- let distractors=shuffle([...new Set(pool.filter(name=>name!==answer))]).slice(0,3);
+// Nacionalidades corregidas para evitar que una misma pista describa varias opciones.
+Object.assign(WHO_NATION,{
+ 'Henrik Larsson':'suecia','Eden Hazard':'belgica','Tony Yeboah':'ghana',
+ 'Predrag Mijatović':'montenegro','Dejan Savićević':'montenegro',
+ 'Jari Litmanen':'finlandia','Marek Mintál':'eslovaquia',
+ 'Mário Basler':'alemania','Andreas Möller':'alemania','Stefan Effenberg':'alemania',
+ 'Frank Lampard':'inglaterra','Steven Gerrard':'inglaterra','John Terry':'inglaterra',
+ 'Rio Ferdinand':'inglaterra','Harry Kane':'inglaterra','Franck Ribéry':'francia',
+ 'Nicolas Anelka':'francia','Kevin De Bruyne':'belgica','Yaya Touré':'costa de marfil',
+ 'Didier Zokora':'costa de marfil','Samuel Eto’o':'camerun','Sadio Mané':'senegal',
+ 'Nihat Kahveci':'turquia','Robert Lewandowski':'polonia','Erling Haaland':'noruega',
+ 'Gareth Bale':'gales','Xherdan Shaqiri':'suiza','Milan Baroš':'republica checa',
+ 'Dado Pršo':'croacia','Savo Milošević':'serbia','Claudio Pizarro':'peru',
+ 'Dimitar Berbatov':'bulgaria','Peter Schmeichel':'dinamarca','Riyad Mahrez':'argelia',
+ 'Gonzalo Higuaín':'argentina','Carlos Tévez':'argentina','Javier Saviola':'argentina',
+ 'Javier Mascherano':'argentina','Roberto Firmino':'brasil','Dani Alves':'brasil',
+ 'Kaká':'brasil','Rivaldo':'brasil','Ruud van Nistelrooy':'paises bajos',
+ 'Arjen Robben':'paises bajos','Robin van Persie':'paises bajos','Johan Cruyff':'paises bajos',
+ 'Zinedine Zidane':'francia','Lilian Thuram':'francia','Thierry Henry':'francia'
+});
+function buildWhoOptions(answer, clues=[]){
+ const clueText=(Array.isArray(clues)?clues.join(' '):String(clues||'')).toLowerCase();
+ const adjectiveNation={
+  'neerlandés':'paises bajos','neerlandesa':'paises bajos','holandés':'paises bajos','holandesa':'paises bajos',
+  'francés':'francia','francesa':'francia','inglés':'inglaterra','inglesa':'inglaterra',
+  'alemán':'alemania','alemana':'alemania','español':'españa','española':'españa',
+  'italiano':'italia','italiana':'italia','brasileño':'brasil','brasileña':'brasil',
+  'argentino':'argentina','argentina':'argentina','portugués':'portugal','portuguesa':'portugal',
+  'belga':'belgica','sueco':'suecia','sueca':'suecia','croata':'croacia','uruguayo':'uruguay',
+  'colombiano':'colombia','colombiana':'colombia','mexicano':'mexico','mexicana':'mexico',
+  'camerunés':'camerun','senegalés':'senegal','ghanés':'ghana','nigeriano':'nigeria',
+  'japonés':'japon','japonesa':'japon','coreano':'corea del sur','coreana':'corea del sur'
+ };
+ const clueNation=Object.entries(adjectiveNation).find(([word])=>new RegExp('\\b'+word+'\\b','i').test(clueText))?.[1];
+ const nation=clueNation||whoNation(answer);
+ const allNames=[...new Set(Object.values(WHO_OPTION_POOLS).flat())];
+ const answerTier=questionDifficultyLegacy('who',[answer]);
+ let candidates=allNames.filter(n=>n!==answer&&whoNation(n)&&(!nation||whoNation(n)!==nation));
+ // En IMPOSIBLE/EXPERTO se priorizan futbolistas de dificultad equivalente para que no haya distractores regalados.
+ const sameTier=candidates.filter(n=>questionDifficultyLegacy('who',[n])===answerTier);
+ const nearTier=candidates.filter(n=>Math.abs(questionDifficultyLegacy('who',[n])-answerTier)<=1);
+ const ordered=shuffle(sameTier.length>=3?sameTier:nearTier.length>=3?nearTier:candidates);
+ const distractors=[]; const usedNations=new Set();
+ // Evita que las tres alternativas falsas pertenezcan al mismo país: aumenta la plausibilidad y variedad.
+ for(const name of ordered){const n=whoNation(name);if(!distractors.includes(name)&&!usedNations.has(n)){distractors.push(name);usedNations.add(n);}if(distractors.length===3)break;}
+ // Nunca degradar a opciones que compartan la nacionalidad indicada por las pistas.
  if(distractors.length<3){
-  const regional={
-   europa:['croacia','serbia','montenegro','macedonia','rumania','bulgaria','republica checa','eslovaquia','suiza','georgia','finlandia','turquia','paises bajos','alemania','inglaterra','españa','francia','italia','portugal','dinamarca','gales','belgica','polonia','noruega'],
-   africa:['nigeria','ghana','costa de marfil','camerun','argelia','mali','marruecos','egipto'],
-   asia:['japon','corea del sur','iran','arabia saudita'],
-   america:['argentina','brasil','uruguay','colombia','chile']
-  };
-  const region=Object.entries(regional).find(([r,nations])=>nations.includes(nation))?.[0];
-  const candidates=region?regional[region].flatMap(n=>WHO_OPTION_POOLS[n]||[]):Object.values(WHO_OPTION_POOLS).flat();
-  const fallback=shuffle([...new Set(candidates.filter(name=>name!==answer&&!distractors.includes(name)))]);
-  distractors=[...distractors,...fallback.slice(0,3-distractors.length)];
+  const backup=shuffle(allNames.filter(n=>n!==answer&&!distractors.includes(n)&&whoNation(n)&&(!nation||whoNation(n)!==nation)));
+  for(const name of backup){const n=whoNation(name);if(!usedNations.has(n)){distractors.push(name);usedNations.add(n);}if(distractors.length===3)break;}
  }
  return shuffle([answer,...distractors]).map(name=>({label:name,correct:name===answer}));
 }
@@ -578,7 +612,7 @@ function toDuelQuestion(m,raw){
   return {sourceMode:m,raw,category:'PISTA DE CLUB',prompt:raw[1],clues:[],image:null,options:buildBadgeOptions(raw[0]),explanation:'El club correcto es '+raw[0]+'.'};
  }
  if(m==='photo')return {sourceMode:m,raw,category:raw[1]==='player'?'FOTOGRAFÍA DE FUTBOLISTA':'ESCUDO DE CLUB',prompt:raw[2],clues:[],image:{src:raw[3],alt:raw[1]==='player'?'Fotografía de futbolista':'Escudo de club',credit:raw[7]},options:shuffle(raw[5].map(v=>({label:v,correct:v===raw[4]}))),explanation:raw[6]};
- if(m==='who')return {sourceMode:m,raw,category:'TRES PISTAS Y UN FUTBOLISTA',prompt:'¿Quién soy?',clues:raw[1],image:null,options:(Array.isArray(raw[3])?shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))):buildWhoOptions(raw[0])),explanation:raw[2],hint:'Cada pista aporta un dato verificable de la trayectoria del futbolista.'};
+ if(m==='who')return {sourceMode:m,raw,category:'TRES PISTAS Y UN FUTBOLISTA',prompt:'¿Quién soy?',clues:raw[1],image:null,options:buildWhoOptions(raw[0],raw[1]),explanation:raw[2],hint:'Cada pista aporta un dato verificable de la trayectoria del futbolista.'};
  if(m==='stats')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:v,correct:i===raw[3]})),explanation:raw[4],hint:raw[5]||'Compara el dato exacto que pide la pregunta.'};
  if(m==='jersey')return {sourceMode:m,raw,category:'CAMISETA / IDENTIDAD',prompt:raw[1],clues:[],image:null,pattern:raw[2],options:shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))),explanation:raw[4],hint:raw[5]||'Fíjate en los colores y el patrón.'};
 }
