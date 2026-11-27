@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 9.3 — Rondas ampliadas</title>
+<title>Fútbol Challenge 9.4 — Rondas ampliadas</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.3 · DISTRACTORES CONTEXTUALES</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.4 · DIFICULTAD Y OPCIONES EQUILIBRADAS</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -266,7 +266,36 @@ function questionDifficultyLegacy(m,item){
  }
  return 3;
 }
+// Escala de reconocimiento para ¿Quién soy?: la dificultad no debe depender de
+// nombres marginales. Se conservan futbolistas conocidos y se aumenta la precisión
+// de las pistas, no la rareza del protagonista.
+const WHO_RECOGNITION_TIERS={
+ 1:[
+  'Lionel Messi','Cristiano Ronaldo','Pelé','Diego Maradona','Zinedine Zidane','Ronaldinho','Neymar','Kylian Mbappé','Erling Haaland','Johan Cruyff','Thiago Silva','Robert Lewandowski','Timo Werner','Willian','Bernardo Silva','Paulo Dybala','Rafael Leão','Christian Pulisic','Kyle Walker','Marcus Rashford'
+ ],
+ 2:[
+  'Andrés Iniesta','Xavi Hernández','Thierry Henry','Ronaldo Nazário','Luis Suárez','Luka Modrić','Karim Benzema','Mohamed Salah','Sergio Ramos','David Beckham','Wayne Rooney','Gianluigi Buffon','Iker Casillas','Andrea Pirlo','Didier Drogba','Robert Lewandowski','Zlatan Ibrahimović','Ángel Di María','Kaká','Roberto Carlos','Francesco Totti','Samuel Eto’o','Arjen Robben','Robin van Persie','Luis Figo','Gareth Bale','Eden Hazard','Kevin De Bruyne','Sadio Mané','Son Heung-min','Virgil van Dijk','Keisuke Honda','Jan Koller','Cafu','Luis Muriel','Ezequiel Lavezzi','Marco Verratti','Wilfried Zaha','Ashley Young','Nicolò Barella','Piotr Zielinski','Iago Aspas','Alexis Sánchez','Arturo Vidal','Mario Mandžukić','Dani Alves','Gabriel Jesus','Diogo Jota','Jack Grealish','Lautaro Martínez'
+ ],
+ 3:[
+  'David Villa','Fernando Torres','Xabi Alonso','Cesc Fàbregas','Gerard Piqué','Sergio Busquets','David Silva','Fernando Morientes','Hernán Crespo','Juan Román Riquelme','Carlos Tévez','Javier Mascherano','Radamel Falcao','James Rodríguez','Carlos Valderrama','Freddy Rincón','Faustino Asprilla','Iván Córdoba','Mario Yepes','Hugo Sánchez','Rafael Márquez','Diego Forlán','Edinson Cavani','Pavel Nedvěd','Ruud van Nistelrooy','Bastian Schweinsteiger','Philipp Lahm','Michael Ballack','Franz Beckenbauer','Lothar Matthäus','Marco Reus','Manuel Neuer','Miroslav Klose','Thomas Müller','Toni Kroos','Mesut Özil','Franck Ribéry','Patrick Vieira','Lilian Thuram','Marcel Desailly','Claude Makélélé','Eric Cantona','Didier Deschamps','Robert Pirès','Youri Djorkaeff','Zlatan Ibrahimović','Henrik Larsson','Dennis Bergkamp','Clarence Seedorf','Edgar Davids','Patrick Kluivert','Ruud Gullit','Marco van Basten','Frank Rijkaard','Dani Alves','Cafu','Rivaldo','Juninho Pernambucano','Adriano','Roberto Firmino','Yaya Touré','Michael Essien','Jay-Jay Okocha','Nwankwo Kanu','Park Ji-sung','Shinji Kagawa','Hidetoshi Nakata','Gheorghe Hagi','Cristian Chivu','Dejan Stanković','Nemanja Vidić','Siniša Mihajlović','Dejan Savićević','Predrag Mijatović','Davor Šuker','Robert Prosinečki','Ivan Rakitić','Mario Mandžukić','Ivan Perišić','Goran Pandev','Dimitar Berbatov','Hristo Stoichkov','Andriy Shevchenko','Rui Costa','Deco','Pepe','João Moutinho','Ricardo Quaresma','Nani','Bruno Fernandes','Bernardo Silva','Antoine Griezmann','Olivier Giroud','Paul Pogba','N’Golo Kanté','Raphaël Varane','Antoine Griezmann','Harry Kane','Raheem Sterling','John Terry','Rio Ferdinand','Steven Gerrard','Frank Lampard','Ashley Cole','Paul Scholes','Roy Keane','Ryan Giggs','Alan Shearer','Michael Owen','Peter Schmeichel','Gianfranco Zola','Didier Zokora','Claudio Pizarro','Paolo Guerrero','Alexis Sánchez','Arturo Vidal','Marcelo Salas','Iván Zamorano','Enner Valencia','Radamel Falcao','Mario Balotelli','Vincent Kompany','Luis Fabiano','Alex Song','Shaun Wright-Phillips','Robbie Keane','David Alaba','Hatem Ben Arfa','Dusan Tadic','Lucas Leiva','Roque Santa Cruz','Emile Heskey','Moussa Sissoko','Hakim Ziyech','Trent Alexander-Arnold','Jadon Sancho','Memphis Depay','Lautaro Martínez','Alexis Mac Allister'
+ ],
+ 4:[
+  'Gianluca Zambrotta','Fabio Cannavaro','Alessandro Del Piero','Filippo Inzaghi','Gennaro Gattuso','Daniele De Rossi','Andrea Barzagli','Leonardo Bonucci','Giorgio Chiellini','Mauro Camoranesi','Antonio Di Natale','Christian Vieri','Alessandro Nesta','Paolo Maldini','Franco Baresi','Roberto Baggio','Demetrio Albertini','David Trezeguet','Claude Makélélé','William Gallas','Bacary Sagna','Patrice Evra','Samir Nasri','Franck Ribéry','Bixente Lizarazu','Emmanuel Petit','Sylvain Wiltord','Jérôme Rothen','Michael Carrick','Jermain Defoe','Peter Crouch','Joe Cole','David Seaman','Sol Campbell','Gary Neville','Jamie Carragher','Dirk Kuyt','Wesley Sneijder','Rafael van der Vaart','Mark van Bommel','Arjen Robben','Dirk Kuyt','John Arne Riise','Henrik Larsson','Freddie Ljungberg','Gilberto Silva','Robert Ljungberg','Juninho Paulista','Juninho Pernambucano','Diego','Diego Milito','Esteban Cambiasso','Javier Zanetti','Walter Samuel','Juan Sebastián Verón','Pablo Aimar','Javier Saviola','Gabriel Batistuta','Ariel Ortega','Juan Sebastián Verón','Mario Kempes','Enzo Francescoli','Álvaro Recoba','Diego Lugano','Diego Godín','Diego Simeone','Fernando Redondo','Juan Sebastián Verón','Rivaldo','Dida','Lúcio','Maicon','Zé Roberto','Gilberto Silva','Robinho','Luisão','Ricardo Carvalho','Maniche','Simão Sabrosa','Deco','Costinha','Pauleta','David Albelda','Gaizka Mendieta','Vicente Rodríguez','Juan Mata','Santi Cazorla','Joaquín Sánchez','David Silva','Mikel Arteta','Yaya Touré','Kolo Touré','Michael Essien','John Obi Mikel','Florent Malouda','Salomon Kalou','Samuel Eto’o','Jay-Jay Okocha','George Weah','Abedi Pelé','Tony Yeboah','Moussa Dembélé','Shinji Ono','Shunsuke Nakamura','Hidetoshi Nakata','Keisuke Honda','Cha Bum-kun','Ali Daei','Hakan Şükür','Nihat Kahveci','Jari Litmanen','Marek Hamšík','Marek Mintál','Pavel Nedvěd','Tomáš Rosický','Petr Čech','Jan Koller','Milan Baroš','Dado Pršo','Savo Milošević','Darko Pančev','Dragan Stojković','Gheorghe Hagi','Adrian Mutu','Cristian Chivu','Shota Arveladze','Andriy Shevchenko','Serhiy Rebrov','Henrik Larsson','Ramires','Johan Micoud','Nolberto Solano','Steve McManaman','Claudio Reyna','Mousa Dembélé','Jermaine Pennant','Tuncay Şanlı','Shaun Maloney','Andreas Ivanschitz','Niko Kranjčar','Fabio Quagliarella','Antonio Di Natale','Shay Given','Sami Hyypiä','Kasper Schmeichel','Luisão','Ricardo Quaresma','Marek Hamšík'
+ ],
+ 5:[
+  // El modo imposible sigue usando nombres reconocibles: la dificultad procede
+  // de pistas de temporada/estadística muy concretas y de opciones cercanas.
+  'Zinedine Zidane','Thierry Henry','Ronaldo Nazário','Ronaldinho','Kaká','Andrea Pirlo','Francesco Totti','Alessandro Del Piero','Gianluigi Buffon','Iker Casillas','Carles Puyol','Xabi Alonso','David Villa','Fernando Torres','Steven Gerrard','Frank Lampard','Wayne Rooney','Didier Drogba','Samuel Eto’o','Arjen Robben','Wesley Sneijder','Luka Modrić','Luis Suárez','Sergio Agüero','Ángel Di María','Carlos Tévez','Hernán Crespo','Juan Román Riquelme','Radamel Falcao','James Rodríguez','Yaya Touré','Michael Essien','Franck Ribéry','Bastian Schweinsteiger','Philipp Lahm','Miroslav Klose','Pavel Nedvěd','Andriy Shevchenko','Henrik Larsson','Dennis Bergkamp','Gianluca Zambrotta','Keisuke Honda','Santi Cazorla','Michael Carrick'
+ ]
+};
+const WHO_RECOGNITION=new Map();
+for(const [tier,names] of Object.entries(WHO_RECOGNITION_TIERS))for(const name of names){
+ const key=name.toLocaleLowerCase('es');
+ WHO_RECOGNITION.set(key,Number(tier));
+}
+function whoRecognitionRank(name){return WHO_RECOGNITION.get(String(name||'').toLocaleLowerCase('es'))||0;}
 function questionDifficulty(m,item){
+ if(m==='who')return whoRecognitionRank(item?.[0]);
  if(item&&Number.isInteger(item[item.length-1])&&item[item.length-1]>=1&&item[item.length-1]<=5)return item[item.length-1];
  return questionDifficultyLegacy(m,item);
 }
@@ -287,7 +316,7 @@ function takeProgressive(scored,needed){
 }
 function applyDifficulty(m,pool,needed=1){
  const level=difficultyLevel();
- const scored=pool.map(item=>({item,rank:questionDifficulty(m,item)}));
+ const scored=pool.map(item=>({item,rank:questionDifficulty(m,item)})).filter(x=>m!=='who'||x.rank>0);
  if(level==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
@@ -302,7 +331,7 @@ function rankForEntry(entry){
  return entry.raw?questionDifficulty(entry.m,entry.raw):questionDifficulty(entry.sourceMode,entry.raw);
 }
 function selectEntriesForSession(entries,needed){
- const scored=entries.map(entry=>({item:entry,rank:questionDifficulty(entry.m,entry.raw)}));
+ const scored=entries.map(entry=>({item:entry,rank:questionDifficulty(entry.m,entry.raw)})).filter(x=>x.item.m!=='who'||x.rank>0);
  if(difficultyLevel()==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
@@ -532,43 +561,34 @@ function buildWhoOptions(answer, clues=[], sourceOptions=[]){
  };
  const clueNation=Object.entries(adjectiveNation).find(([word])=>new RegExp('\\b'+word+'\\b','i').test(clueText))?.[1];
  const nation=clueNation||whoNation(answer);
- // Primera elección: distractores curados por el dataset para esa misma pista/contexto
- // (mismo club, competición y temporada). Evita alternativas absurdas por época o trayectoria.
- let contextual=Array.isArray(sourceOptions)?sourceOptions.filter(n=>typeof n==='string'&&n.trim()&&n!==answer):[];
- contextual=[...new Set(contextual)];
- // Si la pista revela nacionalidad, nunca conservar otra opción que también la cumpla.
- if(nation)contextual=contextual.filter(n=>whoNation(n)!==nation);
- let distractors=contextual.slice(0,3);
- // Si faltan alternativas contextuales, completar con futbolistas reconocibles y de perfil
- // parecido; no recurrir a nombres marginales solo para llenar los cuatro huecos.
- if(distractors.length<3){
-  const known=[
-   'Zinedine Zidane','Thierry Henry','Karim Benzema','Lilian Thuram','Patrick Vieira','Robert Pirès',
-   'David Beckham','Wayne Rooney','Steven Gerrard','Frank Lampard','John Terry','Rio Ferdinand',
-   'Andrés Iniesta','Xavi Hernández','Sergio Ramos','David Villa','Fernando Torres','Xabi Alonso',
-   'Ronaldo Nazário','Ronaldinho','Kaká','Rivaldo','Roberto Carlos','Cafu','Neymar',
-   'Lionel Messi','Diego Maradona','Ángel Di María','Juan Román Riquelme','Hernán Crespo',
-   'Gianluigi Buffon','Andrea Pirlo','Paolo Maldini','Francesco Totti','Alessandro Del Piero',
-   'Cristiano Ronaldo','Luís Figo','Deco','Luka Modrić','Davor Šuker','Ivan Rakitić',
-   'Johan Cruyff','Dennis Bergkamp','Arjen Robben','Robin van Persie','Ruud van Nistelrooy',
-   'Franz Beckenbauer','Lothar Matthäus','Philipp Lahm','Bastian Schweinsteiger','Michael Ballack',
-   'Didier Drogba','Yaya Touré','Samuel Eto’o','Luis Suárez','Diego Forlán','Radamel Falcao',
-   'Carlos Valderrama','James Rodríguez','Hugo Sánchez','Rafael Márquez','Park Ji-sung','Son Heung-min'
-  ];
-  const used=new Set([answer,...distractors]);
-  let pool=known.filter(n=>!used.has(n)&&(!nation||whoNation(n)!==nation));
-  // Preferir futbolistas con una categoría de reconocimiento similar al objetivo.
-  const targetTier=questionDifficultyLegacy('who',[answer]);
-  const same=pool.filter(n=>questionDifficultyLegacy('who',[n])===targetTier);
-  pool=shuffle(same.length>=3-distractors.length?same:pool);
-  for(const n of pool){if(!distractors.includes(n))distractors.push(n);if(distractors.length===3)break;}
+ const tier=whoRecognitionRank(answer)||3;
+ const used=new Set([answer]);
+ const candidates=[];
+ // Primero aprovecha los distractores originales, pero solo si también son nombres
+ // reconocibles y de un nivel parecido. No se aceptan desconocidos por compartir club.
+ if(Array.isArray(sourceOptions))for(const name of sourceOptions){
+  if(typeof name!=='string'||!name.trim()||used.has(name))continue;
+  const r=whoRecognitionRank(name);
+  if(!r||Math.abs(r-tier)>1)continue;
+  if(nation&&whoNation(name)===nation)continue;
+  candidates.push(name);used.add(name);
  }
- // Último recurso: el pool amplio, siempre excluyendo cualquier respuesta que contradiga la pista.
- if(distractors.length<3){
-  const all=[...new Set(Object.values(WHO_OPTION_POOLS).flat())].filter(n=>n!==answer&&!distractors.includes(n)&&(!nation||whoNation(n)!==nation));
-  for(const n of shuffle(all)){distractors.push(n);if(distractors.length===3)break;}
+ // Completar con figuras reconocibles de nivel próximo, evitando respuestas obvias
+ // por nacionalidad y evitando recurrir a futbolistas de relleno.
+ const pool=Object.values(WHO_RECOGNITION_TIERS).flat()
+  .filter(name=>!used.has(name)&&(!nation||whoNation(name)!==nation))
+  .sort((a,b)=>Math.abs(whoRecognitionRank(a)-tier)-Math.abs(whoRecognitionRank(b)-tier));
+ for(const name of shuffle(pool)){
+  if(candidates.length>=3)break;
+  if(!used.has(name)){candidates.push(name);used.add(name);}
  }
- return shuffle([answer,...distractors.slice(0,3)]).map(name=>({label:name,correct:name===answer}));
+ // Si la pista nacional impide reunir tres opciones válidas, relajamos solo la
+ // proximidad de nivel, nunca la unicidad de la nacionalidad.
+ if(candidates.length<3){
+  const fallback=shuffle(Object.values(WHO_RECOGNITION_TIERS).flat().filter(name=>!used.has(name)&&(!nation||whoNation(name)!==nation)));
+  for(const name of fallback){if(candidates.length>=3)break;candidates.push(name);used.add(name);}
+ }
+ return shuffle([answer,...candidates.slice(0,3)]).map(name=>({label:name,correct:name===answer}));
 }
 
 const CLUB_OPTION_GROUPS={
@@ -699,8 +719,8 @@ function start(m){
  $('modeName').textContent=({quiz:'TRIVIA FUTBOLERA',career:'JUGADOR MISTERIOSO',vf:'VERDADERO O FALSO',badge:'DETECTIVE DE CLUBES',photo:'OJO DE HALCÓN',who:'¿QUIÉN SOY?',stats:'DUELO DE ESTADÍSTICAS',jersey:'ADIVINA LA CAMISETA'})[m];
  const notice=$('cycleNotice');
  if(resetBank)notice.textContent='¡Has completado este banco! Comienza una nueva vuelta.';
- else if(items.length<wanted)notice.textContent=`Nivel ${difficultyConfig().label}: solo hay ${items.length} preguntas de este nivel disponibles en este minijuego. No se rellenan con preguntas más fáciles.`;
- else notice.textContent=`Nivel ${difficultyConfig().label}: ${items.length} preguntas seleccionadas según la dificultad. No se mezclan preguntas fáciles en el nivel experto.`;
+ else if(items.length<wanted)notice.textContent=`Nivel ${difficultyConfig().label}: hay ${items.length} preguntas de calidad disponibles para este minijuego. Se prioriza la calidad antes que rellenar con futbolistas poco reconocibles.`;
+ else notice.textContent=`Nivel ${difficultyConfig().label}: ${items.length} preguntas con progresión equilibrada y futbolistas reconocibles.`;
  notice.classList.remove('hidden');render();
 }
 function render(){
