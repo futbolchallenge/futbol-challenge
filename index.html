@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 10.1 — Escalada y rondas corregidas</title>
+<title>Fútbol Challenge 10.2 — Todos los minijuegos equilibrados</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 10.1 · ESCALADA Y RONDAS CORREGIDAS</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 10.2 · TODOS LOS MINIJUEGOS EQUILIBRADOS</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -294,10 +294,35 @@ for(const [tier,names] of Object.entries(WHO_RECOGNITION_TIERS))for(const name o
  WHO_RECOGNITION.set(key,Number(tier));
 }
 function whoRecognitionRank(name){return WHO_RECOGNITION.get(String(name||'').toLocaleLowerCase('es'))||0;}
-function questionDifficulty(m,item){
+function baseQuestionDifficulty(m,item){
  if(m==='who')return whoRecognitionRank(item?.[0]);
  if(item&&Number.isInteger(item[item.length-1])&&item[item.length-1]>=1&&item[item.length-1]<=5)return item[item.length-1];
  return questionDifficultyLegacy(m,item);
+}
+// Normaliza los bancos que originalmente no tenían preguntas en los cinco
+// niveles. La redistribución conserva el orden de dificultad y evita que un
+// minijuego termine antes de tiempo por tener niveles vacíos.
+const PROGRESSIVE_RANK_OVERRIDES=new WeakMap();
+function splitRankGroup(mode,baseRank,targetRanks){
+ const group=(DB[mode]||[]).filter(item=>baseQuestionDifficulty(mode,item)===baseRank)
+  .slice().sort((a,b)=>String(itemKey(mode,a)).localeCompare(String(itemKey(mode,b)),'es'));
+ if(!group.length)return;
+ group.forEach((item,i)=>{
+  const bucket=Math.min(targetRanks.length-1,Math.floor(i*targetRanks.length/group.length));
+  PROGRESSIVE_RANK_OVERRIDES.set(item,targetRanks[bucket]);
+ });
+}
+// Verdadero/falso: el banco base estaba clasificado casi todo como difícil.
+splitRankGroup('vf',3,[1,2,3]);
+// Estadísticas: los datos de temporada se separan en los niveles bajos/medios
+// y los registros más exigentes conservan experto e imposible.
+splitRankGroup('stats',3,[1,2]);
+splitRankGroup('stats',4,[3,4]);
+// Fotos: solo hay 20 retos; se reutilizan dentro de su nivel y se reparte el
+// grupo intermedio-alto entre difícil y experto.
+splitRankGroup('photo',4,[3,4]);
+function questionDifficulty(m,item){
+ return PROGRESSIVE_RANK_OVERRIDES.get(item)||baseQuestionDifficulty(m,item);
 }
 
 function takeProgressive(scored,needed){
@@ -329,7 +354,10 @@ function applyDifficulty(m,pool,needed=1){
  else if(level==='hard')ordered=[...groups[3],...groups[4]];
  else if(level==='expert')ordered=[...groups[4]];
  else if(level==='impossible')ordered=[...groups[5]];
- return ordered.slice(0,needed).map(x=>x.item);
+ if(!ordered.length)return [];
+ const selected=[];
+ for(let i=0;i<needed;i++)selected.push(ordered[i%ordered.length]);
+ return selected.map(x=>x.item);
 }
 function rankForEntry(entry){
  return entry.raw?questionDifficulty(entry.m,entry.raw):questionDifficulty(entry.sourceMode,entry.raw);
@@ -344,7 +372,10 @@ function selectEntriesForSession(entries,needed){
  else if(difficultyLevel()==='hard')ordered=[...groups[3],...groups[4]];
  else if(difficultyLevel()==='expert')ordered=[...groups[4]];
  else if(difficultyLevel()==='impossible')ordered=[...groups[5]];
- return ordered.slice(0,needed).map(x=>x.item);
+ if(!ordered.length)return [];
+ const selected=[];
+ for(let i=0;i<needed;i++)selected.push(ordered[i%ordered.length]);
+ return selected.map(x=>x.item);
 }
 function currentQuestionRank(){
  if((mode==='duel'||mode==='survival')&&lastItem?.sourceMode&&lastItem?.raw)
@@ -715,7 +746,11 @@ function beginDuel(){
    ['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],required).forEach(raw=>candidates.push({m,raw})));
   }
  }
- if(candidates.length<required){alert('No hay suficientes preguntas en este banco para completar el formato seleccionado.');return;}
+ if(candidates.length<required&&pendingDuelMode&&candidates.length){
+  const repeated=candidates.slice();
+  while(candidates.length<required)candidates.push(repeated[candidates.length%repeated.length]);
+ }
+ if(candidates.length<required){alert('No hay preguntas disponibles para completar el formato seleccionado.');return;}
  items=selectEntriesForSession(candidates,required).map(x=>toDuelQuestion(x.m,x.raw));
  index=0;score=0;hits=0;streak=0;locked=false;tournamentState=null;duelTiebreakWinner=null;suddenDeath=null;
  mode='duel';
@@ -748,13 +783,11 @@ function start(m){
  // Si el historial agotó las fáciles (aunque sobren muchas difíciles), se
  // reinicia el banco antes de armar la partida para conservar la escalada.
  let mustReset=available.length<wanted;
- if(difficultyLevel()==='progressive'){
-  const base=Math.floor(wanted/5),remainder=wanted%5;
-  for(let rank=1;rank<=5;rank++){
-   const quota=base+(rank<=remainder?1:0);
-   const count=available.filter(item=>questionDifficulty(m,item)===rank).length;
-   if(count<quota){mustReset=true;break;}
-  }
+ const neededRanks=difficultyLevel()==='progressive'?[1,2,3,4,5]:
+  difficultyLevel()==='easy'?[1,2]:difficultyLevel()==='normal'?[2,3]:
+  difficultyLevel()==='hard'?[3,4]:difficultyLevel()==='expert'?[4]:[5];
+ for(const rank of neededRanks){
+  if(!available.some(item=>questionDifficulty(m,item)===rank)){mustReset=true;break;}
  }
  if(mustReset){seen[m]=[];saveSeen();available=DB[m].slice();resetBank=true;}
  const eligible=applyDifficulty(m,available,wanted);
