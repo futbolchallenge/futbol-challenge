@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 10.0 — Escalada por rondas corregida</title>
+<title>Fútbol Challenge 10.1 — Escalada y rondas corregidas</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 10.0 · ESCALADA POR RONDAS</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 10.1 · ESCALADA Y RONDAS CORREGIDAS</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -300,54 +300,28 @@ function questionDifficulty(m,item){
  return questionDifficultyLegacy(m,item);
 }
 
-function takeProgressive(scored,needed,sourceMode=null){
- // Cinco bloques estrictos y ordenados. Para cada dificultad se priorizan
- // preguntas no vistas; si ya se agotaron en partidas anteriores, se reciclan
- // preguntas de ESA MISMA dificultad antes de tomar prestadas de otro nivel.
- // Así el historial nunca hace que una partida nueva empiece en difícil.
- const alreadySeen=x=>{
-  const m=sourceMode||(x.item&&x.item.m);
-  const raw=sourceMode?x.item:(x.item&&x.item.raw);
-  return !!(m&&raw&&(seen[m]||[]).includes(itemKey(m,raw)));
- };
- const groups={};
- for(let rank=1;rank<=5;rank++){
-  const bucket=shuffle(scored.filter(x=>x.rank===rank));
-  groups[rank]=bucket.sort((a,b)=>Number(alreadySeen(a))-Number(alreadySeen(b)));
- }
+function takeProgressive(scored,needed){
+ // La escalada se reparte por bloques exactos: 1=fácil, 2=intermedio,
+ // 3=difícil, 4=experto y 5=imposible. Nunca se toma una pregunta de
+ // un nivel superior para rellenar el bloque de uno inferior.
+ const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  const base=Math.floor(needed/5),remainder=needed%5;
  const quotas=Array.from({length:5},(_,i)=>base+(i<remainder?1:0));
- const selectedByRank={1:[],2:[],3:[],4:[],5:[]};
- const take=(rank,count)=>groups[rank].splice(0,count);
- for(let rank=1;rank<=5;rank++)selectedByRank[rank]=take(rank,quotas[rank-1]);
- // Redistribuir faltantes solo desde niveles inmediatamente vecinos.
- for(let target=1;target<=5;target++){
-  let missing=quotas[target-1]-selectedByRank[target].length;
-  if(!missing)continue;
-  // Solo se permite completar un bloque con el nivel inmediatamente vecino.
-  // Nunca se adelantan preguntas difíciles/experto/imposible al comienzo.
-  const donors={
-   1:[2],
-   2:[1,3],
-   3:[2,4],
-   4:[3,5],
-   5:[4]
-  }[target];
-  for(const donor of donors){
-   if(missing<=0)break;
-   const borrowed=take(donor,missing);
-   selectedByRank[target].push(...borrowed);
-   missing-=borrowed.length;
-  }
+ const selected=[];
+ for(let rank=1;rank<=5;rank++){
+  const quota=quotas[rank-1],bank=groups[rank];
+  if(!quota)continue;
+  if(!bank.length)continue;
+  // Si ese nivel tiene menos preguntas que su bloque, se reciclan
+  // únicamente preguntas de ESE MISMO nivel, nunca se adelanta dificultad.
+  for(let i=0;i<quota;i++)selected.push(bank[i%bank.length]);
  }
- // Si el banco completo no alcanza, devolver solo las preguntas disponibles,
- // manteniendo bloques ordenados de menor a mayor dificultad.
- return [1,2,3,4,5].flatMap(rank=>selectedByRank[rank]).map(x=>x.item);
+ return selected.map(x=>x.item);
 }
 function applyDifficulty(m,pool,needed=1){
  const level=difficultyLevel();
  const scored=pool.map(item=>({item,rank:questionDifficulty(m,item)})).filter(x=>m!=='who'||x.rank>0);
- if(level==='progressive')return takeProgressive(scored,needed,m);
+ if(level==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
  if(level==='easy')ordered=[...groups[1],...groups[2]];
@@ -362,7 +336,7 @@ function rankForEntry(entry){
 }
 function selectEntriesForSession(entries,needed){
  const scored=entries.map(entry=>({item:entry,rank:questionDifficulty(entry.m,entry.raw)})).filter(x=>x.item.m!=='who'||x.rank>0);
- if(difficultyLevel()==='progressive')return takeProgressive(scored,needed,null);
+ if(difficultyLevel()==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
  if(difficultyLevel()==='easy')ordered=[...groups[1],...groups[2]];
@@ -769,15 +743,27 @@ function start(m){
  if(m==='survival'){startSurvival();return;}
  mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();
  const wanted=Number($('roundCount').value||10);
- let available=difficultyLevel()==='progressive'?[...DB[m]]:unseenPool(m,DB[m].length),resetBank=false;
- if(available.length===0){seen[m]=[];saveSeen();available=unseenPool(m,DB[m].length);resetBank=true;}
+ let available=unseenPool(m,DB[m].length),resetBank=false;
+ // Revisar el cupo por dificultad, no solo el total de preguntas restantes.
+ // Si el historial agotó las fáciles (aunque sobren muchas difíciles), se
+ // reinicia el banco antes de armar la partida para conservar la escalada.
+ let mustReset=available.length<wanted;
+ if(difficultyLevel()==='progressive'){
+  const base=Math.floor(wanted/5),remainder=wanted%5;
+  for(let rank=1;rank<=5;rank++){
+   const quota=base+(rank<=remainder?1:0);
+   const count=available.filter(item=>questionDifficulty(m,item)===rank).length;
+   if(count<quota){mustReset=true;break;}
+  }
+ }
+ if(mustReset){seen[m]=[];saveSeen();available=DB[m].slice();resetBank=true;}
  const eligible=applyDifficulty(m,available,wanted);
  items=difficultyLevel()==='progressive'?eligible:shuffle(eligible);
  $('home').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');
  $('modeName').textContent=({quiz:'TRIVIA FUTBOLERA',career:'JUGADOR MISTERIOSO',vf:'VERDADERO O FALSO',badge:'DETECTIVE DE CLUBES',photo:'OJO DE HALCÓN',who:'¿QUIÉN SOY?',stats:'DUELO DE ESTADÍSTICAS',jersey:'ADIVINA LA CAMISETA'})[m];
  const notice=$('cycleNotice');
  if(resetBank)notice.textContent='¡Has completado este banco! Comienza una nueva vuelta.';
- else if(items.length<wanted)notice.textContent=`Nivel ${difficultyConfig().label}: hay ${items.length} preguntas de calidad disponibles para este minijuego. Se prioriza la calidad antes que rellenar con futbolistas poco reconocibles.`;
+ else if(items.length<wanted)notice.textContent=`Este minijuego todavía no tiene preguntas suficientes para completar ${wanted} rondas con los cinco niveles. Se cargaron ${items.length}; no se altera el orden de dificultad.`;
  else notice.textContent=`Nivel ${difficultyConfig().label}: ${items.length} preguntas con progresión equilibrada y futbolistas reconocibles.`;
  notice.classList.remove('hidden');render();
 }
