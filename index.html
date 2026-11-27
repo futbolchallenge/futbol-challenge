@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 9.9 — Escalada gradual corregida</title>
+<title>Fútbol Challenge 10.0 — Escalada por rondas corregida</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 09.9 · ESCALADA GRADUAL</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 10.0 · ESCALADA POR RONDAS</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -300,11 +300,21 @@ function questionDifficulty(m,item){
  return questionDifficultyLegacy(m,item);
 }
 
-function takeProgressive(scored,needed){
- // Cinco tramos equilibrados y en orden: 50 rondas = 10 por nivel.
- // Nunca rellenar los primeros tramos con preguntas imposibles: si falta
- // contenido de un nivel, se toma del nivel vecino más cercano.
- const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
+function takeProgressive(scored,needed,sourceMode=null){
+ // Cinco bloques estrictos y ordenados. Para cada dificultad se priorizan
+ // preguntas no vistas; si ya se agotaron en partidas anteriores, se reciclan
+ // preguntas de ESA MISMA dificultad antes de tomar prestadas de otro nivel.
+ // Así el historial nunca hace que una partida nueva empiece en difícil.
+ const alreadySeen=x=>{
+  const m=sourceMode||(x.item&&x.item.m);
+  const raw=sourceMode?x.item:(x.item&&x.item.raw);
+  return !!(m&&raw&&(seen[m]||[]).includes(itemKey(m,raw)));
+ };
+ const groups={};
+ for(let rank=1;rank<=5;rank++){
+  const bucket=shuffle(scored.filter(x=>x.rank===rank));
+  groups[rank]=bucket.sort((a,b)=>Number(alreadySeen(a))-Number(alreadySeen(b)));
+ }
  const base=Math.floor(needed/5),remainder=needed%5;
  const quotas=Array.from({length:5},(_,i)=>base+(i<remainder?1:0));
  const selectedByRank={1:[],2:[],3:[],4:[],5:[]};
@@ -337,7 +347,7 @@ function takeProgressive(scored,needed){
 function applyDifficulty(m,pool,needed=1){
  const level=difficultyLevel();
  const scored=pool.map(item=>({item,rank:questionDifficulty(m,item)})).filter(x=>m!=='who'||x.rank>0);
- if(level==='progressive')return takeProgressive(scored,needed);
+ if(level==='progressive')return takeProgressive(scored,needed,m);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
  if(level==='easy')ordered=[...groups[1],...groups[2]];
@@ -352,7 +362,7 @@ function rankForEntry(entry){
 }
 function selectEntriesForSession(entries,needed){
  const scored=entries.map(entry=>({item:entry,rank:questionDifficulty(entry.m,entry.raw)})).filter(x=>x.item.m!=='who'||x.rank>0);
- if(difficultyLevel()==='progressive')return takeProgressive(scored,needed);
+ if(difficultyLevel()==='progressive')return takeProgressive(scored,needed,null);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
  if(difficultyLevel()==='easy')ordered=[...groups[1],...groups[2]];
@@ -759,7 +769,7 @@ function start(m){
  if(m==='survival'){startSurvival();return;}
  mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();
  const wanted=Number($('roundCount').value||10);
- let available=unseenPool(m,DB[m].length),resetBank=false;
+ let available=difficultyLevel()==='progressive'?[...DB[m]]:unseenPool(m,DB[m].length),resetBank=false;
  if(available.length===0){seen[m]=[];saveSeen();available=unseenPool(m,DB[m].length);resetBank=true;}
  const eligible=applyDifficulty(m,available,wanted);
  items=difficultyLevel()==='progressive'?eligible:shuffle(eligible);
