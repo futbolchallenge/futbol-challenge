@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Tiki-Taka Toe · Beta 4</title>
+<title>Fútbol Challenge 11.0 — Multijugador online · Beta 5</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -115,10 +115,18 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
    Así el emoji genérico solo aparece cuando no hay un escudo real disponible. */
 .tiki-mark .tiki-mark-fallback[hidden],
 .tiki-mark img[hidden] { display: none !important; }
+
+.multi-online-lobby-player{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#14283d;color:var(--text);font-weight:750;font-size:13px}
+.multi-online-lobby-player.host{border-color:#20c477}
+.multi-online-lobby-player small{color:var(--muted);font-weight:500}
+#multiOnlineSetup .duel-input{font:inherit}
+#multiOnlineStatus.good{border-color:#23885b}
+#multiOnlineStatus.bad{border-color:#9c4052}
+#multiOnlineStart:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 11.0 · NUEVO TIKI-TAKA TOE</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 11.0 · MULTIJUGADOR ONLINE</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -142,7 +150,8 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
   <p class="muted" id="chosenGameDescription">Puedes jugar por tu cuenta o retar a otra persona.</p>
   <div class="modes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
    <button id="playSolo" class="mode"><span class="emoji">🎮</span><strong>Individual</strong><small>Juega tú solo y busca tu récord.</small></button>
-   <button id="playDuel" class="mode"><span class="emoji">⚔️</span><strong>Duelos multijugador</strong><small>1 vs 1 · 3 jugadores · 4 jugadores · 2 vs 2 por equipos.</small></button>
+   <button id="playDuel" class="mode"><span class="emoji">⚔️</span><strong>Multijugador local</strong><small>1 vs 1 · 3 jugadores · 4 jugadores · 2 vs 2 por equipos.</small></button>
+   <button id="playOnline" class="mode"><span class="emoji">🌐</span><strong>Multijugador online</strong><small>Las mismas modalidades, desde distintos dispositivos y con código privado.</small></button>
   </div>
  </div>
  <div class="card muted" id="poolSummary" style="margin-top:14px">Banco ampliado: cargando…</div>
@@ -158,7 +167,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
   <div class="settings"><label class="muted" for="tournamentSize">Participantes</label><select id="tournamentSize" class="select"><option value="4">4 participantes</option><option value="8" selected>8 participantes</option><option value="16">16 participantes</option></select><label class="muted" for="tournamentQuestions">Preguntas por jugador</label><select id="tournamentQuestions" class="select"><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="75">75</option><option value="100">100</option></select></div>
   <label class="muted" style="display:block;margin-top:12px" for="tournamentNames">Nombres de los participantes (uno por línea o separados por coma)</label>
   <textarea id="tournamentNames" class="duel-input" rows="5" placeholder="Jugador 1&#10;Jugador 2&#10;Jugador 3&#10;Jugador 4"></textarea>
-  <div class="actions"><button id="cancelTournament" class="btn secondary">Cancelar</button><button id="beginTournament" class="btn">Crear torneo ⚽</button></div>
+  <div class="actions"><button id="cancelTournament" class="btn secondary">Cancelar</button><button id="tournamentGoOnline" class="btn secondary">🌐 Crear torneo online</button><button id="beginTournament" class="btn">Crear torneo local ⚽</button></div>
  </div>
  <div id="duelSetup" class="card duel-setup hidden">
   <div class="sectionhead" style="margin-top:0"><h2>⚔️ Configurar enfrentamiento</h2><span class="badge">MULTIJUGADOR LOCAL</span></div>
@@ -186,7 +195,50 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
    <select id="duelRounds" class="select"></select>
   </div>
   <p class="muted" style="font-size:13px">Elige 1 vs 1, todos contra todos con 3 o 4 participantes, o 2 vs 2 por equipos. En los duelos de un minijuego se mantiene esa modalidad; el duelo mixto combina todas. Cada pregunta se usa una sola vez por partida.</p>
-  <div class="actions"><button id="cancelDuel" class="btn secondary">Cancelar</button><button id="beginDuel" class="btn">¡Empezar duelo! ⚽</button></div>
+  <div class="actions"><button id="cancelDuel" class="btn secondary">Cancelar</button><button id="duelGoOnline" class="btn secondary">🌐 Jugar online</button><button id="beginDuel" class="btn">¡Empezar duelo local! ⚽</button></div>
+ </div>
+ <div id="multiOnlineSetup" class="card duel-setup hidden" style="margin-top:14px">
+  <div class="sectionhead" style="margin-top:0"><h2>🌐 Multijugador online</h2><span class="badge">SALAS PRIVADAS</span></div>
+  <p id="multiOnlineGameLabel" class="muted" style="margin-top:0">Juega con amigos desde diferentes dispositivos. No necesitan registrarse: solo usarán un apodo y un código de sala.</p>
+  <label class="muted" for="multiOnlineName">Tu apodo</label>
+  <input id="multiOnlineName" class="duel-input" maxlength="20" placeholder="Escribe tu apodo" autocomplete="nickname">
+  <div id="multiOnlineDuelOptions">
+   <div class="sectionhead" style="margin:14px 0 10px"><h3 style="margin:0">Formato de enfrentamiento</h3><span class="muted" style="font-size:12px">Igual que el multijugador local</span></div>
+   <div class="settings" style="margin:10px 0">
+    <label class="muted" for="multiOnlineFormat">Formato</label>
+    <select id="multiOnlineFormat" class="select">
+     <option value="1v1">1 vs 1 · 2 participantes</option>
+     <option value="ffa3">Todos contra todos · 3 participantes</option>
+     <option value="ffa4">Todos contra todos · 4 participantes</option>
+     <option value="2v2">2 vs 2 · 4 participantes</option>
+    </select>
+    <label class="muted" for="multiOnlineRounds">Preguntas por jugador/equipo</label>
+    <select id="multiOnlineRounds" class="select"></select>
+   </div>
+   <p class="muted" style="font-size:12px">En 2 vs 2 se turnan los dos integrantes de cada equipo. En los duelos de un minijuego solo se usarán preguntas de ese minijuego; en Duelo mixto se combinarán todos.</p>
+  </div>
+  <div id="multiOnlineTournamentOptions" class="hidden">
+   <div class="settings" style="margin:14px 0">
+    <label class="muted" for="multiOnlineTournamentSize">Participantes del torneo</label>
+    <select id="multiOnlineTournamentSize" class="select"><option value="4">4 participantes</option><option value="8" selected>8 participantes</option><option value="16">16 participantes</option></select>
+    <label class="muted" for="multiOnlineTournamentQuestions">Preguntas por jugador y partido</label>
+    <select id="multiOnlineTournamentQuestions" class="select"><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="75">75</option><option value="100">100</option></select>
+   </div>
+   <p class="muted" style="font-size:12px">Conserva el torneo eliminatorio local: 4, 8 o 16 participantes, mismos cruces 1 vs 1 y mismas preguntas por jugador. El anfitrión inicia el cuadro cuando todos estén conectados.</p>
+  </div>
+  <div class="actions" style="justify-content:flex-start">
+   <button id="multiOnlineCreate" class="btn">Crear sala privada ⚽</button>
+   <input id="multiOnlineJoinCode" class="duel-input" style="max-width:190px" maxlength="8" placeholder="CÓDIGO DE SALA" autocomplete="off" spellcheck="false">
+   <button id="multiOnlineJoin" class="btn secondary">Unirme con código</button>
+  </div>
+  <div id="multiOnlineStatus" class="feedback hidden" aria-live="polite"></div>
+  <div id="multiOnlineLobby" class="bracket-box hidden">
+   <div class="sectionhead" style="margin:0 0 10px"><h3 style="margin:0">Sala privada</h3><span class="badge" id="multiOnlineLobbyCount">0/0</span></div>
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>Código:</b><code id="multiOnlineRoomCode" style="font-size:20px;letter-spacing:.16em;color:#8ee8b7">--------</code><button id="multiOnlineCopyCode" class="btn secondary" type="button">Copiar código</button></div>
+   <div id="multiOnlinePlayers" class="clublist"></div>
+   <p id="multiOnlineLobbyHint" class="muted" style="font-size:13px">Comparte el código con tus amigos.</p>
+   <div class="actions"><button id="multiOnlineStart" class="btn" disabled>Iniciar partida ⚽</button><button id="multiOnlineBack" class="btn secondary">Volver</button></div>
+  </div>
  </div>
 </section>
 <section id="play" class="hidden">
@@ -263,7 +315,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  </div>
 </section>
 
-<footer>FÚTBOL CHALLENGE · Juego de entretenimiento no oficial · Duelos 1v1, todos contra todos de 3 o 4 participantes y 2v2 por equipos en un mismo dispositivo. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
+<footer>FÚTBOL CHALLENGE · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -629,11 +681,11 @@ function openDuelSetup(gameMode=null){
 function openTournamentSetup(){$('duelSetup').classList.add('hidden');$('gameOptions').classList.add('hidden');$('tournamentSetup').classList.remove('hidden');$('tournamentSetup').scrollIntoView({behavior:'smooth',block:'center'});}
 function tournamentRoundNames(size){return size===4?['Semifinal','Final']:size===8?['Cuartos de final','Semifinal','Final']:['Octavos de final','Cuartos de final','Semifinal','Final'];}
 function beginTournament(){const size=Number($('tournamentSize').value),lines=$('tournamentNames').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);while(lines.length<size)lines.push('Jugador '+(lines.length+1));const names=lines.slice(0,size);const shuffled=shuffle(names);const roundNames=tournamentRoundNames(size);tournamentState={size,questionsPerPlayer:Number($('tournamentQuestions').value),roundNames,roundIndex:0,matchIndex:0,champion:null,rounds:[{name:roundNames[0],matches:Array.from({length:size/2},(_,i)=>({a:shuffled[i*2],b:shuffled[i*2+1],winner:null,scoreA:null,scoreB:null}))}]};$('tournamentSetup').classList.add('hidden');$('home').classList.add('hidden');startNextTournamentMatch();}
-function startNextTournamentMatch(){if(!tournamentState)return;let round=tournamentState.rounds[tournamentState.roundIndex];if(tournamentState.matchIndex>=round.matches.length){const winners=round.matches.map(m=>m.winner).filter(Boolean);if(winners.length===1){tournamentState.champion=winners[0];showTournamentChampion();return;}const nextIndex=tournamentState.roundIndex+1;tournamentState.rounds.push({name:tournamentState.roundNames[nextIndex],matches:Array.from({length:winners.length/2},(_,i)=>({a:winners[i*2],b:winners[i*2+1],winner:null,scoreA:null,scoreB:null}))});tournamentState.roundIndex=nextIndex;tournamentState.matchIndex=0;round=tournamentState.rounds[nextIndex];}
- const match=round.matches[tournamentState.matchIndex];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
+function startNextTournamentMatch(){if(!tournamentState)return;let round=tournamentState.rounds[tournamentState.roundIndex];if(tournamentState.matchIndex>=round.matches.length){const winners=tournamentState.onlinePlayers?round.matches.filter(m=>m.winner).map(m=>({name:m.winner,uid:m.winnerUid})):round.matches.map(m=>m.winner).filter(Boolean);if(winners.length===1){tournamentState.champion=tournamentState.onlinePlayers?winners[0].name:winners[0];showTournamentChampion();return;}const nextIndex=tournamentState.roundIndex+1;tournamentState.rounds.push({name:tournamentState.roundNames[nextIndex],matches:Array.from({length:winners.length/2},(_,i)=>tournamentState.onlinePlayers?({a:winners[i*2].name,aUid:winners[i*2].uid,b:winners[i*2+1].name,bUid:winners[i*2+1].uid,winner:null,winnerUid:null,scoreA:null,scoreB:null}):({a:winners[i*2],b:winners[i*2+1],winner:null,scoreA:null,scoreB:null}))});tournamentState.roundIndex=nextIndex;tournamentState.matchIndex=0;round=tournamentState.rounds[nextIndex];}
+ const match=round.matches[tournamentState.matchIndex];if(window.FC_MULTI_SESSION?.kind==='tournament')window.FC_MULTI_SESSION.currentMatchUids=[match.aUid,match.bUid];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
 function showTournamentChampion(){ $('play').classList.add('hidden');$('finish').classList.remove('hidden');$('duelFinal').classList.add('hidden');$('normalFinalGrid').classList.add('hidden');$('tournamentBracket').classList.remove('hidden');$('resultEmoji').textContent='🏆';$('resultTitle').textContent='¡'+tournamentState.champion+' es campeón!';$('resultText').textContent='Ha ganado todas sus eliminatorias y se lleva el torneo.';$('tournamentBracket').classList.add('hidden');showBracket();$('replay').classList.add('hidden');$('homebtn').textContent='Volver al menú';}
 function advanceTournament(){if(!tournamentState)return;startNextTournamentMatch();}
-function recordTournamentWinner(winner){const r=tournamentState.rounds[tournamentState.roundIndex],m=r.matches[tournamentState.matchIndex];m.winner=winner.name;m.scoreA=duelPlayers[0].score;m.scoreB=duelPlayers[1].score;tournamentState.matchIndex++;}
+function recordTournamentWinner(winner){const r=tournamentState.rounds[tournamentState.roundIndex],m=r.matches[tournamentState.matchIndex];m.winner=winner.name;if(tournamentState.onlinePlayers&&window.FC_MULTI_SESSION?.currentMatchUids){const wi=duelPlayers.indexOf(winner);m.winnerUid=window.FC_MULTI_SESSION.currentMatchUids[wi]||null;}m.scoreA=duelPlayers[0].score;m.scoreB=duelPlayers[1].score;tournamentState.matchIndex++;}
 function startSurvival(){
  $('gameOptions').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('duelSetup').classList.add('hidden');tournamentState=null;
  const modes=['quiz','career','vf','badge','photo','who','stats','jersey'];
@@ -1586,6 +1638,354 @@ try {
   window.FC_FIREBASE_READY.catch(() => {});
   window.dispatchEvent(new CustomEvent("fc-firebase-error", { detail: error }));
 }
+</script>
+
+
+<script>
+/* FÚTBOL CHALLENGE 11.0 · MULTIJUGADOR ONLINE PARA TODOS LOS DUELOS LOCALES Y TORNEOS */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const MODES=['quiz','career','vf','badge','photo','who','stats','jersey'];
+ let onlineSetupKind='duel',onlineSetupMode=null,requestUnsub=null,roomUnsub=null,processedRequests=new Set(),requestQueue=[],processingQueue=false;
+ let originalRender=render,originalAnswer=answer,originalNext=$('next').onclick,originalRenderSudden=renderSuddenDeath,originalFinishDuel=finishDuel,originalAdvanceTournament=advanceTournament,originalStartNextTournamentMatch=startNextTournamentMatch,originalReplay=$('replay').onclick,originalQuit=$('quit').onclick,originalHomebtn=$('homebtn').onclick;
+ window.FC_MULTI_SESSION=null;
+ window.FC_MULTI_PROCESSING=false;
+ function status(message,kind=''){$('multiOnlineStatus').textContent=message;$('multiOnlineStatus').className='feedback'+(kind?' '+kind:'');$('multiOnlineStatus').classList.remove('hidden');}
+ function hideStatus(){$('multiOnlineStatus').classList.add('hidden');}
+ function roomRefPath(code,child=''){return 'multiRooms/'+code+(child?'/'+child:'');}
+ function makeCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return [...bytes].map(v=>alphabet[v%alphabet.length]).join('');}
+ function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function getApi(){if(window.FC_FIREBASE_ERROR)throw new Error('No se pudo cargar Firebase: '+(window.FC_FIREBASE_ERROR.message||'revisa tu conexión a internet.'));if(!window.FC_FIREBASE_READY)throw new Error('Firebase no está inicializado. Recarga la página.');return window.FC_FIREBASE_READY;}
+ async function signedUser(){const api=await getApi();let user=api.auth.currentUser;if(!user){const c=await api.signInAnonymously(api.auth);user=c.user;}return {api,user};}
+ function formatInfo(format){const spec=duelFormatSpec(format);return {sides:spec.sides,players:spec.fields.length,label:spec.label};}
+ function expectedPlayers(settings){return Number(settings.maxPlayers||2);}
+ function sortedPlayers(room){return Object.entries(room.players||{}).map(([uid,p])=>({uid,name:String(p.name||'Jugador').slice(0,20),joinedAt:Number(p.joinedAt)||0})).sort((a,b)=>a.joinedAt-b.joinedAt||a.uid.localeCompare(b.uid));}
+ function updateOnlineRoundChoices(){
+  const f=$('multiOnlineFormat').value,sp=formatInfo(f),modes=onlineSetupMode?[onlineSetupMode]:MODES;
+  const total=modes.reduce((sum,m)=>sum+(DB[m]||[]).length,0),max=Math.min(100,Math.floor(total/sp.sides));
+  const choices=[1,2,3,5,10,15,20,25,30,40,50,60,75,100].filter(n=>n<=max);
+  $('multiOnlineRounds').innerHTML=(choices.length?choices:[1]).map(n=>`<option value="${n}">${n} ${f==='2v2'?'por equipo':'por jugador'} · ${n*sp.sides} preguntas</option>`).join('');
+  $('multiOnlineRounds').value=String(choices.includes(5)?5:(choices[choices.length-1]||1));
+ }
+ function openOnlineSetup(gameMode=null,kind='duel'){
+  onlineSetupKind=kind;onlineSetupMode=gameMode;pendingDuelMode=gameMode;
+  $('home').classList.remove('hidden');$('gameOptions').classList.add('hidden');$('duelSetup').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('multiOnlineSetup').classList.remove('hidden');$('multiOnlineLobby').classList.add('hidden');hideStatus();
+  $('multiOnlineName').value='';$('multiOnlineJoinCode').value='';$('multiOnlineName').disabled=false;$('multiOnlineJoinCode').disabled=false;$('multiOnlineCreate').disabled=false;$('multiOnlineJoin').disabled=false;$('multiOnlineStart').disabled=true;$('multiOnlineStart').classList.add('hidden');$('multiOnlinePlayers').innerHTML='';$('multiOnlineRoomCode').textContent='--------';$('multiOnlineDuelOptions').classList.toggle('hidden',kind!=='duel');$('multiOnlineTournamentOptions').classList.toggle('hidden',kind!=='tournament');
+  const gameNames={quiz:'Trivia futbolera',career:'¿Quién es el jugador?',vf:'Verdadero o falso',badge:'Detective de clubes',photo:'Ojo de halcón',who:'¿Quién soy?',stats:'Duelo de estadísticas',jersey:'Adivina la camiseta'};
+  $('multiOnlineGameLabel').textContent=kind==='tournament'?'Torneo online por eliminación directa. Reúne 4, 8 o 16 amigos en una sala privada.':(gameMode?'Minijuego: '+(gameNames[gameMode]||gameMode)+'. Elige el mismo formato multijugador local, ahora por internet.':'Duelo mixto online: combina preguntas de todos los minijuegos y conserva los formatos locales.');
+  $('multiOnlineFormat').value='1v1';updateOnlineRoundChoices();$('multiOnlineSetup').scrollIntoView({behavior:'smooth',block:'center'});
+ }
+ function renderLobby(room){
+  const s=window.FC_MULTI_SESSION;if(!s)return;
+  const players=sortedPlayers(room),need=expectedPlayers(room.settings||s.settings),host=s.role==='host';
+  s.players=players;s.room=room;
+  $('multiOnlineLobby').classList.remove('hidden');$('multiOnlineRoomCode').textContent=s.code;
+  $('multiOnlineLobbyCount').textContent=players.length+'/'+need+' participantes';
+  $('multiOnlinePlayers').innerHTML=players.map((p,i)=>`<span class="multi-online-lobby-player ${p.uid===room.hostUid?'host':''}">${p.uid===room.hostUid?'👑':'👤'} ${safeText(p.name)} <small>${p.uid===room.hostUid?'Anfitrión':'Jugador '+(i+1)}</small></span>`).join('');
+  const ready=players.length===need;
+  $('multiOnlineStart').classList.toggle('hidden',!host);$('multiOnlineStart').disabled=!ready;
+  $('multiOnlineLobbyHint').textContent=ready?(host?'Todos conectados. Ya puedes iniciar la partida.':'Todos los participantes están conectados. Espera a que el anfitrión inicie.'):`Esperando participantes: faltan ${Math.max(0,need-players.length)}. Comparte el código con tus amigos.`;
+  $('multiOnlineCreate').disabled=true;$('multiOnlineJoin').disabled=true;$('multiOnlineJoinCode').disabled=true;$('multiOnlineName').disabled=true;
+  if(room.status==='playing'){$('multiOnlineSetup').classList.add('hidden');}
+ }
+ function cleanupSubscriptions(){if(roomUnsub){roomUnsub();roomUnsub=null;}if(requestUnsub){requestUnsub();requestUnsub=null;}processedRequests=new Set();requestQueue=[];processingQueue=false;}
+ function detachOnlineSession(){cleanupSubscriptions();window.FC_MULTI_SESSION=null;window.FC_MULTI_PROCESSING=false;}
+ function attachRoomListeners(roomRef,role){
+  const s=window.FC_MULTI_SESSION;if(!s)return;
+  roomUnsub=s.api.onValue(roomRef,snap=>{
+   const room=snap.val();if(!room){status('La sala ya no existe.','bad');return;}
+   s.room=room;s.players=sortedPlayers(room);
+   if(room.status==='waiting')renderLobby(room);
+   if(room.status==='playing'&&room.state){$('multiOnlineSetup').classList.add('hidden');if(role==='guest')applyRemoteState(room.state);}
+   if(room.status==='finished'&&room.state&&role==='guest')applyRemoteState(room.state);
+  },err=>status('Error de sincronización: '+(err.message||err),'bad'));
+  if(role==='host'){
+   requestUnsub=s.api.onChildAdded(s.api.ref(s.api.db,roomRefPath(s.code,'requests')),(snap)=>{
+    const req=snap.val();if(!req||req.processed||processedRequests.has(snap.key))return;
+    processedRequests.add(snap.key);requestQueue.push({id:snap.key,request:req});drainRequests().catch(err=>status('No se pudo procesar la acción: '+(err.message||err),'bad'));
+   },err=>status('Error al escuchar las jugadas: '+(err.message||err),'bad'));
+  }
+ }
+ async function createRoom(){
+  const name=$('multiOnlineName').value.trim().slice(0,20)||'Jugador';$('multiOnlineCreate').disabled=true;$('multiOnlineJoin').disabled=true;status('Creando sala privada…');
+  try{
+   const {api,user}=await signedUser();
+   const settings=onlineSetupKind==='tournament'
+    ?{kind:'tournament',gameMode:'mixed',difficulty:$('difficulty').value,tournamentSize:Number($('multiOnlineTournamentSize').value),questionsPerPlayer:Number($('multiOnlineTournamentQuestions').value),maxPlayers:Number($('multiOnlineTournamentSize').value)}
+    :{kind:'duel',gameMode:onlineSetupMode||'mixed',difficulty:$('difficulty').value,format:$('multiOnlineFormat').value,roundsPerSide:Number($('multiOnlineRounds').value||5),maxPlayers:formatInfo($('multiOnlineFormat').value).players};
+   let code=null,ref=null;
+   for(let tries=0;tries<8;tries++){
+    const candidate=makeCode(),candidateRef=api.ref(api.db,roomRefPath(candidate));
+    try{await api.set(candidateRef,{hostUid:user.uid,hostName:name,status:'waiting',kind:settings.kind,settings,createdAt:Date.now(),players:{[user.uid]:{name,joinedAt:Date.now()}},slots:{s1:user.uid}});code=candidate;ref=candidateRef;break;}
+    catch(err){const msg=String(err?.message||err);if(err?.code==='PERMISSION_DENIED'||msg.includes('PERMISSION_DENIED'))continue;throw err;}
+   }
+   if(!code)throw new Error('Firebase rechazó la creación de la sala. Comprueba que publicaste las reglas que incluyen multiRooms y vuelve a intentarlo.');
+   detachOnlineSession();window.FC_MULTI_SESSION={api,user,uid:user.uid,role:'host',code,roomRef:ref,settings,kind:settings.kind,players:[{uid:user.uid,name,joinedAt:Date.now()}],started:false,currentMatchUids:null,lastStateAt:0};
+   $('multiOnlineLobby').classList.remove('hidden');$('multiOnlineRoomCode').textContent=code;status('Sala creada. Comparte el código con tus amigos.','good');
+   attachRoomListeners(ref,'host');
+  }catch(err){status('No se pudo crear la sala: '+(err.message||err),'bad');$('multiOnlineCreate').disabled=false;$('multiOnlineJoin').disabled=false;}
+ }
+ async function joinRoom(){
+  const name=$('multiOnlineName').value.trim().slice(0,20)||'Jugador',code=$('multiOnlineJoinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==8){status('El código debe tener 8 caracteres.','bad');return;}
+  $('multiOnlineCreate').disabled=true;$('multiOnlineJoin').disabled=true;status('Buscando la sala…');
+  try{
+   const {api,user}=await signedUser(),ref=api.ref(api.db,roomRefPath(code)),snap=await api.get(ref),room=snap.val();
+   if(!room)throw new Error('No encontramos la sala. Comprueba el código.');
+   if(room.status!=='waiting')throw new Error('La partida ya comenzó o terminó.');
+   const currentPlayers=room.players||{};
+   if(!currentPlayers[user.uid]){
+    const maxPlayers=Number(room.settings?.maxPlayers||2);
+    let joined=false,lastJoinError=null;
+    // Claim a numbered seat first. Firebase rules enforce the room capacity on each seat.
+    for(let attempt=0;attempt<maxPlayers-1;attempt++){
+     const freshSnap=await api.get(ref),freshRoom=freshSnap.val();
+     if(!freshRoom||freshRoom.status!=='waiting')throw new Error('La partida ya comenzó o terminó.');
+     if((freshRoom.players||{})[user.uid]){joined=true;break;}
+     const slots=freshRoom.slots||{s1:freshRoom.hostUid};
+     let seat=2;while(seat<=maxPlayers&&slots['s'+seat])seat++;
+     if(seat>maxPlayers)throw new Error('La sala ya está completa.');
+     const seatRef=api.ref(api.db,roomRefPath(code,'slots/s'+seat));
+     try{await api.set(seatRef,user.uid);}
+     catch(err){lastJoinError=err;const msg=String(err?.message||err);if(err?.code==='PERMISSION_DENIED'||msg.includes('PERMISSION_DENIED'))continue;throw err;}
+     try{await api.set(api.ref(api.db,roomRefPath(code,'players/'+user.uid)),{name,joinedAt:Date.now()});joined=true;break;}
+     catch(err){await api.set(seatRef,null).catch(()=>{});throw err;}
+    }
+    if(!joined)throw lastJoinError||new Error('No se pudo reservar un puesto. Vuelve a intentar entrar a la sala.');
+   }
+   detachOnlineSession();window.FC_MULTI_SESSION={api,user,uid:user.uid,role:'guest',code,roomRef:ref,settings:room.settings,kind:room.kind||room.settings?.kind||'duel',players:sortedPlayers(room),started:false,lastStateAt:0};
+   $('multiOnlineLobby').classList.remove('hidden');$('multiOnlineRoomCode').textContent=code;status('Te uniste a la sala. Esperando a que estén todos los participantes.','good');
+   attachRoomListeners(ref,'guest');
+  }catch(err){status('No se pudo unir a la sala: '+(err.message||err),'bad');$('multiOnlineCreate').disabled=false;$('multiOnlineJoin').disabled=false;}
+ }
+ function currentMultiTurnUid(){
+  const s=window.FC_MULTI_SESSION;if(!s)return null;
+  if(s.kind==='tournament'){
+   const idx=suddenDeath?(suddenDeath.contenders?.[suddenDeath.phase]??0):(index%2);
+   return s.currentMatchUids?.[idx]||s.players?.[idx]?.uid||s.uid;
+  }
+  if(suddenDeath){
+   const side=suddenDeath.contenders?.[suddenDeath.phase]??0;
+   if(duelFormat==='2v2'){const member=Math.floor(index/Math.max(1,duelPlayers.length))%2;return s.players?.[side*2+member]?.uid||s.uid;}
+   return s.players?.[side]?.uid||s.uid;
+  }
+  const side=index%Math.max(1,duelPlayers.length);
+  if(duelFormat==='2v2'){
+   const member=Math.floor(index/Math.max(1,duelPlayers.length))%2;
+   return s.players?.[side*2+member]?.uid||s.uid;
+  }
+  return s.players?.[side]?.uid||s.uid;
+ }
+ function canCurrentUserAct(){const s=window.FC_MULTI_SESSION;return !!s&&s.started&&s.uid===currentMultiTurnUid();}
+ function applyTurnPermissions(){
+  const s=window.FC_MULTI_SESSION;if(!s||mode!=='duel'||!s.started)return;
+  const can=canCurrentUserAct();
+  if($('answers'))$('answers').querySelectorAll('button').forEach(b=>{if(!locked)b.disabled=!can;});
+  if($('next')&&!$('next').classList.contains('hidden'))$('next').disabled=!can;
+  if(!can&&$('play')&&!$('play').classList.contains('hidden')){
+   const turnName=(s.players||[]).find(p=>p.uid===currentMultiTurnUid())?.name||'otro participante';
+   $('scoreline').dataset.onlineBase=$('scoreline').dataset.onlineBase||$('scoreline').textContent;
+   $('scoreline').textContent='Turno de '+turnName+' · '+$('scoreline').dataset.onlineBase;
+  }
+ }
+ function buildState(stage='question'){
+  const s=window.FC_MULTI_SESSION;if(!s)return null;
+  let currentUid=(stage==='finished'||stage==='match-finished'||stage==='tournament-finished')?s.hostUid||s.uid:currentMultiTurnUid();
+  let sd=null;
+  if(suddenDeath)sd={round:suddenDeath.round,phase:suddenDeath.phase,contenders:suddenDeath.contenders,results:suddenDeath.results,winnerIndex:suddenDeath.winnerIndex,nextContenders:suddenDeath.nextContenders,question:suddenDeath.question};
+  return {
+   schema:1,kind:s.kind,stage,mode:'duel',modeLabel:$('modeName').textContent,
+   items,index,duelPlayers:duelPlayers.map(p=>({name:p.name,members:p.members||[p.name],score:p.score||0,hits:p.hits||0,streak:p.streak||0})),
+   duelPerPlayer,duelFormat,score,hits,streak,difficulty:$('difficulty').value,
+   tournamentState,suddenDeath:sd,currentMatchUids:s.currentMatchUids||null,
+   currentUid,players:(s.players||[]).map(p=>({uid:p.uid,name:p.name})),
+   locked:!!locked,selectedOptionIndex:s.lastChoiceIndex??null,correctOptionIndex:currentOptions.findIndex(o=>o.correct),
+   feedbackHtml:$('feedback').innerHTML,feedbackClass:$('feedback').className,feedbackHidden:$('feedback').classList.contains('hidden'),
+   roundPointsText:$('roundPoints').textContent,nextText:$('next').textContent,nextHidden:$('next').classList.contains('hidden'),
+   resultWinnerIndex:s.resultWinnerIndex??null,updatedAt:Date.now()
+  };
+ }
+ async function persistState(stage){
+  const s=window.FC_MULTI_SESSION;if(!s||s.role!=='host'||!s.started)return;
+  const payload=buildState(stage|| (suddenDeath?'sudden-death':locked?'answered':'question'));
+  if(!payload)return;
+  await s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'state')),payload);
+  if(stage==='finished'||stage==='tournament-finished')await s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'status')),'finished');
+ }
+ function applyAnsweredUi(state){
+  locked=!!state.locked;
+  if(!locked)return;
+  [...$('answers').children].forEach((b,i)=>{b.disabled=true;if(i===state.correctOptionIndex)b.classList.add('correct');if(i===state.selectedOptionIndex&&state.selectedOptionIndex!==state.correctOptionIndex)b.classList.add('wrong');});
+  $('feedback').className=state.feedbackClass||'feedback';$('feedback').innerHTML=state.feedbackHtml||'';if(state.feedbackHidden)$('feedback').classList.add('hidden');else $('feedback').classList.remove('hidden');
+  $('roundPoints').textContent=state.roundPointsText||'Puntos de esta ronda: —';$('next').textContent=state.nextText||'Siguiente →';$('next').classList.toggle('hidden',!!state.nextHidden);
+ }
+ function renderRemoteFinish(state){
+  $('play').classList.add('hidden');$('finish').classList.remove('hidden');$('normalFinalGrid').classList.add('hidden');$('duelFinal').classList.remove('hidden');
+  $('tournamentBracket').classList.toggle('hidden',!state.tournamentState);
+  const ps=state.duelPlayers||[],wi=Number.isInteger(state.resultWinnerIndex)?state.resultWinnerIndex:0,winner=ps[wi]||ps[0]||{name:'Ganador'};
+  $('duelFinal').style.gridTemplateColumns=`repeat(auto-fit,minmax(${ps.length>=4?'145px':'180px'},1fr))`;
+  $('duelFinal').innerHTML=ps.map((p,i)=>`<div class="duel-box"><div class="duel-rank">${i===wi?'🏆 GANADOR':'RESULTADO '+(i+1)}</div><b>${safeText(p.name)}</b>${p.members&&p.members.length>1?`<span class="muted">${p.members.map(safeText).join(' + ')}</span>`:''}<span class="muted">${Number(p.score||0).toLocaleString('es-CO')} pts · ${p.hits||0} aciertos</span></div>`).join('');
+  $('resultEmoji').textContent='🏆';
+  if(state.stage==='match-finished'){
+   const r=state.tournamentState?.rounds?.[state.tournamentState.roundIndex];const m=r?.matches?.[Math.max(0,state.tournamentState.matchIndex-1)];
+   $('resultTitle').textContent='¡'+(m?.winner||winner.name)+' gana esta eliminatoria!';$('resultText').textContent='El ganador avanza a la siguiente ronda. El anfitrión iniciará el siguiente partido.';
+   showBracket();$('replay').classList.remove('hidden');$('replay').textContent='Esperando al anfitrión…';$('replay').disabled=true;
+  }else if(state.stage==='tournament-finished'){
+   $('resultTitle').textContent='¡'+(state.tournamentState?.champion||winner.name)+' es campeón del torneo!';$('resultText').textContent='Ha ganado todas sus eliminatorias.';showBracket();$('replay').classList.add('hidden');
+  }else{
+   $('resultTitle').textContent=state.duelFormat==='2v2'?`¡${winner.name} gana el 2 vs 2!`:`¡${winner.name} gana!`;
+   $('resultText').textContent='Enfrentamiento online terminado.';$('tournamentBracket').classList.add('hidden');$('replay').classList.add('hidden');
+  }
+  $('homebtn').textContent='Volver al menú';
+ }
+ function applyRemoteState(state){
+  const s=window.FC_MULTI_SESSION;if(!s||s.role!=='guest'||!state||state.schema!==1)return;
+  if(state.updatedAt&&state.updatedAt<=Number(s.lastStateAt||0))return;s.lastStateAt=Number(state.updatedAt)||Date.now();
+  mode='duel';items=Array.isArray(state.items)?state.items:[];index=Number(state.index)||0;score=Number(state.score)||0;hits=Number(state.hits)||0;streak=Number(state.streak)||0;
+  duelPlayers=(state.duelPlayers||[]).map(p=>({...p,lifelines:createLifelines()}));duelPerPlayer=Number(state.duelPerPlayer)||5;duelFormat=state.duelFormat||'1v1';tournamentState=state.tournamentState||null;suddenDeath=state.suddenDeath||null;
+  s.currentMatchUids=state.currentMatchUids||s.currentMatchUids;s.players=state.players||s.players;s.started=true;s.settings.difficulty=state.difficulty||s.settings.difficulty;
+  if($('difficulty'))$('difficulty').value=state.difficulty||$('difficulty').value;
+  $('home').classList.add('hidden');$('gameOptions').classList.add('hidden');$('duelSetup').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('multiOnlineSetup').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent=state.modeLabel||'MULTIJUGADOR ONLINE';
+  if(state.stage==='finished'||state.stage==='match-finished'||state.stage==='tournament-finished'){s.resultWinnerIndex=state.resultWinnerIndex;renderRemoteFinish(state);return;}
+  if(state.stage==='sudden-death'&&suddenDeath){originalRenderSudden();}else{originalRender();}
+  if(state.stage==='answered'||(state.stage==='sudden-death'&&state.locked))applyAnsweredUi(state);else locked=false;
+  applyTurnPermissions();
+ }
+ function applyLocalPermissionsAfterRender(){applyTurnPermissions();}
+ // Render the same question for every connected player, but only enable actions for the participant whose turn it is.
+ render=function(){const result=originalRender();applyLocalPermissionsAfterRender();return result;};
+ renderSuddenDeath=function(){const result=originalRenderSudden();applyLocalPermissionsAfterRender();return result;};
+ // Intercept answer clicks: guests submit an option index; the host resolves it with its own question data.
+ answer=function(choice,button,options){
+  const s=window.FC_MULTI_SESSION;
+  if(s&&s.started&&mode==='duel'&&!window.FC_MULTI_PROCESSING){
+   const optionIndex=(options||currentOptions).indexOf(choice);
+   if(s.role==='guest'){
+    if(!canCurrentUserAct()||locked)return;
+    sendRequest({action:'answer',optionIndex}).then(()=>{ $('answers').querySelectorAll('button').forEach(b=>b.disabled=true);status('Respuesta enviada. Esperando la validación de la sala…');}).catch(err=>status('No se pudo enviar la respuesta: '+(err.message||err),'bad'));
+    return;
+   }
+   if(!canCurrentUserAct()||locked)return;
+   s.lastChoiceIndex=optionIndex;originalAnswer(choice,button,options);persistState(suddenDeath?'sudden-death':'answered').catch(err=>status('No se pudo sincronizar la respuesta: '+err.message,'bad'));return;
+  }
+  return originalAnswer(choice,button,options);
+ };
+ async function sendRequest(data){
+  const s=window.FC_MULTI_SESSION;if(!s||s.role!=='guest')throw new Error('No estás conectado a una sala como invitado.');
+  await s.api.push(s.api.ref(s.api.db,roomRefPath(s.code,'requests')),{uid:s.uid,action:data.action,optionIndex:data.optionIndex??null,createdAt:Date.now()});
+ }
+ async function processRequest(id,req){
+  const s=window.FC_MULTI_SESSION;if(!s||s.role!=='host'||req.processed)return;
+  const currentUid=currentMultiTurnUid();
+  if(req.uid!==currentUid||!s.started||!s.room||s.room.status!=='playing'){
+   await s.api.update(s.api.ref(s.api.db,roomRefPath(s.code,'requests/'+id)),{processed:true});return;
+  }
+  window.FC_MULTI_PROCESSING=true;
+  try{
+   if(req.action==='answer'&&!locked){const idx=Number(req.optionIndex);if(Number.isInteger(idx)&&idx>=0&&idx<currentOptions.length){s.lastChoiceIndex=idx;originalAnswer(currentOptions[idx],null,currentOptions);await persistState(suddenDeath?'sudden-death':'answered');}}
+   else if(req.action==='next'&&locked){originalNext();await persistState(suddenDeath?'sudden-death':(locked?'answered':'question'));}
+  }finally{
+   window.FC_MULTI_PROCESSING=false;
+   await s.api.update(s.api.ref(s.api.db,roomRefPath(s.code,'requests/'+id)),{processed:true});
+  }
+ }
+ async function drainRequests(){if(processingQueue)return;processingQueue=true;try{while(requestQueue.length){const item=requestQueue.shift();await processRequest(item.id,item.request);}}finally{processingQueue=false;}}
+ // The existing Next button keeps its local behavior; online guests submit a next-turn request instead.
+ $('next').onclick=async()=>{
+  const s=window.FC_MULTI_SESSION;
+  if(!s||!s.started||mode!=='duel'){originalNext();return;}
+  if(!canCurrentUserAct()||!locked)return;
+  if(s.role==='guest'){
+   try{$('next').disabled=true;await sendRequest({action:'next'});status('Cambio de turno enviado…');}catch(err){$('next').disabled=false;status('No se pudo cambiar el turno: '+err.message,'bad');}
+   return;
+  }
+  originalNext();await persistState(suddenDeath?'sudden-death':(locked?'answered':'question'));
+ };
+ // Tournament match progression is controlled by the host so two devices cannot advance the bracket at once.
+ $('replay').onclick=async()=>{
+  const s=window.FC_MULTI_SESSION;
+  if(s?.kind==='tournament'&&s.role==='guest'){return;}
+  if(s?.kind==='duel'&&s.role==='guest'&&s.room?.status==='finished')return;
+  if(s?.role==='host'&&s.kind==='tournament'){
+   if(tournamentState?.champion)return;
+   originalReplay();
+   await persistState(tournamentState?.champion?'tournament-finished':(suddenDeath?'sudden-death':locked?'answered':'question'));
+   return;
+  }
+  if(s?.role==='host'&&s.kind==='duel'&&s.room?.status==='finished')return;
+  originalReplay();
+ };
+ // Host publishes each authoritative state transition. In local play this wrapper is inert.
+ finishDuel=function(){
+  const s=window.FC_MULTI_SESSION,previousTie=duelTiebreakWinner;
+  const scores=duelPlayers.map(p=>Number(p.score)||0),max=Math.max(...scores),leaders=scores.map((v,i)=>v===max?i:-1).filter(i=>i>=0);
+  if(s&&mode==='duel'&&s.role==='host'&&!suddenDeath)s.resultWinnerIndex=previousTie??(leaders.length===1?leaders[0]:0);
+  const result=originalFinishDuel();
+  if(s&&mode==='duel'&&s.role==='host'&&!window.FC_MULTI_PROCESSING){
+   const stage=suddenDeath?'sudden-death':(tournamentState?(tournamentState.champion?'tournament-finished':'match-finished'):'finished');
+   persistState(stage).then(()=>{if(stage==='finished'||stage==='tournament-finished')s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'status')),'finished');}).catch(err=>status('No se pudo guardar el resultado: '+err.message,'bad'));
+  }
+  return result;
+ };
+ advanceTournament=function(){const s=window.FC_MULTI_SESSION;if(s?.role==='guest')return;const result=originalAdvanceTournament();if(s?.role==='host'){const stage=tournamentState?.champion?'tournament-finished':(suddenDeath?'sudden-death':locked?'answered':'question');persistState(stage).catch(err=>status('No se pudo avanzar el torneo: '+err.message,'bad'));}return result;};
+ startNextTournamentMatch=function(){const result=originalStartNextTournamentMatch();const s=window.FC_MULTI_SESSION;if(s?.kind==='tournament'&&s.role==='host'){
+   const round=tournamentState?.rounds?.[tournamentState.roundIndex],match=round?.matches?.[tournamentState.matchIndex];
+   if(match)s.currentMatchUids=[match.aUid,match.bUid];
+   applyTurnPermissions();
+   if(tournamentState?.champion)persistState('tournament-finished').catch(err=>status('No se pudo guardar el torneo: '+err.message,'bad'));
+   else if(mode==='duel')persistState('question').catch(err=>status('No se pudo sincronizar el partido: '+err.message,'bad'));
+  }return result;};
+ async function startHostDuel(room){
+  const s=window.FC_MULTI_SESSION,players=sortedPlayers(room),settings=room.settings;
+  if(!s||s.role!=='host')return;
+  const need=expectedPlayers(settings);if(players.length!==need)throw new Error('Faltan participantes para completar el formato.');
+  s.players=players;s.started=true;s.kind='duel';s.settings=settings;s.lastChoiceIndex=null;
+  pendingDuelMode=settings.gameMode==='mixed'?null:settings.gameMode;
+  $('difficulty').value=settings.difficulty||'progressive';$('duelFormat').value=settings.format||'1v1';renderDuelNameFields();
+  const fields=[...$('duelNameFields').querySelectorAll('.duel-name-input')];players.forEach((p,i)=>{if(fields[i])fields[i].value=p.name;});$('duelRounds').value=String(settings.roundsPerSide||5);
+  beginDuel();
+  await persistState('question');await s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'status')),'playing');s.room.status='playing';$('multiOnlineSetup').classList.add('hidden');
+ }
+ async function startHostTournament(room){
+  const s=window.FC_MULTI_SESSION,settings=room.settings,players=sortedPlayers(room),size=Number(settings.tournamentSize||4);
+  if(players.length!==size)throw new Error('Faltan participantes para completar el torneo.');
+  s.players=players;s.started=true;s.kind='tournament';s.settings=settings;s.currentMatchUids=null;s.lastChoiceIndex=null;
+  $('difficulty').value=settings.difficulty||'progressive';
+  const shuffled=shuffle(players),roundNames=tournamentRoundNames(size);
+  tournamentState={size,questionsPerPlayer:Number(settings.questionsPerPlayer||10),roundNames,roundIndex:0,matchIndex:0,champion:null,onlinePlayers:true,rounds:[{name:roundNames[0],matches:Array.from({length:size/2},(_,i)=>({a:shuffled[i*2].name,aUid:shuffled[i*2].uid,b:shuffled[i*2+1].name,bUid:shuffled[i*2+1].uid,winner:null,winnerUid:null,scoreA:null,scoreB:null}))}]};
+  $('multiOnlineSetup').classList.add('hidden');$('finish').classList.add('hidden');$('home').classList.add('hidden');startNextTournamentMatch();
+  await persistState('question');await s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'status')),'playing');s.room.status='playing';
+ }
+ async function startRoom(){
+  const s=window.FC_MULTI_SESSION;if(!s||s.role!=='host')return;
+  const room=(await s.api.get(s.roomRef)).val();if(!room)throw new Error('La sala ya no existe.');
+  const players=sortedPlayers(room);if(players.length!==expectedPlayers(room.settings))throw new Error('Aún faltan participantes.');
+  $('multiOnlineStart').disabled=true;status('Preparando la partida…');
+  try{if(room.kind==='tournament')await startHostTournament(room);else await startHostDuel(room);status('¡Partida iniciada! Todos los dispositivos están sincronizados.','good');}
+  catch(err){$('multiOnlineStart').disabled=false;status('No se pudo iniciar: '+(err.message||err),'bad');}
+ }
+ function showLobbyForRoom(){const s=window.FC_MULTI_SESSION;if(!s)return;const title=s.kind==='tournament'?'Torneo online':'Duelo online';$('multiOnlineLobby').classList.remove('hidden');$('multiOnlineLobbyHint').textContent='Sala '+title+'. Comparte el código con tus amigos.';}
+ async function copyRoomCode(){const code=$('multiOnlineRoomCode').textContent;try{await navigator.clipboard.writeText(code);status('Código copiado. Compártelo con tus amigos.','good');}catch{status('Selecciona y copia el código: '+code);}}
+ function currentOnlineStage(){if(suddenDeath)return 'sudden-death';return locked?'answered':'question';}
+ function showHomeAndDetach(){detachOnlineSession();$('multiOnlineSetup').classList.add('hidden');}
+ $('multiOnlineCreate').addEventListener('click',createRoom);$('multiOnlineJoin').addEventListener('click',joinRoom);$('multiOnlineStart').addEventListener('click',()=>startRoom().catch(err=>status(err.message,'bad')));$('multiOnlineCopyCode').addEventListener('click',copyRoomCode);
+ $('multiOnlineFormat').addEventListener('change',updateOnlineRoundChoices);
+ $('multiOnlineBack').addEventListener('click',()=>{if(window.FC_MULTI_SESSION?.started){status('La partida sigue activa en la sala. Puedes volver al menú, pero no se borrará automáticamente.');return;}showHomeAndDetach();$('multiOnlineSetup').classList.add('hidden');$('home').classList.remove('hidden');$('gameOptions').classList.add('hidden');$('tournamentSetup').classList.add('hidden');});
+ $('playOnline').addEventListener('click',()=>openOnlineSetup(pendingDuelMode,'duel'));
+ $('duelGoOnline').addEventListener('click',()=>openOnlineSetup(pendingDuelMode,'duel'));
+ $('tournamentGoOnline').addEventListener('click',()=>openOnlineSetup(null,'tournament'));
+ // If the host exits during a room, close the online session locally. Existing local/solo behavior is untouched.
+ $('quit').onclick=function(){const s=window.FC_MULTI_SESSION;if(s&&s.role==='host'&&s.started){s.api.set(s.api.ref(s.api.db,roomRefPath(s.code,'status')),'finished').catch(()=>{});}showHomeAndDetach();return originalQuit();};
+ $('homebtn').onclick=function(){showHomeAndDetach();return originalHomebtn();};
+ // Make sure the host publishes its own local answer and next-turn actions after the original game logic runs.
+ const oldAnswer=originalAnswer;
+ // `answer` is already wrapped above; direct host clicks are synchronized there. The generic renderer wrapper keeps turn permissions aligned.
+ window.FutbolChallengeOnline={
+  getSession:()=>{const s=window.FC_MULTI_SESSION;return s?{role:s.role,kind:s.kind,code:s.code,players:s.players?.length||0,started:!!s.started,settings:s.settings||null}:null;},
+  open:(modeName=null,kind='duel')=>openOnlineSetup(modeName,kind)
+ };
+})();
 </script>
 
 </body></html>
