@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Tiki-Taka Toe · Beta 3</title>
+<title>Fútbol Challenge 11.0 — Tiki-Taka Toe · Beta 4</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -110,6 +110,11 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 .tiki-players-list{font-size:12px;color:#9eb0c4;margin-top:5px}
 @media(max-width:680px){.tiki-choice-grid{grid-template-columns:1fr}.tiki-config-grid{grid-template-columns:1fr}.tiki-board{grid-template-columns:minmax(82px,.82fr) repeat(3,minmax(0,1fr));gap:5px}.tiki-condition{min-height:74px;padding:6px 3px}.tiki-condition.row-condition{padding:6px 4px;gap:4px}.tiki-condition .tiki-mark{width:27px;height:27px;flex-basis:27px;font-size:19px}.tiki-condition b{font-size:10px}.tiki-cell{min-height:86px;padding:5px}.tiki-cell .mark{font-size:27px}.tiki-cell .cell-small{font-size:9px}.tiki-input-row{grid-template-columns:1fr}.tiki-score{gap:5px}}
 
+
+/* Beta 4: el atributo hidden debe prevalecer sobre display:grid/block de los estilos del distintivo.
+   Así el emoji genérico solo aparece cuando no hay un escudo real disponible. */
+.tiki-mark .tiki-mark-fallback[hidden],
+.tiki-mark img[hidden] { display: none !important; }
 </style>
 </head>
 <body><main class="wrap">
