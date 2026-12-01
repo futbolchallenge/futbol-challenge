@@ -1116,16 +1116,7 @@ window.FC_DATA_READY = (async () => {
   if (status) status.textContent = 'No se pudieron cargar los datos. Comprueba que la carpeta /data esté publicada junto a index.html.';
   const retry = document.getElementById('fcBootRetry');
   if (retry) retry.hidden = false;
-  // Si los bancos externos no están disponibles (por ejemplo, al abrir el HTML
-  // descargado sin la carpeta /data), no bloquear toda la interfaz: se mantienen
-  // los bancos incorporados en el propio HTML y se permite iniciar el juego.
-  document.documentElement.classList.add('fc-data-ready');
-  const overlay = document.getElementById('fcBootOverlay');
-  if (overlay) {
-    overlay.classList.add('fc-boot-done');
-    setTimeout(() => overlay.remove(), 260);
-  }
-  return true;
+  return false;
 });
  const TIKI_OFFICIAL_CLUB_BADGES={
   'Deportivo La Coruña':'https://scdn.ovixia.app/images/scn1tr4b/production/cd0e5ce07f9273bd8276e3bb269addaff65037c6-1080x1080.svg'
@@ -1519,7 +1510,9 @@ window.FC_DATA_READY = (async () => {
  buildConditions();setupAutocomplete();updateModeChoice('ai');
  // Expose only read-only diagnostics for later validation of this isolated module.
  window.FutbolChallengeTiki={playerCount:TIKI_PLAYERS.length,conditionCount:TIKI_CONDITIONS.length,generateBoard:(level='normal')=>{const b=generateBoard(level);return b?{rows:b.rows.map(c=>c.label),columns:b.cols.map(c=>c.label),minimumAnswers:b.minCandidates,conditionTypes:[...new Set([...b.rows,...b.cols].map(c=>c.type))]}:null;}};
-</script>
+})();
+
+});</script>
 
 
 <script>window.FC_DATA_READY.then(ready => { if (!ready) return;
