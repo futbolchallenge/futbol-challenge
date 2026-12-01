@@ -3077,3 +3077,10 @@ try {
 #gameOptions .mode:after{display:none!important;content:none!important}
 @media(max-width:620px){#gameOptions .mode{grid-template-columns:76px minmax(0,1fr)!important;padding:13px!important;column-gap:12px!important;min-height:104px!important}#gameOptions .mode .mode-art{width:76px;height:76px}}
 </style>
+
+
+<style>
+/* Corrección global: ningún botón .mode debe mostrar el círculo decorativo */
+.mode:after,.mode::after{content:none!important;display:none!important;width:0!important;height:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.mode:hover{filter:brightness(1.045)}
+</style>
