@@ -1116,7 +1116,16 @@ window.FC_DATA_READY = (async () => {
   if (status) status.textContent = 'No se pudieron cargar los datos. Comprueba que la carpeta /data esté publicada junto a index.html.';
   const retry = document.getElementById('fcBootRetry');
   if (retry) retry.hidden = false;
-  return false;
+  // Si los bancos externos no están disponibles (por ejemplo, al abrir el HTML
+  // descargado sin la carpeta /data), no bloquear toda la interfaz: se mantienen
+  // los bancos incorporados en el propio HTML y se permite iniciar el juego.
+  document.documentElement.classList.add('fc-data-ready');
+  const overlay = document.getElementById('fcBootOverlay');
+  if (overlay) {
+    overlay.classList.add('fc-boot-done');
+    setTimeout(() => overlay.remove(), 260);
+  }
+  return true;
 });
  const TIKI_OFFICIAL_CLUB_BADGES={
   'Deportivo La Coruña':'https://scdn.ovixia.app/images/scn1tr4b/production/cd0e5ce07f9273bd8276e3bb269addaff65037c6-1080x1080.svg'
