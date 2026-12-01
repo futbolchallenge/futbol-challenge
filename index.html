@@ -456,6 +456,175 @@ footer{color:#91a494}
 }
 </style>
 
+
+<style id="fc-all-games-interface-12-8">
+/* FOOTBALL CHALLENGE 12.8 — interfaz común para TODOS los minijuegos */
+:root{
+  --fc-bg:#071a1b;
+  --fc-panel:#102b29;
+  --fc-panel-2:#173a35;
+  --fc-line:#42665a;
+  --fc-cream:#f2ead7;
+  --fc-muted:#bdcbbf;
+  --fc-green:#a9ce78;
+  --fc-gold:#e4bd75;
+}
+#play,#finish,#gameOptions,#duelSetup,#tournamentSetup,#multiOnlineSetup,
+#tikiSetup,#tikiFinish{
+  color:var(--fc-cream);
+}
+#play{
+  padding:clamp(16px,2.6vw,30px);
+  margin-top:16px;
+  border:1px solid var(--fc-line);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(19,54,46,.98),rgba(10,31,31,.98));
+  box-shadow:0 18px 42px rgba(0,0,0,.24);
+}
+#play .gamehead{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;margin-bottom:12px;
+}
+#play .badge,#play .gamehead .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid #55796a;border-radius:999px;
+  background:#1b4035;color:#dce8c7;padding:7px 12px;
+  font-size:11px;font-weight:850;letter-spacing:.07em;
+}
+#play .bar{
+  height:9px;border-radius:99px;background:#091d1c;
+  border:1px solid #36564b;overflow:hidden;margin:12px 0 17px;
+}
+#play .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8dbd72,#e4bd75)}
+#play .question{
+  margin:16px 0;padding:clamp(20px,3vw,32px);
+  border:1px solid #4a6d5d;border-radius:20px;
+  background:linear-gradient(145deg,#183d34,#102b2b);
+  box-shadow:0 12px 28px rgba(0,0,0,.19);
+}
+#play .qcat{
+  display:inline-flex;padding:6px 10px;border-radius:6px;
+  background:#dce7c1;color:#1b3328;font-size:10px;
+  font-weight:900;letter-spacing:.12em;
+}
+#play #prompt{
+  margin:14px 0 10px;color:#fff8e9;
+  font-size:clamp(22px,3.1vw,34px);line-height:1.2;
+  letter-spacing:-.025em;
+}
+#play #hint,#play #clues{color:var(--fc-muted);line-height:1.6}
+#play .answers{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin:16px 0;
+}
+#play .answers button,.answer{
+  min-height:64px;padding:15px 17px;text-align:left;
+  border:1px solid #527365;border-radius:13px;
+  background:linear-gradient(145deg,#1b4038,#15332f);
+  color:#f5f0e4;font-weight:750;
+  box-shadow:0 5px 12px rgba(0,0,0,.13);
+  transition:transform .16s,border-color .16s,background .16s,box-shadow .16s;
+}
+#play .answers button:hover,.answer:hover{
+  transform:translateY(-2px);border-color:#c0d78f;
+  background:linear-gradient(145deg,#285342,#1b4037);
+  box-shadow:0 9px 18px rgba(0,0,0,.2);
+}
+#play .answers button:focus-visible{outline:3px solid var(--fc-gold);outline-offset:3px}
+#play .answers button.correct,.answer.correct{background:#24543b!important;border-color:#a8d47d!important}
+#play .answers button.wrong,.answer.wrong{background:#593a34!important;border-color:#d58a79!important}
+#play .joker,.joker{
+  border:1px solid #587568;border-radius:11px;
+  background:#173b33;color:#e9edda;padding:11px 14px;
+  font-weight:800;transition:transform .16s,border-color .16s,filter .16s;
+}
+#play .joker:hover,.joker:hover{transform:translateY(-2px);border-color:#c0d78f;filter:brightness(1.08)}
+#play .feedback{
+  padding:14px 16px;border:1px solid #547464;border-radius:13px;
+  background:#16352e;color:#f3efdf;margin:14px 0;
+}
+#play .actions,#finish .actions{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;margin-top:16px;
+}
+#play .btn,#finish .btn,#duelSetup .btn,#tournamentSetup .btn,#multiOnlineSetup .btn{
+  border-radius:11px;padding:12px 18px;font-weight:900;
+  box-shadow:0 5px 0 rgba(0,0,0,.18);
+}
+#play .btn:not(.secondary),#finish .btn:not(.secondary){
+  background:linear-gradient(135deg,#d5e7a0,#9fc76b);color:#1b3024;
+}
+#play .btn.secondary,#finish .btn.secondary{
+  background:#1a3b32;color:#e9efdf;border:1px solid #587667;
+}
+#play .visual-image,#play .jersey-visual{
+  margin:18px auto 4px;text-align:center;
+}
+#play .visual-image img,#play #questionImage{
+  display:block;max-width:min(100%,520px);max-height:340px;
+  width:auto;height:auto;object-fit:contain;margin:12px auto;
+  border-radius:15px;border:1px solid #6b8065;
+  background:#18372f;box-shadow:0 9px 24px rgba(0,0,0,.22);
+}
+#play .credit{font-size:11px;color:#bdcbbf}
+#duelScoreboard,.duel-score{
+  padding:14px;border:1px solid #547464;border-radius:15px;
+  background:linear-gradient(135deg,#193e35,#102b2b);
+}
+#finish,#duelSetup,#tournamentSetup,#multiOnlineSetup{
+  padding:clamp(18px,2.8vw,30px);
+  border:1px solid #4b6c5b;border-radius:21px;
+  background:linear-gradient(145deg,#173b32,#102a29);
+  box-shadow:0 16px 36px rgba(0,0,0,.2);
+}
+#finish h2,#duelSetup h2,#tournamentSetup h2,#multiOnlineSetup h2{
+  color:#fff7e8;letter-spacing:-.025em;
+}
+#finish .stat,.duel-box,.bracket-box{
+  background:linear-gradient(145deg,#1a4036,#112c2b);
+  border:1px solid #4d6c5c;border-radius:15px;
+}
+#duelSetup .duel-format-card,#duelSetup .duel-format-grid button,
+#multiOnlineSetup .duel-format-card{
+  border:1px solid #557465;border-radius:14px;
+  background:linear-gradient(145deg,#1b4037,#14312e);
+  color:#f3efdf;padding:15px;transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+#duelSetup .duel-format-card:hover,#duelSetup .duel-format-grid button:hover{
+  transform:translateY(-2px);border-color:#c0d78f;box-shadow:0 9px 18px #0003;
+}
+#duelSetup .duel-format-card.selected{border-color:#b6d77f;background:#244b39}
+#duelSetup input,#duelSetup select,#duelSetup textarea,
+#tournamentSetup input,#tournamentSetup select,#tournamentSetup textarea,
+#multiOnlineSetup input,#multiOnlineSetup select,#multiOnlineSetup textarea,
+#gameOptions input,#gameOptions select,#gameOptions textarea{
+  background:#0d2527!important;color:#f4f0e4!important;
+  border:1px solid #547466!important;border-radius:11px!important;
+}
+#duelSetup label,#tournamentSetup label,#multiOnlineSetup label{color:#c3d0c2}
+#gameOptions,#duelSetup,#tournamentSetup,#multiOnlineSetup{box-shadow:0 14px 32px rgba(0,0,0,.2)}
+/* Tiki-Taka Toe conserva su composición propia; los demás modos comparten su lenguaje visual. */
+.tiki-shell{
+  border-color:#4c705e!important;
+  background:linear-gradient(145deg,#173b32,#102a29)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.23)!important;
+}
+.tiki-choice,.tiki-online-action{
+  border-radius:15px!important;border-color:#557465!important;
+  background:linear-gradient(145deg,#1b4037,#14312e)!important;
+}
+.tiki-choice:hover{border-color:#c0d78f!important;transform:translateY(-2px)}
+.tiki-choice.selected{border-color:#b6d77f!important;background:linear-gradient(145deg,#244b39,#183b32)!important}
+.tiki-note{border:1px solid #557465!important;border-radius:14px!important;background:#102b29!important}
+@media(max-width:680px){
+  #play{padding:14px;border-radius:16px}
+  #play .answers{grid-template-columns:1fr}
+  #play .question{padding:18px}
+  #play .actions{align-items:stretch}
+  #play .actions .btn{width:100%}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 12.0 · LANZAMIENTO OFICIAL</div></header>
