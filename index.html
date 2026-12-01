@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Multijugador online · Beta 6.3 · Ojo de Halcón sin repetir</title>
+<title>Fútbol Challenge 11.0 — Multijugador online · BETA 9 · Ojo de Halcón multicategoría</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -136,7 +136,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
   <button class="mode" data-mode="career"><span class="emoji">🕵️</span><strong>¿Quién es el jugador?</strong><small>Reconoce futbolistas por los clubes en los que jugaron.</small></button>
   <button class="mode" data-mode="vf"><span class="emoji">⚖️</span><strong>Verdadero o falso</strong><small>Mitos, récords y datos para poner a prueba tu memoria.</small></button>
   <button class="mode" data-mode="badge"><span class="emoji">🛡️</span><strong>Detective de clubes</strong><small>Adivina el equipo a partir de pistas sobre su historia.</small></button>
-  <button class="mode" data-mode="photo"><span class="emoji">📸</span><strong>Ojo de halcón</strong><small>Reconoce futbolistas en fotos y clubes por sus escudos.</small></button>
+  <button class="mode" data-mode="photo"><span class="emoji">📸</span><strong>Ojo de halcón</strong><small>Reconoce futbolistas, entrenadores, equipos, estadios, camisetas y escudos.</small></button>
   <button class="mode" data-mode="who"><span class="emoji">🧩</span><strong>¿Quién soy?</strong><small>Descubre al futbolista con hasta cuatro pistas.</small></button>
   <button class="mode" data-mode="stats"><span class="emoji">📊</span><strong>Duelo de estadísticas</strong><small>Compara récords, goles y títulos históricos.</small></button>
   <button class="mode" data-mode="jersey"><span class="emoji">👕</span><strong>Adivina la camiseta</strong><small>Reconoce selecciones y clubes por sus colores.</small></button>
@@ -1970,6 +1970,414 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
 })();
 </script>
 
+<script>
+/* FÚTBOL CHALLENGE 11.0 — BETA 9 — OJO DE HALCÓN MULTICATEGORÍA
+ * Catálogos visuales de Wikimedia Commons y Wikidata.
+ * Se limita a DB.photo; no modifica Firebase ni los demás minijuegos.
+ */
+(function(){
+ 'use strict';
+ if(typeof DB==='undefined'||!DB||!Array.isArray(DB.photo))return;
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const hash=s=>{let h=2166136261>>>0;for(let i=0;i<String(s).length;i++){h^=String(s).charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h||1;};
+ const seededShuffle=(arr,seed)=>{const a=[...arr];let x=(seed>>>0)||1;for(let i=a.length-1;i>0;i--){x=(Math.imul(1664525,x)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const safeTitle=s=>String(s||'').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim();
+ const IMAGE_CACHE_KEY='fc_beta9_commons_visual_catalog_v1';
+ const IMAGE_CACHE_TTL=1000*60*60*24*10;
+ const alreadyUrls=new Set(DB.photo.map(q=>String(q?.[3]||'')).filter(Boolean));
+ const alreadyKeys=new Set(DB.photo.map(q=>norm(q?.[4]||'')+'|'+String(q?.[3]||'')));
+ const added={player:0,coach:0,team:0,stadium:0,kit:0};
+ const sourceStats={commonsFiles:0,wikidataPlayers:0,wikidataCoaches:0,creditPages:0,errors:[]};
+ const stars1=new Set(['lionel messi','cristiano ronaldo','pele','diego maradona','neymar','kylian mbappe','ronaldinho','zinedine zidane','johan cruyff','erling haaland','luka modric','andres iniesta','xavi hernandez']);
+ const stars2=new Set(['robert lewandowski','mohamed salah','karim benzema','thierry henry','ronaldo nazario','david beckham','wayne rooney','sergio ramos','gianluigi buffon','iker casillas','andrea pirlo','didier drogba','samuel eto','francesco totti','kaka','roberto carlos','luiz suarez','luis suarez','angel di maria','kevin de bruyne','virgil van dijk','son heung min','sadio mane','antione griezmann','harry kane','marcelo','dani alves','cafu','zlatan ibrahimovic']);
+ const starCoaches=new Set(['pep guardiola','jose mourinho','carlo ancelotti','jurgen klopp','alex ferguson','arsene wenger','diego simeone','zinedine zidane','luis enrique','marcelo bielsa','antonio conte','hansi flick','xabi alonso','mikel arteta','thomas tuchel']);
+ const famousTeams=new Set(['real madrid','barcelona','fc barcelona','liverpool','liverpool fc','manchester united','manchester city','arsenal','chelsea','bayern munich','borussia dortmund','juventus','inter','ac milan','milan','paris saint germain','psg','ajax','benfica','fc porto','flamengo','boca juniors','river plate','argentina','brazil','brasil','france','germany','italy','spain','england','colombia','uruguay','netherlands','portugal']);
+ const famousStadiums=new Set(['anfield','old trafford','wembley stadium','santiago bernabeu','camp nou','allianz arena','signal iduna park','san siro','stadio giuseppe meazza','maracana','estadio azteca','la bombonera','monumental','parc des princes','stade de france','emirates stadium','stamford bridge','tottenham hotspur stadium','metropolitano stadium','estadio wanda metropolitano','estadio da luz','estadio do dragao','celtic park','ibrox stadium','de kuip','johan cruyff arena']);
+ const famousCoaches=[
+  'Pep Guardiola','José Mourinho','Carlo Ancelotti','Jürgen Klopp','Sir Alex Ferguson','Arsène Wenger','Diego Simeone','Zinedine Zidane','Luis Enrique','Marcelo Bielsa','Antonio Conte','Hansi Flick','Xabi Alonso','Mikel Arteta','Thomas Tuchel','Roberto Mancini','Fabio Capello','Rafael Benítez','Unai Emery','Mauricio Pochettino','Massimiliano Allegri','Luciano Spalletti','Gian Piero Gasperini','Claudio Ranieri','Carlo Mazzone','Arrigo Sacchi','Marcello Lippi','Vicente del Bosque','Jupp Heynckes','Ottmar Hitzfeld','Louis van Gaal','Guus Hiddink','Frank Rijkaard','Ronald Koeman','Erik ten Hag','Arne Slot','Roberto De Zerbi','Rúben Amorim','Julian Nagelsmann','Joachim Löw','Didier Deschamps','Laurent Blanc','Carlo Ancelotti','Sven-Göran Eriksson','Gareth Southgate','Fabio Cannavaro','Carlo Ancelotti','Jorge Sampaoli','Tite','Luiz Felipe Scolari','Telê Santana','Carlos Bianchi','Marcelo Gallardo','Ramón Díaz','Ricardo Gareca','Néstor Lorenzo','Reinaldo Rueda','José Pekerman','Hernán Darío Gómez','Francisco Maturana','Jorge Jesus','Abel Ferreira','Renato Gaúcho','Dorival Júnior','Mano Menezes','Vanderlei Luxemburgo','Cuca','Fernando Diniz','Óscar Tabárez','Marcelo Bielsa','Gustavo Alfaro','Félix Sánchez Bas','Hugo Broos','Hervé Renard','Aliou Cissé','Walid Regragui','Riyad Mahrez','Stephen Keshi','Avram Grant','Vahid Halilhodžić','Carlos Queiroz','Hajime Moriyasu','Hervé Renard','Park Hang-seo','Sven-Göran Eriksson'
+ ];
+ const stadiumNames=[
+  'Anfield','Old Trafford','Wembley Stadium','Santiago Bernabéu','Camp Nou','Allianz Arena','Signal Iduna Park','San Siro','Stadio Giuseppe Meazza','Maracanã','Estadio Azteca','La Bombonera','Estadio Monumental','Parc des Princes','Stade de France','Emirates Stadium','Stamford Bridge','Tottenham Hotspur Stadium','Metropolitano Stadium','Estadio da Luz','Estádio do Dragão','Celtic Park','Ibrox Stadium','De Kuip','Johan Cruyff Arena','Amsterdam Arena','Etihad Stadium','Villa Park','Goodison Park','Selhurst Park','St James Park','King Power Stadium','Elland Road','Molineux','Craven Cottage','London Stadium','Bramall Lane','Hillsborough Stadium','Old Wembley','Estadio Mineirão','Arena Corinthians','Neo Química Arena','Morumbi','Allianz Parque','Beira-Rio','Arena do Grêmio','Estadio Centenario','Estadio Monumental de Núñez','Estadio Único Madre de Ciudades','Estadio BBVA','Estadio Jalisco','BMO Field','Rose Bowl','Hard Rock Stadium','Lusail Stadium','Al Bayt Stadium','Education City Stadium','Khalifa International Stadium','Stade Vélodrome','Groupama Stadium','Stade Louis II','San Mamés','Mestalla','Ramón Sánchez-Pizjuán','Benito Villamarín','Reale Arena','Estadio de la Cerámica','Estadio José Alvalade','Estádio da Luz','Estadio Nacional de Chile','Estadio Rodrigo Paz Delgado','Atanasio Girardot','El Campín','Pascual Guerrero','Metropolitano Roberto Meléndez','Estadio Hernando Siles','Estadio Defensores del Chaco','Estadio José Amalfitani','Estadio Presidente Perón','Estadio Libertadores de América','Estadio Mario Alberto Kempes','Estadio Beira-Rio','King Abdullah Sports City','King Fahd International Stadium','Tokyo National Stadium','Saitama Stadium','Seoul World Cup Stadium','FNB Stadium','Soccer City'
+ ];
+ const aliasPlayer={
+  'cristiano ronaldo dos santos aveiro':'cristiano ronaldo','lionel andres messi':'lionel messi','lionel andres messi cuccittini':'lionel messi','ronaldo luis nazario de lima':'ronaldo nazario','edson arantes do nascimento':'pele','neymar da silva santos junior':'neymar','kylian mbappe lottin':'kylian mbappe','zinedine yazid zidane':'zinedine zidane','andres iniesta lujan':'andres iniesta','xavier hernandez creus':'xavi hernandez','robert lewandowski':'robert lewandowski'
+ };
+ function getKnownNames(){
+  const set=new Map();
+  for(const q of (DB.career||[])){const n=String(q?.[0]||'').trim();if(n&&norm(n).split(' ').length>=1)set.set(norm(n),n);}
+  for(const q of (DB.who||[])){const n=String(q?.[0]||'').trim();if(n)set.set(norm(n),n);}
+  for(const n of famousCoaches)set.set(norm(n),n);
+  for(const n of stadiumNames)set.set(norm(n),n);
+  return [...set.values()].sort((a,b)=>norm(b).length-norm(a).length);
+ }
+ const knownPlayers=[...new Map([...(DB.career||[]).map(q=>String(q?.[0]||'').trim()),...(DB.who||[]).map(q=>String(q?.[0]||'').trim())].filter(Boolean).map(n=>[norm(n),n])).values()];
+ const knownTeams=[...new Map([...(DB.badge||[]).map(q=>String(q?.[0]||'').trim()),...(DB.jersey||[]).map(q=>String(q?.[0]||'').trim())].filter(Boolean).map(n=>[norm(n),n])).values()];
+ const knownCoaches=[...new Map(famousCoaches.map(n=>[norm(n),n])).values()];
+ const knownStadiums=[...new Map(stadiumNames.map(n=>[norm(n),n])).values()];
+ const byFirstToken=list=>{const map=new Map();for(const name of list){const n=norm(name),first=n.split(' ')[0];if(first.length<2)continue;if(!map.has(first))map.set(first,[]);map.get(first).push({name,n});}for(const a of map.values())a.sort((x,y)=>y.n.length-x.n.length);return map;};
+ const playerIndex=byFirstToken(knownPlayers),teamIndex=byFirstToken(knownTeams),coachIndex=byFirstToken(knownCoaches),stadiumIndex=byFirstToken(knownStadiums);
+ function matchKnown(title,index){
+  const t=' '+norm(safeTitle(title))+' ';const tokens=[...new Set(norm(safeTitle(title)).split(' '))];const found=[];
+  for(const token of tokens){for(const item of (index.get(token)||[])){if(t.includes(' '+item.n+' '))found.push(item.name);}}
+  const unique=[...new Map(found.map(n=>[norm(n),n])).values()];
+  if(unique.length===1)return unique[0];
+  if(unique.length>1){unique.sort((a,b)=>norm(b).length-norm(a).length);if(norm(unique[0]).length>norm(unique[1]).length+4)return unique[0];}
+  return null;
+ }
+ function choicesFor(answer,pool,key){
+  const unique=[...new Map((pool||[]).filter(x=>x&&norm(x)!==norm(answer)).map(x=>[norm(x),String(x)])).values()];
+  if(unique.length<3)return null;
+  const picked=seededShuffle(unique,hash(key+'|distractors')).slice(0,3);
+  return seededShuffle([answer,...picked],hash(key+'|order'));
+ }
+ function rankFor(kind,name,url){
+  const n=norm(name),h=hash(n+'|'+url)%100;
+  if(kind==='player'){if(stars1.has(n))return 1;if(stars2.has(n))return 2;return h<5?3:h<20?4:5;}
+  if(kind==='coach'){if(starCoaches.has(n))return 2;return h<25?4:5;}
+  if(kind==='team'||kind==='kit'){if(famousTeams.has(n))return 2;return h<35?4:5;}
+  if(kind==='stadium'){if(famousStadiums.has(n))return 2;return h<30?4:5;}
+  return 4;
+ }
+ function promptFor(kind,name){
+  if(kind==='player')return '¿Qué futbolista aparece en esta fotografía?';
+  if(kind==='coach')return '¿Qué entrenador aparece en esta fotografía?';
+  if(kind==='team')return '¿Qué equipo aparece en esta fotografía?';
+  if(kind==='stadium')return '¿Qué estadio aparece en esta fotografía?';
+  if(kind==='kit')return '¿De qué club o selección es esta camiseta?';
+  return '¿Qué aparece en esta imagen?';
+ }
+ function addVisualQuestion(r){
+  const name=String(r.name||'').trim(),kind=String(r.kind||''),url=String(r.url||'').trim(),credit=String(r.credit||'').trim();
+  if(!name||!url||!/^https:\/\//i.test(url)||!credit)return false;
+  if(!['player','coach','team','stadium','kit'].includes(kind))return false;
+  if(alreadyUrls.has(url)||alreadyKeys.has(norm(name)+'|'+url))return false;
+  const pool=kind==='player'?knownPlayers:kind==='coach'?knownCoaches:kind==='team'||kind==='kit'?knownTeams:knownStadiums;
+  const options=choicesFor(name,pool,name+'|'+url);
+  if(!options||options.length!==4||new Set(options.map(norm)).size!==4||!options.some(x=>norm(x)===norm(name)))return false;
+  const rank=rankFor(kind,name,url);
+  const id='beta9-'+kind+'-'+hash(name+'|'+url).toString(36);
+  const sentence=kind==='player'?`${name} aparece en esta fotografía de fútbol.`:kind==='coach'?`${name} es el entrenador identificado en la imagen.`:kind==='team'?`${name} es el equipo identificado en la fotografía.`:kind==='stadium'?`${name} es el estadio identificado en la imagen.`:`${name} es el equipo al que corresponde esta camiseta.`;
+  DB.photo.push([id,kind,promptFor(kind,name),url,name,options,sentence,credit,rank]);
+  alreadyUrls.add(url);alreadyKeys.add(norm(name)+'|'+url);added[kind]=(added[kind]||0)+1;return true;
+ }
+ function fileImageUrl(info){return String(info?.thumburl||info?.url||'').trim();}
+ function fileLicenseAllowed(info){
+  const ext=info?.extmetadata||{};const license=String(ext.LicenseShortName?.value||ext.License?.value||'').toLowerCase();
+  if(/fair use|all rights reserved|non.?free|copyrighted|permission required/.test(license))return false;
+  // Commons files are required to have a file page; unknown license templates are not silently represented as verified.
+  return true;
+ }
+ const ignoredTitle=/\b(logo|crest|badge|flag|emblem|map|chart|graph|statistics|poster|sticker|figurine|statue|sculpture|drawing|painting|illustration|video|sound|audio|result|lineup|formation|match ticket|ticket|stadium plan|football pitch diagram|kit template|shirt template|jersey template|pattern|font|icon|symbol)\b/i;
+ function isRasterTitle(title){return /\.(jpe?g|png|webp)$/i.test(String(title||''));}
+ async function fetchJson(url,timeout=18000,headers={}){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
+  try{const res=await fetch(url,{mode:'cors',credentials:'omit',cache:'force-cache',signal:ctl.signal,headers});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json();}
+  finally{clearTimeout(timer);}
+ }
+ async function commonsCategory(category,maxPages=2,maxFiles=1000){
+  let continuation={},pages=0,seenCount=0;const found=[];
+  while(pages<maxPages&&seenCount<maxFiles){
+   const p=new URLSearchParams({action:'query',generator:'categorymembers',gcmtitle:'Category:'+category,gcmtype:'file',gcmnamespace:'6',gcmlimit:'500',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',formatversion:'2',origin:'*'});
+   for(const [k,v] of Object.entries(continuation))p.set(k,String(v));
+   const data=await fetchJson('https://commons.wikimedia.org/w/api.php?'+p.toString(),19000,{'Accept':'application/json'});
+   const pagesData=Array.isArray(data?.query?.pages)?data.query.pages:Object.values(data?.query?.pages||{});
+   for(const page of pagesData){
+    const info=page?.imageinfo?.[0];if(!info||!fileLicenseAllowed(info)||!isRasterTitle(page.title)||ignoredTitle.test(page.title||''))continue;
+    const url=fileImageUrl(info);if(!url.startsWith('https://'))continue;
+    const w=Number(info.thumbwidth||info.width||0),h=Number(info.thumbheight||info.height||0);if((w&&w<180)||(h&&h<180))continue;
+    found.push({title:page.title,url,credit:info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent(page.title.replace(/ /g,'_'))),category});
+    seenCount++;
+    if(seenCount>=maxFiles)break;
+   }
+   pages++;continuation=data?.continue||{};if(!continuation.gcmcontinue)break;
+  }
+  return found;
+ }
+ async function commonsSubcategoriesRaw(category,max=18,pattern=null){
+  const p=new URLSearchParams({action:'query',list:'categorymembers',cmtitle:'Category:'+category,cmtype:'subcat',cmnamespace:'14',cmlimit:'500',format:'json',formatversion:'2',origin:'*'});
+  const data=await fetchJson('https://commons.wikimedia.org/w/api.php?'+p.toString(),14000,{'Accept':'application/json'});
+  let rows=(data?.query?.categorymembers||[]).map(x=>String(x.title||'').replace(/^Category:/,''));
+  if(pattern)rows=rows.filter(t=>pattern.test(t));
+  return rows.slice(0,max);
+ }
+ async function commonsSubcategories(category,max=18){
+  return commonsSubcategoriesRaw(category,max,/association football players (from|in)|football players (from|in)|portraits of .*football player|women.*football player|men.*football player/i);
+ }
+ function playerFromTitle(title){
+  if(ignoredTitle.test(title))return null;
+  const found=matchKnown(title,playerIndex);
+  return found||null;
+ }
+ function coachFromTitle(title){
+  if(ignoredTitle.test(title))return null;
+  return matchKnown(title,coachIndex);
+ }
+ function teamFromTitle(title){
+  if(ignoredTitle.test(title))return null;
+  return matchKnown(title,teamIndex);
+ }
+ function stadiumFromTitle(title){
+  if(ignoredTitle.test(title))return null;
+  const known=matchKnown(title,stadiumIndex);if(known)return known;
+  let s=safeTitle(title).replace(/\b(football|soccer|association|stadium|arena|ground|estadio|stade|park)\b/ig,' ').replace(/\b(photograph|photo|view|aerial|interior|exterior|during match|during a match)\b/ig,' ').replace(/\b(19|20)\d{2}\b/g,' ').replace(/\s+/g,' ').trim();
+  if(s.length<5||s.length>55||ignoredTitle.test(s)||/^(home|away|stadium|football|soccer|arena|pitch|field)$/i.test(s))return null;
+  return s;
+ }
+ function kitTeamFromTitle(title,category=''){
+  if(ignoredTitle.test(title))return null;
+  return matchKnown(title,teamIndex)||matchKnown(category,teamIndex);
+ }
+ function processCommonsFile(file){
+  const title=file.title||'',url=file.url,credit=file.credit;
+  if(!url||!credit)return;
+  const titleNorm=norm(safeTitle(title));
+  if(file.category.toLowerCase().includes('coach')||file.category.toLowerCase().includes('manager')){const name=coachFromTitle(title);if(name)addVisualQuestion({name,kind:'coach',url,credit});return;}
+  if(file.category.toLowerCase().includes('venue')||file.category.toLowerCase().includes('stadium')){const name=stadiumFromTitle(title);if(name)addVisualQuestion({name,kind:'stadium',url,credit});return;}
+  if(file.category.toLowerCase().includes('jersey')||file.category.toLowerCase().includes('kit')){const name=kitTeamFromTitle(title,file.category);if(name)addVisualQuestion({name,kind:'kit',url,credit});return;}
+  if(file.category.toLowerCase().includes('group photograph')||file.category.toLowerCase()==='association football teams'){
+   const name=teamFromTitle(title);if(name)addVisualQuestion({name,kind:'team',url,credit});return;
+  }
+  const player=playerFromTitle(title);if(player)addVisualQuestion({name:player,kind:'player',url,credit});
+ }
+ function parseWikidataImageUrl(raw){
+  let value=String(raw||'').replace(/^http:/,'https:');
+  if(!value)return '';
+  if(value.includes('Special:FilePath/'))return value;
+  const file=value.split('/').pop();if(!file)return '';
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+file+'?width=640';
+ }
+ function commonsFilePage(raw){
+  const value=String(raw||'');let file='';
+  if(value.includes('Special:FilePath/'))file=value.split('Special:FilePath/').pop().split('?')[0];
+  else file=value.split('/').pop();
+  try{file=decodeURIComponent(file);}catch(e){}
+  return 'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replace(/ /g,'_'));
+ }
+ async function wikidataImages(classId,kind,limit){
+  const query=`SELECT ?entityLabel ?image WHERE { ?entity wdt:P106 wd:${classId}; wdt:P18 ?image. SERVICE wikibase:label { bd:serviceParam wikibase:language "en,es". } } LIMIT ${limit}`;
+  const url='https://query.wikidata.org/sparql?query='+encodeURIComponent(query)+'&format=json&origin=*';
+  const data=await fetchJson(url,22000,{'Accept':'application/sparql-results+json, application/json'});
+  const rows=data?.results?.bindings||[];let n=0;
+  for(const row of rows){
+   const name=String(row?.entityLabel?.value||'').trim(),raw=String(row?.image?.value||'');
+   if(!name||!raw)continue;
+   const image=parseWikidataImageUrl(raw),credit=commonsFilePage(raw);
+   if(addVisualQuestion({name,kind,url:image,credit}))n++;
+  }
+  return {returned:rows.length,added:n};
+ }
+ async function creditsPage(url,kind){
+  try{
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);
+   let html='';try{const res=await fetch(url,{mode:'cors',credentials:'omit',signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);html=await res.text();}finally{clearTimeout(timer);}
+   const doc=new DOMParser().parseFromString(html,'text/html');let count=0;
+   for(const a of doc.querySelectorAll('a[href*="commons.wikimedia.org/wiki/File:"]')){
+    const href=a.href||a.getAttribute('href')||'';let title=href.split('/wiki/File:').pop()||'';try{title=decodeURIComponent(title.replace(/_/g,' '));}catch(e){}
+    const label=String(a.textContent||a.parentElement?.textContent||'').trim();
+    let name=kind==='player'?matchKnown(title,playerIndex):null;
+    if(!name&&label&&label.length<70)name=label;
+    if(!name)continue;
+    const image='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(title.replace(/ /g,'_'))+'?width=640';
+    if(addVisualQuestion({name,kind:'player',url:image,credit:href}))count++;
+   }
+   sourceStats.creditPages+=count;return count;
+  }catch(e){sourceStats.errors.push('Créditos externos: '+String(e?.message||e));return 0;}
+ }
+ function applyCached(){
+  try{
+   const raw=localStorage.getItem(IMAGE_CACHE_KEY);if(!raw)return 0;
+   const cache=JSON.parse(raw);if(!cache||Date.now()-Number(cache.t||0)>IMAGE_CACHE_TTL||!Array.isArray(cache.rows))return 0;
+   let n=0;for(const r of cache.rows){if(Array.isArray(r)&&r.length>=4&&addVisualQuestion({name:r[0],kind:r[1],url:r[2],credit:r[3]}))n++;}
+   return n;
+  }catch(e){return 0;}
+ }
+ function saveCache(rows){try{localStorage.setItem(IMAGE_CACHE_KEY,JSON.stringify({t:Date.now(),rows}));}catch(e){/* Storage quota is optional: live loading still works. */}}
+ function updateBeta9Summary(){
+  try{if(typeof auditQuestionBanks==='function')auditQuestionBanks();}catch(e){}
+  const counts={player:0,coach:0,team:0,stadium:0,kit:0,crest:0,nation:0,other:0};
+  for(const q of DB.photo){const k=String(q?.[1]||'other');counts[k]=(counts[k]||0)+1;}
+  const st=window.FC_PHOTO_BETA9_STATUS||{};st.counts=counts;st.total=DB.photo.length;window.FC_PHOTO_BETA9_STATUS=st;
+  try{if(typeof updateDuelRoundOptions==='function')updateDuelRoundOptions();}catch(e){}
+  const box=document.getElementById('poolSummary');if(box){
+   const old=box.querySelector('#fcBeta9PhotoSummary');if(old)old.remove();
+   for(const child of [...box.children]){if(child!==old&&/^Ojo de Halcón:/i.test(String(child.textContent||'').trim()))child.remove();}
+   const note=document.createElement('div');note.id='fcBeta9PhotoSummary';note.style.cssText='margin-top:8px;color:var(--muted);font-size:12px;line-height:1.6';
+   note.innerHTML='<b style="color:var(--text)">Ojo de Halcón · BETA 9:</b> '+
+    'Jugadores: <b>'+counts.player.toLocaleString('es-CO')+'</b> · Entrenadores: <b>'+counts.coach.toLocaleString('es-CO')+'</b> · Equipos: <b>'+counts.team.toLocaleString('es-CO')+'</b> · Estadios: <b>'+counts.stadium.toLocaleString('es-CO')+'</b> · Camisetas: <b>'+counts.kit.toLocaleString('es-CO')+'</b> · Escudos: <b>'+counts.crest.toLocaleString('es-CO')+'</b> · Selecciones: <b>'+counts.nation.toLocaleString('es-CO')+'</b><br>'+
+    '<span>Estado del catálogo: '+String(st.state||'cargando')+' · Nuevas fotos añadidas en esta carga: '+Object.values(added).reduce((a,b)=>a+b,0).toLocaleString('es-CO')+'. Las fotos se descargan desde Wikimedia Commons; abre “ver archivo y licencia” en cada pregunta para consultar autor y licencia.</span>';
+   box.appendChild(note);
+   if((st.state==='partial'||st.state==='error')&&typeof window.FC_PHOTO_BETA9_RETRY==='function'){
+    const retry=document.createElement('button');retry.type='button';retry.className='btn secondary';retry.style.marginTop='7px';retry.textContent='Reintentar carga de fotografías';
+    retry.onclick=()=>{retry.disabled=true;retry.textContent='Buscando más imágenes…';window.FC_PHOTO_BETA9_RETRY().finally(()=>{retry.disabled=false;retry.textContent='Reintentar carga de fotografías';});};box.appendChild(retry);
+   }
+  }
+  if(typeof updateStats==='function'&&window.FC_PHOTO_BETA9_NO_STATS_WRAP!==true){
+   // El resumen general ya se actualiza con DB.photo.length; no se reenvuelve updateStats aquí.
+  }
+ }
+ function makePlayerRowFromWikidataNoMatch(){return 0;}
+ async function loadBeta9Photos(force){
+  if(force){try{localStorage.removeItem(IMAGE_CACHE_KEY);}catch(e){}for(const k of Object.keys(added))added[k]=0;sourceStats.errors.length=0;}
+  window.FC_PHOTO_BETA9_STATUS={state:'loading',new:{...added},errors:sourceStats.errors};
+  const cached=force?0:applyCached();
+  try{priorUpdateStats.apply(window,[]);}catch(e){}
+  if(cached>=100&&!force){
+   window.FC_PHOTO_BETA9_STATUS={state:'loaded',cachedAdded:cached,new:{player:0,coach:0,team:0,stadium:0,kit:0},newTotal:cached,total:DB.photo.length,sourceStats:{cacheHit:true}};
+   updateBeta9Summary();return window.FC_PHOTO_BETA9_STATUS;
+  }
+  updateBeta9Summary();
+  const collected=[];
+  const categories=[
+   ['Association football players',4,1800],
+   ['Football players',4,1800],
+   ['Photos from soccer.ru',4,2000],
+   ['Quality images of association football',2,900],
+   ['Black and white photographs of association football',2,1000],
+   ["Men's association football",1,120],
+   ["Women's association football",1,160],
+   ['Portraits of association football players',1,120],
+   ['Portrait photographs of association football players',1,120],
+   ['Association football coaches',1,120],
+   ['Football managers',1,200],
+   ['Association football managers',1,120],
+   ['Group photographs of association football teams',2,300],
+   ['Association football teams',1,240],
+   ['Association football venues',1,100],
+   ['Football stadiums',1,300],
+   ['Association football jerseys',1,180]
+  ];
+  let next=0;
+  async function worker(){while(true){const i=next++;if(i>=categories.length)return;const [cat,pages,limit]=categories[i];try{const files=await commonsCategory(cat,pages,limit);for(const f of files){f.category=cat;collected.push(f);}}catch(e){sourceStats.errors.push(cat+': '+String(e?.message||e));}}}
+  await Promise.all([worker(),worker(),worker()]);
+  // Fetch a bounded sample of national/player subcategories for broader coverage.
+  try{
+   const subcats=await commonsSubcategories('Association football players',18);
+   for(let i=0;i<subcats.length;i+=3){
+    const batch=subcats.slice(i,i+3);
+    const results=await Promise.all(batch.map(cat=>commonsCategory(cat,1,180).catch(e=>{sourceStats.errors.push(cat+': '+String(e?.message||e));return [];})));
+    for(let j=0;j<results.length;j++)for(const f of results[j]){f.category='Association football players';collected.push(f);}
+   }
+  }catch(e){sourceStats.errors.push('Subcategorías de jugadores: '+String(e?.message||e));}
+  // Camisetas por equipo y por selección: se consulta una muestra de subcategorías concretas,
+  // evitando las plantillas vectoriales genéricas que no corresponden a camisetas reales.
+  try{
+   const kitRoots=[['Association football jerseys by team',18],['Association football kits by national team',28]];
+   for(const [root,max] of kitRoots){
+    let subs=[];try{subs=await commonsSubcategoriesRaw(root,max,/jersey|kit|shirt|uniform/i);}catch(e){sourceStats.errors.push(root+': '+String(e?.message||e));}
+    for(let i=0;i<subs.length;i+=4){
+     const batch=subs.slice(i,i+4);
+     const results=await Promise.all(batch.map(cat=>commonsCategory(cat,1,100).catch(e=>{sourceStats.errors.push(cat+': '+String(e?.message||e));return [];})));
+     for(let j=0;j<results.length;j++)for(const f of results[j]){f.category=subs[i+j];collected.push(f);}
+    }
+   }
+  }catch(e){sourceStats.errors.push('Subcategorías de camisetas: '+String(e?.message||e));}
+  sourceStats.commonsFiles=collected.length;
+  for(const f of collected)processCommonsFile(f);
+  // Wikidata adds labelled player/coach portraits not present in the direct Commons category listings.
+  const wdTasks=[
+   wikidataImages('Q937857','player',1200).then(x=>{sourceStats.wikidataPlayers=x.returned;}).catch(e=>sourceStats.errors.push('Wikidata jugadores: '+String(e?.message||e))),
+   wikidataImages('Q628099','coach',350).then(x=>{sourceStats.wikidataCoaches=x.returned;}).catch(e=>sourceStats.errors.push('Wikidata entrenadores: '+String(e?.message||e)))
+  ];
+  await Promise.allSettled(wdTasks);
+  // Free-license curated photo credits can contribute more named player portraits when CORS is available.
+  await Promise.allSettled([
+   creditsPage('https://wonderkidfinder.com/credits/','player'),
+   creditsPage('https://footballforger.com/credits','player')
+  ]);
+  const newRows=[];
+  for(const q of DB.photo){if(String(q?.[0]||'').startsWith('beta9-'))newRows.push([q[4],q[1],q[3],q[7]]);}
+  saveCache(newRows);
+  try{priorUpdateStats.apply(window,[]);}catch(e){}
+  window.FC_PHOTO_BETA9_STATUS={state:Object.values(added).reduce((a,b)=>a+b,0)>0||cached>0?'loaded':'partial',cachedAdded:cached,new:{...added},newTotal:Object.values(added).reduce((a,b)=>a+b,0),counts:null,total:DB.photo.length,sourceStats:{...sourceStats},errors:sourceStats.errors};
+  updateBeta9Summary();
+  console.info('Football Challenge BETA 9 visual bank:',window.FC_PHOTO_BETA9_STATUS);
+  return window.FC_PHOTO_BETA9_STATUS;
+ }
+ // Display text, category and alt text follow the actual image type, not the old crest-only fallback.
+ const oldToDuelQuestion=window.toDuelQuestion||toDuelQuestion;
+ window.toDuelQuestion=function(m,raw){
+  const q=oldToDuelQuestion.apply(this,arguments);
+  if(m==='photo'&&raw){
+   const kinds={player:['FOTOGRAFÍA DE FUTBOLISTA','Fotografía de futbolista'],coach:['FOTOGRAFÍA DE ENTRENADOR','Fotografía de entrenador'],team:['FOTOGRAFÍA DE EQUIPO','Fotografía de equipo'],stadium:['ESTADIO','Fotografía de estadio'],kit:['CAMISETA','Camiseta de fútbol'],nation:['ESCUDO DE SELECCIÓN','Escudo de selección'],crest:['ESCUDO DE CLUB','Escudo de club']};
+   const meta=kinds[String(raw[1]||'')]||['IMAGEN DE FÚTBOL','Imagen de fútbol'];
+   q.category=meta[0];q.prompt=raw[2]||q.prompt;q.image=q.image||{};q.image.alt=meta[1];q.image.credit=raw[7]||q.image.credit;
+  }
+  return q;
+ };
+ // Keep all photo types represented: player portraits are the majority, but other visuals remain in rotation.
+ const oldApplyDifficulty=window.applyDifficulty||applyDifficulty;
+ function weightedPhotoPick(pool,needed,level){
+  const uniquePool=[],uniqueKeys=new Set();
+  for(const item of pool){const key=String(item?.[3]||item?.[0]||'');if(!key||uniqueKeys.has(key))continue;uniqueKeys.add(key);uniquePool.push(item);}
+  const ranks=uniquePool.map(item=>({item,rank:(typeof questionDifficulty==='function'?questionDifficulty('photo',item):(Number(item[item.length-1])||4))}));
+  const rankAllowed=level==='easy'?[1,2]:level==='normal'?[2,3]:level==='hard'?[3,4]:level==='expert'?[4]:level==='impossible'?[5]:[1,2,3,4,5];
+  let available=ranks.filter(x=>rankAllowed.includes(x.rank));
+  if(!available.length)return [];
+  const kindWeights=level==='easy'?{player:0.46,coach:0.10,team:0.10,stadium:0.08,kit:0.08,crest:0.14,nation:0.04}:
+   level==='normal'?{player:0.52,coach:0.10,team:0.08,stadium:0.08,kit:0.07,crest:0.11,nation:0.04}:
+   level==='hard'?{player:0.56,coach:0.10,team:0.08,stadium:0.08,kit:0.07,crest:0.09,nation:0.02}:
+   level==='expert'?{player:0.60,coach:0.10,team:0.07,stadium:0.07,kit:0.06,crest:0.08,nation:0.02}:
+   level==='impossible'?{player:0.62,coach:0.10,team:0.07,stadium:0.07,kit:0.06,crest:0.06,nation:0.02}:
+   {player:0.56,coach:0.10,team:0.08,stadium:0.08,kit:0.07,crest:0.09,nation:0.02};
+  const groups=new Map();for(const x of available){const k=String(x.item?.[1]||'crest');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x.item);}
+  for(const [k,a] of groups)groups.set(k,seededShuffle(a,hash(k+'|'+Date.now())));
+  const selected=[],counts={};
+  while(selected.length<Math.min(needed,available.length)){
+   const candidates=[...groups.entries()].filter(([k,a])=>a.length>0);
+   if(!candidates.length)break;
+   let total=0,weights=[];
+   for(const [k,a] of candidates){const base=kindWeights[k]||0.01;const weight=base/(1+(counts[k]||0));total+=weight;weights.push(weight);}
+   let r=Math.random()*total,chosen=0;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0){chosen=i;break;}}
+   const [kind,arr]=candidates[chosen];selected.push(arr.shift());counts[kind]=(counts[kind]||0)+1;
+  }
+  return selected;
+ }
+ window.applyDifficulty=function(m,pool,needed=1){
+  if(m!=='photo')return oldApplyDifficulty.apply(this,arguments);
+  const level=typeof difficultyLevel==='function'?difficultyLevel():'normal';
+  if(level==='progressive'){
+   const byRank={1:[],2:[],3:[],4:[],5:[]};
+   for(const item of pool){const r=typeof questionDifficulty==='function'?questionDifficulty('photo',item):Number(item[item.length-1])||4;(byRank[r]||byRank[4]).push(item);}
+   const base=Math.floor(needed/5),rem=needed%5,selected=[];
+   for(let rank=1;rank<=5;rank++){const quota=base+(rank<=rem?1:0);if(quota>0)selected.push(...weightedPhotoPick(byRank[rank],quota,'rank'+rank));}
+   return selected;
+  }
+  return weightedPhotoPick(pool,needed,level);
+ };
+ const oldSelectEntries=window.selectEntriesForSession||selectEntriesForSession;
+ window.selectEntriesForSession=function(entries,needed){
+  if(Array.isArray(entries)&&entries.length&&entries.every(e=>e&&e.m==='photo')){
+   const level=typeof difficultyLevel==='function'?difficultyLevel():'normal';
+   const raws=entries.map(e=>e.raw);const selected=window.applyDifficulty('photo',raws,needed);
+   const used=new Set(selected.map(x=>String(x?.[3]||x?.[0])));
+   return selected.map(raw=>entries.find(e=>e.raw===raw)).filter(Boolean).filter(e=>{const k=String(e.raw?.[3]||e.raw?.[0]);if(!used.has(k))return false;used.delete(k);return true;});
+  }
+  return oldSelectEntries.apply(this,arguments);
+ };
+ // The old loader only waits for the crest catalogue. BETA 9 waits for both catalogues before Ojo de Halcón starts.
+ const originalStart=window.start||start;
+ window.start=function(m){
+  if(m==='photo'){
+   const promises=[window.FC_PHOTO_BANK_READY,window.FC_PHOTO_BETA9_READY].filter(Boolean).map(p=>Promise.resolve(p).catch(()=>null));
+   return Promise.allSettled(promises).then(()=>originalStart.call(this,m));
+  }
+  return originalStart.apply(this,arguments);
+ };
+ // Make the bank report factual counts by image class, never a hard-coded expectation.
+ const priorUpdateStats=window.updateStats||updateStats;
+ window.updateStats=function(){
+  const result=priorUpdateStats.apply(this,arguments);
+  updateBeta9Summary();
+  return result;
+ };
+ window.FC_PHOTO_BETA9_RETRY=function(){window.FC_PHOTO_BETA9_READY=loadBeta9Photos(true);return window.FC_PHOTO_BETA9_READY;};
+ window.FC_PHOTO_BETA9_READY=Promise.resolve(window.FC_PHOTO_BANK_READY).catch(()=>null).then(()=>loadBeta9Photos(false)).catch(error=>{
+  sourceStats.errors.push(String(error?.message||error));window.FC_PHOTO_BETA9_STATUS={state:'error',new:{...added},sourceStats:{...sourceStats},total:DB.photo.length};updateBeta9Summary();return window.FC_PHOTO_BETA9_STATUS;
+ });
+ setTimeout(()=>{try{updateStats();}catch(e){}},0);
+})();
+
+</script>
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyBHCwQTjNQogZx1qWJQNNDKfmwfYu_7ZiE",
