@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Multijugador online · BETA 9 · Ojo de Halcón multicategoría</title>
+<title>Fútbol Challenge 12.0 — Lanzamiento oficial · Multijugador online · Ojo de Halcón multicategoría</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -42,7 +42,7 @@ button{font:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px sol
 footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 @media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)!important}.wrap{padding:14px}.hero{padding:22px}.modes{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.resultgrid{grid-template-columns:1fr 1fr}}
 
-/* FÚTBOL CHALLENGE 11.0 · TIKI-TAKA TOE (módulo aislado) */
+/* FÚTBOL CHALLENGE 12.0 · TIKI-TAKA TOE (módulo aislado) */
 .tiki-shell{max-width:1050px;margin:16px auto 28px;background:linear-gradient(145deg,#101f31,#0b1726);border:1px solid #2a435a;border-radius:22px;padding:clamp(14px,3vw,24px);box-shadow:0 18px 55px #0004}
 .tiki-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .tiki-title{font-size:clamp(25px,4vw,36px);font-weight:1000;letter-spacing:.02em;margin:4px 0}
@@ -126,7 +126,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 11.0 · MULTIJUGADOR ONLINE</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 12.0 · LANZAMIENTO OFICIAL</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
@@ -156,9 +156,9 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  </div>
  <div class="card muted" id="poolSummary" style="margin-top:14px">Banco ampliado: cargando…</div>
  <div class="sectionhead"><h2>Configuración</h2></div>
- <div class="card settings"><label for="difficulty" class="muted">Dificultad</label><select id="difficulty" class="select"><option value="progressive" selected>Escalada · fácil → imposible</option><option value="easy">Fácil fija</option><option value="normal">Normal fija</option><option value="hard">Difícil fija</option><option value="expert">Experto fijo</option><option value="impossible">IMPOSIBLE · solo especialistas</option></select><label for="roundCount" class="muted">Rondas</label><select id="roundCount" class="select"><option value="10">10 preguntas</option><option value="15">15 preguntas</option><option value="20">20 preguntas</option><option value="25">25 preguntas</option><option value="30">30 preguntas</option><option value="40">40 preguntas</option><option value="50">50 preguntas</option><option value="60">60 preguntas</option><option value="75">75 preguntas</option><option value="100">100 preguntas</option></select></div>
- <p class="muted" style="font-size:13px;margin-top:-8px">Escalada: reparte las rondas en cinco bloques equilibrados, de fácil a imposible. En 50 rondas tendrás 10 preguntas por nivel. Si un nivel no tiene suficientes preguntas, se completa con el nivel más cercano, sin adelantar preguntas imposibles. También puedes elegir una dificultad fija. Todos los modos son sin cronómetro.</p>
- <div class="sectionhead"><h2>¿Cómo funcionan los puntos?</h2></div><div class="card muted"><b style="color:var(--text)">🟢 Fácil: 100 puntos.</b><br><b style="color:var(--text)">🟡 Intermedio: 200 puntos.</b><br><b style="color:var(--text)">🔴 Difícil: 300 puntos.</b><br><b style="color:var(--text)">🟣 Experto: 400 puntos.<br><b style="color:var(--text)">🟣 Imposible: 500 puntos.</b><br>🔥 Bonus de racha: +25 por cada acierto consecutivo después del primero, hasta +150 por pregunta.<br>⭐ Comodín doble puntos: duplica los puntos base de una respuesta correcta.<br>❌ Respuesta incorrecta: 0 puntos y se reinicia la racha. No hay cronómetro.<br><span style="color:var(--text)">En modo Escalada, las preguntas avanzan hasta Imposible. Imposible solo usa preguntas de nivel especialista y no incluye comodines.</span></div>
+ <div class="card settings"><label for="difficulty" class="muted">Dificultad</label><select id="difficulty" class="select"><option value="progressive" selected>Escalada · fácil → imposible</option><option value="easy">Fácil fija</option><option value="normal">Normal fija</option><option value="hard">Difícil fija</option><option value="expert">Experto fijo</option><option value="impossible">IMPOSIBLE · especialistas + ayudas limitadas</option></select><label for="roundCount" class="muted">Rondas</label><select id="roundCount" class="select"><option value="10">10 preguntas</option><option value="15">15 preguntas</option><option value="20">20 preguntas</option><option value="25">25 preguntas</option><option value="30">30 preguntas</option><option value="40">40 preguntas</option><option value="50">50 preguntas</option><option value="60">60 preguntas</option><option value="75">75 preguntas</option><option value="100">100 preguntas</option></select></div>
+ <p class="muted" style="font-size:13px;margin-top:-8px">Escalada: reparte las rondas en cinco bloques equilibrados, de fácil a imposible. En 50 rondas tendrás 10 preguntas por nivel. Si un bloque no tiene suficientes preguntas, se jugarán menos rondas; no se repiten preguntas para completarlo. También puedes elegir una dificultad fija. Todos los modos son sin cronómetro.</p>
+ <div class="sectionhead"><h2>¿Cómo funcionan los puntos?</h2></div><div class="card muted"><b style="color:var(--text)">🟢 Fácil: 100 puntos.</b><br><b style="color:var(--text)">🟡 Intermedio: 200 puntos.</b><br><b style="color:var(--text)">🔴 Difícil: 300 puntos.</b><br><b style="color:var(--text)">🟣 Experto: 400 puntos.</b><br><b style="color:var(--text)">🟣 Imposible: 500 puntos.</b><br>🔥 Bonus de racha: +25 por cada acierto consecutivo después del primero, hasta +150 por pregunta.<br>⭐ Comodín doble puntos: duplica los puntos base de una respuesta correcta.<br>❌ Respuesta incorrecta: 0 puntos y se reinicia la racha. No hay cronómetro.<br><span style="color:var(--text)">En modo Escalada, las preguntas avanzan hasta Imposible. Al llegar al bloque Imposible en Escalada se habilita una reserva independiente de ayudas: 1 comodín 50/50, 2 pistas y 1 doble de puntos. Imposible fijo entrega exactamente el mismo paquete. Las ayudas usadas en los niveles anteriores no consumen esta reserva. Imposible conserva preguntas de nivel especialista y 500 puntos por acierto.</span></div>
 
 
  <div id="tournamentSetup" class="card tournament-setup hidden">
@@ -262,7 +262,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
 <div id="normalFinalGrid" class="resultgrid"><div class="stat"><small>PUNTOS DE PARTIDA</small><b id="finalScore">0</b></div><div class="stat"><small>ACIERTOS</small><b id="finalCorrect">0/10</b></div><div class="stat"><small>PRECISIÓN</small><b id="finalPct">0%</b></div><div class="stat"><small>PUNTOS ACUMULADOS</small><b id="finalTotal">0</b></div></div><div class="actions" style="justify-content:center"><button id="replay" class="btn">Jugar otra vez</button><button id="homebtn" class="btn secondary">Volver al menú</button></div></section>
 
 <section id="tikiSetup" class="tiki-shell hidden">
- <div class="tiki-top"><div><div class="eyebrow">NUEVO MINIJUEGO · FÚTBOL CHALLENGE 11.0</div><h2 class="tiki-title">❎ TIKI-TAKA TOE</h2></div><span class="tag">3 × 3 · FÚTBOL</span></div>
+ <div class="tiki-top"><div><div class="eyebrow">NUEVO MINIJUEGO · FÚTBOL CHALLENGE 12.0</div><h2 class="tiki-title">❎ TIKI-TAKA TOE</h2></div><span class="tag">3 × 3 · FÚTBOL</span></div>
  <p class="tiki-sub">Cruza dos condiciones futbolísticas y encuentra un jugador que cumpla ambas. No hay pistas ni ayudas.</p>
  <h3>1. Elige cómo jugar</h3>
  <div class="tiki-choice-grid" id="tikiModeChoices">
@@ -295,7 +295,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  <div class="tiki-actions"><button class="btn secondary" id="tikiBackHome" type="button">← Volver al menú</button><button class="btn" id="tikiStart" type="button">Empezar partida ⚽</button></div>
 </section>
 <section id="tikiPlay" class="tiki-shell hidden">
- <div class="tiki-top"><div><div class="eyebrow">FÚTBOL CHALLENGE 11.0</div><h2 class="tiki-title">❎ TIKI-TAKA TOE</h2></div><button class="btn secondary" id="tikiExitSetup" type="button">← Configuración</button></div>
+ <div class="tiki-top"><div><div class="eyebrow">FÚTBOL CHALLENGE 12.0</div><h2 class="tiki-title">❎ TIKI-TAKA TOE</h2></div><button class="btn secondary" id="tikiExitSetup" type="button">← Configuración</button></div>
  <div class="tiki-turnbar"><span class="tiki-pill" id="tikiBoardLabel">TABLERO 1</span><span class="tiki-pill" id="tikiDifficultyLabel">DIFICULTAD NORMAL</span><span class="tiki-pill x" id="tikiTurnLabel">TURNO: X</span><span class="tiki-pill tiki-timer" id="tikiTimerLabel" aria-live="off">⏱ 01:00</span></div>
  <div class="tiki-score" id="tikiSeriesScore"><div class="tiki-scorebox"><small id="tikiNameX">Jugador 1 · X</small><b id="tikiWinsX" style="color:#20c477">0</b><small>tableros ganados</small></div><b>VS</b><div class="tiki-scorebox"><small id="tikiNameO">Jugador 2 · O</small><b id="tikiWinsO" style="color:#6eb8ff">0</b><small>tableros ganados</small></div></div>
  <div class="tiki-board-wrap"><div class="tiki-board" id="tikiBoard" aria-label="Tablero de Tiki-Taka Toe"></div></div>
@@ -315,7 +315,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  </div>
 </section>
 
-<footer>FÚTBOL CHALLENGE 11.0 · BETA 6.2 · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
+<footer>FÚTBOL CHALLENGE 12.0 · Lanzamiento oficial · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -350,7 +350,7 @@ DB.stats.push(...[["Estadísticas de temporada","¿Cuántas asistencias registr�
 let mode='',items=[],index=0,score=0,hits=0,streak=0,timer=null,seconds=0,locked=false,lastItem=null;
 let record=+(localStorage.fcRecord||0),played=+(localStorage.fcPlayed||0),bestPct=+(localStorage.fcBestPct||0),totalPoints=+(localStorage.fcTotalPoints||0);
 const SEEN_KEY='fcSeenQuestionsV2';
-let duelPlayers=[],duelPerPlayer=10,activeDuelIndex=0,pendingDuelMode=null,duelFormat='1v1',tournamentState=null,suddenDeath=null,duelTiebreakWinner=null,currentOptions=[],currentHintList=[],currentHintIndex=0,currentHintText='',soloLifelines={},currentDoublePoints=false,lastAnsweredCorrect=false,survivalQuestions=0;
+let duelPlayers=[],duelPerPlayer=10,activeDuelIndex=0,pendingDuelMode=null,duelFormat='1v1',tournamentState=null,suddenDeath=null,duelTiebreakWinner=null,currentOptions=[],currentHintList=[],currentHintIndex=0,currentHintText='',soloLifelines={},soloImpossibleLifelines={},currentDoublePoints=false,lastAnsweredCorrect=false,survivalQuestions=0;
 let seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}');
 
 // FÚTBOL CHALLENGE 9.0 — Segunda expansión basada en registros 11footy
@@ -383,10 +383,11 @@ function difficultyConfig(){
  const configs={progressive:{label:'ESCALADA'},easy:{label:'FÁCIL'},normal:{label:'NORMAL'},hard:{label:'DIFÍCIL'},expert:{label:'EXPERTO'},impossible:{label:'IMPOSIBLE'}};
  return configs[difficultyLevel()]||configs.progressive;
 }
+function createImpossibleLifelines(){return {fifty:1,hint:2,double:1};}
 function createLifelines(){
  const level=difficultyLevel();
  if(level==='easy')return {fifty:2,hint:2,double:1};
- if(level==='impossible')return {fifty:0,hint:0,double:0};
+ if(level==='impossible')return createImpossibleLifelines();
  if(level==='expert')return {fifty:0,hint:1,double:1};
  if(level==='hard')return {fifty:0,hint:2,double:1};
  if(level==='progressive')return {fifty:1,hint:2,double:1};
@@ -588,7 +589,15 @@ function jerseySvg(pattern){
  if(pattern==='colombia-yellow-blue')patternSvg='<path d="M49 69h92v12H49z" fill="#17489b"/><path d="M49 84h92v8H49z" fill="#c51d32"/>';
  return `<svg viewBox="0 0 190 150" role="img" aria-label="Ilustración de camiseta"><path d="M60 20 28 37 8 68l26 17 15-17v66h92V68l15 17 26-17-20-31-32-17-18 14H78z" fill="${base}" stroke="#d9e5ed" stroke-width="4" stroke-linejoin="round"/>${patternSvg}<path d="M77 20q18 23 36 0" fill="none" stroke="#d9e5ed" stroke-width="5"/></svg>`;
 }
-function activeLifelines(){return mode==='duel'?duelPlayers[activeDuelIndex].lifelines:soloLifelines;}
+function activeLifelines(){
+ if(mode==='duel'){
+  const player=duelPlayers[activeDuelIndex];
+  if(difficultyLevel()==='progressive'&&currentQuestionRank()===5)return player.impossibleLifelines||(player.impossibleLifelines=createImpossibleLifelines());
+  return player.lifelines;
+ }
+ if(difficultyLevel()==='progressive'&&currentQuestionRank()===5)return soloImpossibleLifelines;
+ return soloLifelines;
+}
 function refreshJokers(){
  const l=activeLifelines();
  const whoClues=mode==='who'||((mode==='duel'||mode==='survival')&&lastItem?.sourceMode==='who');
@@ -661,11 +670,11 @@ function makeDuelSides(){
  const names=[...$('duelNameFields').querySelectorAll('.duel-name-input')].map((input,i)=>input.value.trim()||'Jugador '+(i+1));
  if(duelFormat==='2v2'){
   return [
-   {name:'Equipo 1',members:[names[0],names[1]],score:0,hits:0,streak:0,lifelines:createLifelines()},
-   {name:'Equipo 2',members:[names[2],names[3]],score:0,hits:0,streak:0,lifelines:createLifelines()}
+   {name:'Equipo 1',members:[names[0],names[1]],score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()},
+   {name:'Equipo 2',members:[names[2],names[3]],score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}
   ];
  }
- return names.map(name=>({name,members:[name],score:0,hits:0,streak:0,lifelines:createLifelines()}));
+ return names.map(name=>({name,members:[name],score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}));
 }
 
 function openDuelSetup(gameMode=null){
@@ -682,7 +691,7 @@ function openTournamentSetup(){$('duelSetup').classList.add('hidden');$('gameOpt
 function tournamentRoundNames(size){return size===4?['Semifinal','Final']:size===8?['Cuartos de final','Semifinal','Final']:['Octavos de final','Cuartos de final','Semifinal','Final'];}
 function beginTournament(){const size=Number($('tournamentSize').value),lines=$('tournamentNames').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);while(lines.length<size)lines.push('Jugador '+(lines.length+1));const names=lines.slice(0,size);const shuffled=shuffle(names);const roundNames=tournamentRoundNames(size);tournamentState={size,questionsPerPlayer:Number($('tournamentQuestions').value),roundNames,roundIndex:0,matchIndex:0,champion:null,rounds:[{name:roundNames[0],matches:Array.from({length:size/2},(_,i)=>({a:shuffled[i*2],b:shuffled[i*2+1],winner:null,scoreA:null,scoreB:null}))}]};$('tournamentSetup').classList.add('hidden');$('home').classList.add('hidden');startNextTournamentMatch();}
 function startNextTournamentMatch(){if(!tournamentState)return;let round=tournamentState.rounds[tournamentState.roundIndex];if(tournamentState.matchIndex>=round.matches.length){const winners=tournamentState.onlinePlayers?round.matches.filter(m=>m.winner).map(m=>({name:m.winner,uid:m.winnerUid})):round.matches.map(m=>m.winner).filter(Boolean);if(winners.length===1){tournamentState.champion=tournamentState.onlinePlayers?winners[0].name:winners[0];showTournamentChampion();return;}const nextIndex=tournamentState.roundIndex+1;tournamentState.rounds.push({name:tournamentState.roundNames[nextIndex],matches:Array.from({length:winners.length/2},(_,i)=>tournamentState.onlinePlayers?({a:winners[i*2].name,aUid:winners[i*2].uid,b:winners[i*2+1].name,bUid:winners[i*2+1].uid,winner:null,winnerUid:null,scoreA:null,scoreB:null}):({a:winners[i*2],b:winners[i*2+1],winner:null,scoreA:null,scoreB:null}))});tournamentState.roundIndex=nextIndex;tournamentState.matchIndex=0;round=tournamentState.rounds[nextIndex];}
- const match=round.matches[tournamentState.matchIndex];if(window.FC_MULTI_SESSION?.kind==='tournament')window.FC_MULTI_SESSION.currentMatchUids=[match.aUid,match.bUid];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
+ const match=round.matches[tournamentState.matchIndex];if(window.FC_MULTI_SESSION?.kind==='tournament')window.FC_MULTI_SESSION.currentMatchUids=[match.aUid,match.bUid];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
 function showTournamentChampion(){ $('play').classList.add('hidden');$('finish').classList.remove('hidden');$('duelFinal').classList.add('hidden');$('normalFinalGrid').classList.add('hidden');$('tournamentBracket').classList.remove('hidden');$('resultEmoji').textContent='🏆';$('resultTitle').textContent='¡'+tournamentState.champion+' es campeón!';$('resultText').textContent='Ha ganado todas sus eliminatorias y se lleva el torneo.';$('tournamentBracket').classList.add('hidden');showBracket();$('replay').classList.add('hidden');$('homebtn').textContent='Volver al menú';}
 function advanceTournament(){if(!tournamentState)return;startNextTournamentMatch();}
 function recordTournamentWinner(winner){const r=tournamentState.rounds[tournamentState.roundIndex],m=r.matches[tournamentState.matchIndex];m.winner=winner.name;if(tournamentState.onlinePlayers&&window.FC_MULTI_SESSION?.currentMatchUids){const wi=duelPlayers.indexOf(winner);m.winnerUid=window.FC_MULTI_SESSION.currentMatchUids[wi]||null;}m.scoreA=duelPlayers[0].score;m.scoreB=duelPlayers[1].score;tournamentState.matchIndex++;}
@@ -700,7 +709,7 @@ function startSurvival(){
   modes.forEach(m=>applyDifficulty(m,DB[m],DB[m].length).forEach(raw=>candidates.push({m,raw})));
  }
  items=selectEntriesForSession(candidates,candidates.length).map(x=>toDuelQuestion(x.m,x.raw));
- mode='survival';index=0;score=0;hits=0;streak=0;survivalQuestions=0;soloLifelines=createLifelines();locked=false;
+ mode='survival';index=0;score=0;hits=0;streak=0;survivalQuestions=0;soloLifelines=createLifelines();soloImpossibleLifelines=createImpossibleLifelines();locked=false;
  $('home').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('duelScoreboard').classList.add('hidden');
  $('modeName').textContent='MODO SUPERVIVENCIA';
  $('cycleNotice').textContent='Sin cronómetro. Una sola vida. Las preguntas empiezan fáciles y van subiendo hasta las más exigentes.';
@@ -959,7 +968,7 @@ function start(m){
  if(m==='duel'){openDuelSetup();return;}
  if(m==='tournament'){openTournamentSetup();return;}
  if(m==='survival'){startSurvival();return;}
- mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();
+ mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();soloImpossibleLifelines=createImpossibleLifelines();
  const wanted=Number($('roundCount').value||10);
  let available=unseenPool(m,DB[m].length),resetBank=false;
  // El historial se reinicia ÚNICAMENTE cuando se agotó todo el banco del minijuego.
@@ -1197,7 +1206,7 @@ $('quit').onclick=()=>{clearInterval(timer);$('play').classList.add('hidden');$(
 $('replay').onclick=()=>{if(tournamentState){$('finish').classList.add('hidden');advanceTournament();}else if(mode==='duel'){beginDuel();}else if(mode==='survival'){startSurvival();}else{start(mode)}};
 $('homebtn').onclick=()=>{$('finish').classList.add('hidden');$('duelSetup').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('gameOptions').classList.add('hidden');$('duelFinal').classList.add('hidden');$('tournamentBracket').classList.add('hidden');$('replay').classList.remove('hidden');$('replay').textContent='Jugar otra vez';$('homebtn').textContent='Volver al menú';tournamentState=null;suddenDeath=null;$('home').classList.remove('hidden')};
 $('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').onclick=()=>useJoker('hint');$('jokerTime').onclick=()=>useJoker('double');
-updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').onclick=()=>useJoker('hint');$('jokerTime').onclick=()=>useJoker('double');
+updateStats();
 </script>
 
 <script>
@@ -1732,7 +1741,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
 
 
 <script>
-/* BETA 6.2 · OJO DE HALCÓN — CATÁLOGO VISUAL MASIVO */
+/* FÚTBOL CHALLENGE 12.0 · OJO DE HALCÓN — CATÁLOGO VISUAL MULTICATEGORÍA */
 (()=>{
  'use strict';
  if(typeof DB==='undefined'||!DB||!Array.isArray(DB.photo))return;
@@ -1935,7 +1944,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
    if(typeof updateDuelRoundOptions==='function'){
     try{const el=document.getElementById('duelRounds'),old=el?.value;updateDuelRoundOptions();if(el&&[...el.options].some(o=>o.value===old))el.value=old;}catch(e){}
    }
-   console.info('Football Challenge visual bank BETA 6.2:',window.FC_PHOTO_BANK_STATUS);
+   console.info('Football Challenge 12.0 visual bank:',window.FC_PHOTO_BANK_STATUS);
   }else{
    window.FC_PHOTO_BANK_STATUS={state:'error',fallbackAdded,total:DB.photo.length,errors};refreshStats();
    console.error('No se pudo cargar el catálogo masivo de escudos:',errors);
@@ -1971,7 +1980,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
 </script>
 
 <script>
-/* FÚTBOL CHALLENGE 11.0 — BETA 9 — OJO DE HALCÓN MULTICATEGORÍA
+/* FÚTBOL CHALLENGE 12.0 — OJO DE HALCÓN MULTICATEGORÍA
  * Catálogos visuales de Wikimedia Commons y Wikidata.
  * Se limita a DB.photo; no modifica Firebase ni los demás minijuegos.
  */
@@ -2202,7 +2211,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
    const old=box.querySelector('#fcBeta9PhotoSummary');if(old)old.remove();
    for(const child of [...box.children]){if(child!==old&&/^Ojo de Halcón:/i.test(String(child.textContent||'').trim()))child.remove();}
    const note=document.createElement('div');note.id='fcBeta9PhotoSummary';note.style.cssText='margin-top:8px;color:var(--muted);font-size:12px;line-height:1.6';
-   note.innerHTML='<b style="color:var(--text)">Ojo de Halcón · BETA 9:</b> '+
+   note.innerHTML='<b style="color:var(--text)">Ojo de Halcón · 12.0:</b> '+
     'Jugadores: <b>'+counts.player.toLocaleString('es-CO')+'</b> · Entrenadores: <b>'+counts.coach.toLocaleString('es-CO')+'</b> · Equipos: <b>'+counts.team.toLocaleString('es-CO')+'</b> · Estadios: <b>'+counts.stadium.toLocaleString('es-CO')+'</b> · Camisetas: <b>'+counts.kit.toLocaleString('es-CO')+'</b> · Escudos: <b>'+counts.crest.toLocaleString('es-CO')+'</b> · Selecciones: <b>'+counts.nation.toLocaleString('es-CO')+'</b><br>'+
     '<span>Estado del catálogo: '+String(st.state||'cargando')+' · Nuevas fotos añadidas en esta carga: '+Object.values(added).reduce((a,b)=>a+b,0).toLocaleString('es-CO')+'. Las fotos se descargan desde Wikimedia Commons; abre “ver archivo y licencia” en cada pregunta para consultar autor y licencia.</span>';
    box.appendChild(note);
@@ -2290,7 +2299,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
   try{priorUpdateStats.apply(window,[]);}catch(e){}
   window.FC_PHOTO_BETA9_STATUS={state:Object.values(added).reduce((a,b)=>a+b,0)>0||cached>0?'loaded':'partial',cachedAdded:cached,new:{...added},newTotal:Object.values(added).reduce((a,b)=>a+b,0),counts:null,total:DB.photo.length,sourceStats:{...sourceStats},errors:sourceStats.errors};
   updateBeta9Summary();
-  console.info('Football Challenge BETA 9 visual bank:',window.FC_PHOTO_BETA9_STATUS);
+  console.info('Football Challenge 12.0 visual bank:',window.FC_PHOTO_BETA9_STATUS);
   return window.FC_PHOTO_BETA9_STATUS;
  }
  // Display text, category and alt text follow the actual image type, not the old crest-only fallback.
@@ -2354,7 +2363,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
   }
   return oldSelectEntries.apply(this,arguments);
  };
- // The old loader only waits for the crest catalogue. BETA 9 waits for both catalogues before Ojo de Halcón starts.
+ // The launch loader waits for both external image catalogues before Ojo de Halcón starts.
  const originalStart=window.start||start;
  window.start=function(m){
   if(m==='photo'){
@@ -2413,7 +2422,7 @@ try {
 
 
 <script>
-/* FÚTBOL CHALLENGE 11.0 · MULTIJUGADOR ONLINE PARA TODOS LOS DUELOS LOCALES Y TORNEOS */
+/* FÚTBOL CHALLENGE 12.0 · MULTIJUGADOR ONLINE PARA TODOS LOS DUELOS LOCALES Y TORNEOS */
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
@@ -2614,7 +2623,7 @@ try {
   const s=window.FC_MULTI_SESSION;if(!s||s.role!=='guest'||!state||state.schema!==1)return;
   if(state.updatedAt&&state.updatedAt<=Number(s.lastStateAt||0))return;s.lastStateAt=Number(state.updatedAt)||Date.now();
   mode='duel';items=Array.isArray(state.items)?state.items:[];index=Number(state.index)||0;score=Number(state.score)||0;hits=Number(state.hits)||0;streak=Number(state.streak)||0;
-  duelPlayers=(state.duelPlayers||[]).map(p=>({...p,lifelines:createLifelines()}));duelPerPlayer=Number(state.duelPerPlayer)||5;duelFormat=state.duelFormat||'1v1';tournamentState=state.tournamentState||null;suddenDeath=state.suddenDeath||null;
+  duelPlayers=(state.duelPlayers||[]).map(p=>({...p,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}));duelPerPlayer=Number(state.duelPerPlayer)||5;duelFormat=state.duelFormat||'1v1';tournamentState=state.tournamentState||null;suddenDeath=state.suddenDeath||null;
   s.currentMatchUids=state.currentMatchUids||s.currentMatchUids;s.players=state.players||s.players;s.started=true;s.settings.difficulty=state.difficulty||s.settings.difficulty;
   if($('difficulty'))$('difficulty').value=state.difficulty||$('difficulty').value;
   $('home').classList.add('hidden');$('gameOptions').classList.add('hidden');$('duelSetup').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('multiOnlineSetup').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent=state.modeLabel||'MULTIJUGADOR ONLINE';
