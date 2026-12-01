@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Multijugador online · Beta 6.2 · Ojo de Halcón masivo</title>
+<title>Fútbol Challenge 11.0 — Multijugador online · Beta 6.3 · Ojo de Halcón sin repetir</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -366,7 +366,7 @@ const FC_BANK_KEYS={
  career:item=>String(item[0]??'')+'|'+(Array.isArray(item[1])?item[1].join('|'):String(item[1]??'')),
  vf:item=>String(item[0]??''),
  badge:item=>String(item[0]??'')+'|'+String(item[1]??''),
- photo:item=>String(item[0]??''),
+ photo:item=>String(item[3]??item[0]??''),
  who:item=>String(item[0]??'')+'|'+(Array.isArray(item[1])?item[1].join('|'):String(item[1]??'')),
  stats:item=>String(item[1]??''),
  jersey:item=>String(item[0]??'')+'|'+String(item[1]??'')
@@ -376,7 +376,7 @@ for(const [bank,keyFn] of Object.entries(FC_BANK_KEYS)){
  DB[bank]=DB[bank].filter(item=>{const key=keyFn(item);if(seenKeys.has(key))return false;seenKeys.add(key);return true;});
 }
 
-function itemKey(m,item){return m==='quiz'?item[1]:m==='career'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='vf'?item[0]:m==='photo'?item[0]:m==='who'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='stats'?item[1]:m==='jersey'?String(item[0])+'|'+String(item[1]):m==='badge'?String(item[0])+'|'+String(item[1]):item[0]}
+function itemKey(m,item){return m==='quiz'?item[1]:m==='career'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='vf'?item[0]:m==='photo'?String(item[3]||item[0]):m==='who'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='stats'?item[1]:m==='jersey'?String(item[0])+'|'+String(item[1]):m==='badge'?String(item[0])+'|'+String(item[1]):item[0]}
 function saveSeen(){localStorage.setItem(SEEN_KEY,JSON.stringify(seen))}
 function difficultyLevel(){return $('difficulty')?.value||'progressive';}
 function difficultyConfig(){
@@ -505,9 +505,8 @@ splitRankGroup('vf',3,[1,2,3]);
 // y los registros más exigentes conservan experto e imposible.
 splitRankGroup('stats',3,[1,2]);
 splitRankGroup('stats',4,[3,4]);
-// Fotos: solo hay 20 retos; se reutilizan dentro de su nivel y se reparte el
-// grupo intermedio-alto entre difícil y experto.
-splitRankGroup('photo',4,[3,4]);
+// Ojo de Halcón distribuye las imágenes por los cinco niveles según reconocimiento y procedencia.
+// No se reciclan fotos para rellenar un nivel: se prefieren menos rondas a repetir imágenes.
 function questionDifficulty(m,item){
  return PROGRESSIVE_RANK_OVERRIDES.get(item)||baseQuestionDifficulty(m,item);
 }
@@ -526,7 +525,7 @@ function takeProgressive(scored,needed){
   if(!bank.length)continue;
   // Si ese nivel tiene menos preguntas que su bloque, se reciclan
   // únicamente preguntas de ESE MISMO nivel, nunca se adelanta dificultad.
-  for(let i=0;i<quota;i++)selected.push(bank[i%bank.length]);
+  for(let i=0;i<Math.min(quota,bank.length);i++)selected.push(bank[i]);
  }
  return selected.map(x=>x.item);
 }
@@ -542,9 +541,7 @@ function applyDifficulty(m,pool,needed=1){
  else if(level==='expert')ordered=[...groups[4]];
  else if(level==='impossible')ordered=[...groups[5]];
  if(!ordered.length)return [];
- const selected=[];
- for(let i=0;i<needed;i++)selected.push(ordered[i%ordered.length]);
- return selected.map(x=>x.item);
+ return ordered.slice(0,needed).map(x=>x.item);
 }
 function rankForEntry(entry){
  return entry.raw?questionDifficulty(entry.m,entry.raw):questionDifficulty(entry.sourceMode,entry.raw);
@@ -560,9 +557,7 @@ function selectEntriesForSession(entries,needed){
  else if(difficultyLevel()==='expert')ordered=[...groups[4]];
  else if(difficultyLevel()==='impossible')ordered=[...groups[5]];
  if(!ordered.length)return [];
- const selected=[];
- for(let i=0;i<needed;i++)selected.push(ordered[i%ordered.length]);
- return selected.map(x=>x.item);
+ return ordered.slice(0,needed).map(x=>x.item);
 }
 function currentQuestionRank(){
  if((mode==='duel'||mode==='survival')&&lastItem?.sourceMode&&lastItem?.raw)
@@ -967,19 +962,17 @@ function start(m){
  mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();
  const wanted=Number($('roundCount').value||10);
  let available=unseenPool(m,DB[m].length),resetBank=false;
- // Revisar el cupo por dificultad, no solo el total de preguntas restantes.
- // Si el historial agotó las fáciles (aunque sobren muchas difíciles), se
- // reinicia el banco antes de armar la partida para conservar la escalada.
- let mustReset=available.length<wanted;
- const neededRanks=difficultyLevel()==='progressive'?[1,2,3,4,5]:
-  difficultyLevel()==='easy'?[1,2]:difficultyLevel()==='normal'?[2,3]:
-  difficultyLevel()==='hard'?[3,4]:difficultyLevel()==='expert'?[4]:[5];
- for(const rank of neededRanks){
-  if(!available.some(item=>questionDifficulty(m,item)===rank)){mustReset=true;break;}
- }
- if(mustReset){seen[m]=[];saveSeen();available=DB[m].slice();resetBank=true;}
+ // El historial se reinicia ÚNICAMENTE cuando se agotó todo el banco del minijuego.
+ // No se reinicia porque falte una categoría de dificultad ni porque queden menos
+ // preguntas que las rondas solicitadas: eso provocaba repetir imágenes antes de tiempo.
+ if(!available.length){seen[m]=[];saveSeen();available=DB[m].slice();resetBank=true;}
  const eligible=applyDifficulty(m,available,wanted);
  items=difficultyLevel()==='progressive'?eligible:shuffle(eligible);
+ if(!items.length){
+  $('home').classList.remove('hidden');$('gameOptions').classList.remove('hidden');$('play').classList.add('hidden');
+  const notice=$('cycleNotice');notice.textContent='No quedan preguntas disponibles para esta dificultad. Cambia el nivel o termina de agotar el banco de otra dificultad.';notice.classList.remove('hidden');
+  return;
+ }
  $('home').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');
  $('modeName').textContent=({quiz:'TRIVIA FUTBOLERA',career:'JUGADOR MISTERIOSO',vf:'VERDADERO O FALSO',badge:'DETECTIVE DE CLUBES',photo:'OJO DE HALCÓN',who:'¿QUIÉN SOY?',stats:'DUELO DE ESTADÍSTICAS',jersey:'ADIVINA LA CAMISETA'})[m];
  const notice=$('cycleNotice');
@@ -1769,6 +1762,23 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
  let fallbackAdded=0;
  const seedGroups=new Map();
  for(const x of staticLogos){const k=norm(x.country);if(!seedGroups.has(k))seedGroups.set(k,[]);seedGroups.get(k).push(x.name);}
+ function photoDifficultyRank(r){
+  const n=norm(r.name),c=norm(r.country);
+  const eliteClubs=new Set(['real madrid','barcelona','fc barcelona','liverpool','liverpool fc','manchester united','manchester city','arsenal','chelsea','bayern munich','bayern munchen','borussia dortmund','juventus','inter','inter milan','milan','ac milan','paris saint germain','psg','ajax','benfica','fc porto','flamengo','boca juniors','river plate','inter miami cf','atletico madrid']);
+  const famousClubs=new Set(['tottenham','tottenham hotspur','newcastle united','aston villa','napoli','roma','lazio','marseille','lyon','monaco','psv eindhoven','sporting cp','fenerbahce','galatasaray','celtic','rangers','palmeiras','santos','corinthians','gremio','internacional','atletico nacional','millonarios','america de cali','deportivo cali','independiente santa fe','junior','colo colo','nacional','penarol','al hilal','al nassr','al ittihad']);
+  const eliteNations=new Set(['argentina','brazil','brasil','france','francia','germany','alemania','italy','italia','spain','espana','england','inglaterra']);
+  const famousNations=new Set(['portugal','netherlands','paises bajos','uruguay','croatia','croacia','colombia','mexico','mexico','belgium','belgica','japan','japon','south korea','corea del sur','morocco','marruecos','senegal','usa','united states','estados unidos','nigeria','ghana','ivory coast','costa de marfil','switzerland','suiza','denmark','dinamarca','sweden','suecia','serbia','turkey','turquia','chile','ecuador','peru','cameroon','camerun']);
+  const majorCountries=new Set(['england','spain','germany','italy','france','netherlands','portugal','brazil','argentina','colombia','mexico','usa','united states','turkey','scotland','belgium','saudi arabia','japan','south korea','morocco','egypt','nigeria','ghana','chile','uruguay','peru','ecuador','switzerland','denmark','sweden','serbia','poland','austria','greece','czech republic','ukraine','russia']);
+  if(r.kind==='nation'){
+   if(eliteNations.has(n))return 1;
+   if(famousNations.has(n))return 2;
+   return (hash('nation|'+n)%3===0)?5:4;
+  }
+  if(eliteClubs.has(n))return 1;
+  if(famousClubs.has(n))return 2;
+  if(majorCountries.has(c))return 3;
+  return (hash(c+'|'+n)%2)?4:5;
+ }
  function addQuestion(r, optionLabels, duplicateName){
   const label=duplicateName?`${r.name} (${r.country})`:r.name;
   const key=norm(r.country)+'|'+norm(r.name);
@@ -1784,7 +1794,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
   const prompt=kind==='nation'?'¿Qué selección representa este escudo?':'¿A qué club pertenece este escudo?';
   const expl=kind==='nation'?`${label} es la selección nacional representada por este escudo.`:`${label} es un club de fútbol de ${r.country}.`;
   const id='photo-'+kind+'-'+hash(key+'|'+image).toString(36);
-  DB.photo.push([id,kind,prompt,image,label,choices,expl,r.source,4]);
+  DB.photo.push([id,kind,prompt,image,label,choices,expl,r.source,photoDifficultyRank(r)]);
   existingUrls.add(image);existingNames.add(norm(label));return true;
  }
  for(const x of staticLogos){
@@ -1802,7 +1812,7 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
   const st=window.FC_PHOTO_BANK_STATUS||{};
   const note=document.createElement('div');note.style.cssText='margin-top:6px;color:var(--muted);font-size:12px';
   if(st.state==='loading')note.textContent=`Ojo de Halcón: cargando miles de escudos del catálogo mundial… (respaldo disponible: ${DB.photo.length} imágenes).`;
-  else if(st.state==='loaded')note.textContent=`Ojo de Halcón: ${DB.photo.length.toLocaleString('es-CO')} imágenes y escudos disponibles · ${st.remoteAdded.toLocaleString('es-CO')} incorporaciones nuevas verificadas desde catálogos.`;
+  else if(st.state==='loaded')note.textContent=`Ojo de Halcón: ${DB.photo.length.toLocaleString('es-CO')} preguntas visuales registradas con URL única · ${st.remoteAdded.toLocaleString('es-CO')} nuevas del catálogo. Las imágenes se cargan al jugar; el historial no se reinicia hasta agotar el banco completo.`;
   else note.textContent=`Ojo de Halcón: no se pudo descargar el catálogo grande. Respaldo disponible: ${DB.photo.length} imágenes. Usa “Reintentar catálogo visual” para volver a probar.`;
   box.appendChild(note);
   if(st.state==='error'){
@@ -1910,6 +1920,14 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
   // Secondary catalog adds national-team badges and any clubs absent from the first source.
   try{const data=await fetchHixCatalog();secondaryCount=addSecondary(data,mainCount<1000);}catch(e){errors.push(String(e?.message||e));}
   const remoteAdded=materializeQuestions();
+  // Migrate old local history (question IDs) to the stable image URL key.
+  // This preserves images already seen across BETA 6.2 -> 6.3.
+  const photoIdToUrl=new Map(DB.photo.map(q=>[String(q?.[0]??''),String(q?.[3]??'')]).filter(([id,url])=>id&&url));
+  const oldPhotoHistory=Array.isArray(seen.photo)?seen.photo:[];
+  const migratedPhotoHistory=oldPhotoHistory.map(key=>photoIdToUrl.get(String(key))||String(key));
+  if(JSON.stringify(oldPhotoHistory)!==JSON.stringify(migratedPhotoHistory)){
+   seen.photo=migratedPhotoHistory;saveSeen();
+  }
   if(remoteAdded>0){
    window.FC_PHOTO_BANK_STATUS={state:'loaded',primaryRecords:mainCount,secondaryRecords:secondaryCount,remoteAdded,fallbackAdded,total:DB.photo.length,errors};
    if(typeof auditQuestionBanks==='function')auditQuestionBanks();
