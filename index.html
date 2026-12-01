@@ -245,6 +245,12 @@ footer{color:#82999d;border-top:1px solid #203c48;margin-top:34px;padding-top:22
 .fc-format-choice.selected{border-color:var(--green);background:#123c2b;box-shadow:inset 0 0 0 1px #20c47755}
 @media(max-width:620px){.tiki-choice .ico .fc-art{width:58px;height:58px}.fc-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-format-choice .fc-art{height:68px}}
 
+
+/* 12.2 — imagen identificativa en TODAS las opciones de modalidad */
+.fc-art-action{display:inline-flex!important;align-items:center;gap:10px;text-align:left}
+.fc-art-action>.fc-art{display:block;flex:0 0 54px;width:54px;height:54px;border-radius:9px;background-size:cover;background-position:center}
+.fc-art-action>span:last-child{min-width:0}
+@media(max-width:560px){.fc-art-action>.fc-art{flex-basis:46px;width:46px;height:46px}}
 </style>
 <style>
 
@@ -741,7 +747,7 @@ button.mode > small{
   <div class="settings"><label class="muted" for="tournamentSize">Participantes</label><select id="tournamentSize" class="select"><option value="4">4 participantes</option><option value="8" selected>8 participantes</option><option value="16">16 participantes</option></select><label class="muted" for="tournamentQuestions">Preguntas por jugador</label><select id="tournamentQuestions" class="select"><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="75">75</option><option value="100">100</option></select></div>
   <label class="muted" style="display:block;margin-top:12px" for="tournamentNames">Nombres de los participantes (uno por línea o separados por coma)</label>
   <textarea id="tournamentNames" class="duel-input" rows="5" placeholder="Jugador 1&#10;Jugador 2&#10;Jugador 3&#10;Jugador 4"></textarea>
-  <div class="actions"><button id="cancelTournament" class="btn secondary">Cancelar</button><button id="tournamentGoOnline" class="btn secondary">🌐 Crear torneo online</button><button id="beginTournament" class="btn">Crear torneo local ⚽</button></div>
+  <div class="actions"><button id="cancelTournament" class="btn secondary">Cancelar</button><button id="tournamentGoOnline" class="btn secondary fc-art-action"><span aria-hidden="true" class="fc-art fc-art-15"></span><span>🌐 Crear torneo online</span></button><button id="beginTournament" class="btn fc-art-action"><span aria-hidden="true" class="fc-art fc-art-10"></span><span>Crear torneo local ⚽</span></button></div>
  </div>
  <div id="duelSetup" class="card duel-setup hidden">
 <div class="fc-mode-banner"><span class="fc-art fc-art-11" aria-hidden="true"></span><div><b>⚔️ Duelo mixto o por minijuego</b><small>Cara a cara, todos contra todos o equipos · multijugador local</small></div></div>
@@ -770,7 +776,7 @@ button.mode > small{
    <select id="duelRounds" class="select"></select>
   </div>
   <p class="muted" style="font-size:13px">Elige 1 vs 1, todos contra todos con 3 o 4 participantes, o 2 vs 2 por equipos. En los duelos de un minijuego se mantiene esa modalidad; el duelo mixto combina todas. Cada pregunta se usa una sola vez por partida.</p>
-  <div class="actions"><button id="cancelDuel" class="btn secondary">Cancelar</button><button id="duelGoOnline" class="btn secondary">🌐 Jugar online</button><button id="beginDuel" class="btn">¡Empezar duelo local! ⚽</button></div>
+  <div class="actions"><button id="cancelDuel" class="btn secondary">Cancelar</button><button id="duelGoOnline" class="btn secondary fc-art-action"><span aria-hidden="true" class="fc-art fc-art-15"></span><span>🌐 Jugar online</span></button><button id="beginDuel" class="btn fc-art-action"><span aria-hidden="true" class="fc-art fc-art-11"></span><span>¡Empezar duelo local! ⚽</span></button></div>
  </div>
  <div id="multiOnlineSetup" class="card duel-setup hidden" style="margin-top:14px">
 <div class="fc-mode-banner"><span class="fc-art fc-art-15" aria-hidden="true"></span><div><b>🌐 Multijugador online</b><small>Salas privadas para jugar desde distintos dispositivos</small></div></div>
