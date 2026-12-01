@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 11.0 — Multijugador online · Beta 6 · Banco masivo</title>
+<title>Fútbol Challenge 11.0 — Multijugador online · Beta 6.2 · Ojo de Halcón masivo</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -315,7 +315,7 @@ footer{text-align:center;color:#6f849a;font-size:12px;padding:28px 0 10px}
  </div>
 </section>
 
-<footer>FÚTBOL CHALLENGE · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
+<footer>FÚTBOL CHALLENGE 11.0 · BETA 6.2 · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -578,7 +578,7 @@ function unseenPool(m,needed=1){
  let used=new Set(seen[m]||[]);
  return DB[m].filter(item=>!used.has(itemKey(m,item)));
 }
-function updateStats(){$('record').textContent=record.toLocaleString('es-CO');$('totalPoints').textContent=totalPoints.toLocaleString('es-CO');$('played').textContent=played;$('bestpct').textContent=played?bestPct+'%':'—';const labels={quiz:'Trivia',career:'Jugadores',vf:'Verdadero/falso',badge:'Clubes',photo:'Imágenes',who:'¿Quién soy?',stats:'Estadísticas',jersey:'Camisetas'};$('poolSummary').innerHTML='<b style="color:var(--text)">Banco ampliado:</b> '+Object.entries(DB).map(([k,v])=>labels[k]+': <b style="color:var(--text)">'+v.length+'</b>').join(' · ')+'<br><b style="color:var(--text)">TOTAL: '+Object.values(DB).reduce((a,v)=>a+v.length,0)+' preguntas y desafíos.</b> El historial se guarda por modalidad y las preguntas no se repiten hasta agotar cada banco.<br><span style="color:var(--muted);font-size:12px">Banco ampliado con datos de 11footy Dataset · CC BY-NC 4.0 · https://github.com/fm-devlab/11footy-dataset</span>'}
+function updateStats(){$('record').textContent=record.toLocaleString('es-CO');$('totalPoints').textContent=totalPoints.toLocaleString('es-CO');$('played').textContent=played;$('bestpct').textContent=played?bestPct+'%':'—';const labels={quiz:'Trivia',career:'Jugadores',vf:'Verdadero/falso',badge:'Clubes',photo:'Imágenes',who:'¿Quién soy?',stats:'Estadísticas',jersey:'Camisetas'};$('poolSummary').innerHTML='<b style="color:var(--text)">Banco ampliado:</b> '+Object.entries(DB).map(([k,v])=>labels[k]+': <b style="color:var(--text)">'+v.length+'</b>').join(' · ')+'<br><b style="color:var(--text)">TOTAL: '+Object.values(DB).reduce((a,v)=>a+v.length,0)+' preguntas y desafíos.</b> El historial se guarda por modalidad y las preguntas no se repiten hasta agotar cada banco.<br><span style="color:var(--muted);font-size:12px">Banco de datos 11footy Dataset · CC BY-NC 4.0 · https://github.com/fm-devlab/11footy-dataset. Escudos: football-teams-flags / football-logos.cc.</span>'}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 
 function jerseySvg(pattern){
@@ -906,7 +906,7 @@ function toDuelQuestion(m,raw){
   const distractors=shuffle(pool.map(x=>x[0])).slice(0,3);
   return {sourceMode:m,raw,category:'PISTA DE CLUB',prompt:raw[1],clues:[],image:null,options:(Array.isArray(raw[2])&&raw[2].length===4?shuffle(raw[2].map(v=>({label:v,correct:v===raw[0]}))):buildBadgeOptions(raw[0])),explanation:'El club correcto es '+raw[0]+'.'};
  }
- if(m==='photo')return {sourceMode:m,raw,category:raw[1]==='player'?'FOTOGRAFÍA DE FUTBOLISTA':'ESCUDO DE CLUB',prompt:raw[2],clues:[],image:{src:raw[3],alt:raw[1]==='player'?'Fotografía de futbolista':'Escudo de club',credit:raw[7]},options:shuffle(raw[5].map(v=>({label:v,correct:v===raw[4]}))),explanation:raw[6]};
+ if(m==='photo')return {sourceMode:m,raw,category:raw[1]==='player'?'FOTOGRAFÍA DE FUTBOLISTA':raw[1]==='nation'?'ESCUDO DE SELECCIÓN':'ESCUDO DE CLUB',prompt:raw[2],clues:[],image:{src:raw[3],alt:raw[1]==='player'?'Fotografía de futbolista':raw[1]==='nation'?'Escudo de selección':'Escudo de club',credit:raw[7]},options:shuffle(raw[5].map(v=>({label:v,correct:v===raw[4]}))),explanation:raw[6]};
  if(m==='who')return {sourceMode:m,raw,category:'TRES PISTAS Y UN FUTBOLISTA',prompt:'¿Quién soy?',clues:raw[1],image:null,options:buildWhoOptions(raw[0],raw[1],raw[3]),explanation:raw[2],hint:'Cada pista aporta un dato verificable de la trayectoria del futbolista.'};
  if(m==='stats')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:v,correct:i===raw[3]})),explanation:raw[4],hint:raw[5]||'Compara el dato exacto que pide la pregunta.'};
  if(m==='jersey')return {sourceMode:m,raw,category:'CAMISETA / IDENTIDAD',prompt:raw[1],clues:[],image:null,pattern:raw[2],options:shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))),explanation:raw[4],hint:raw[5]||'Fíjate en los colores y el patrón.'};
@@ -1737,6 +1737,220 @@ updateStats();$('jokerFifty').onclick=()=>useJoker('fifty');$('jokerHint').oncli
 })();
 </script>
 
+
+<script>
+/* BETA 6.2 · OJO DE HALCÓN — CATÁLOGO VISUAL MASIVO */
+(()=>{
+ 'use strict';
+ if(typeof DB==='undefined'||!DB||!Array.isArray(DB.photo))return;
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const hash=s=>{let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h||1;};
+ const shuffleSeed=(arr,seed)=>{const a=[...arr];let x=(seed>>>0)||1;for(let i=a.length-1;i>0;i--){x=(Math.imul(1664525,x)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const title=s=>String(s||'').replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/[-]+/g,' ').replace(/\s+/g,' ').trim().split(' ').map((w,i)=>{
+  const low=w.toLowerCase();
+  const acr={fc:'FC',cf:'CF',sc:'SC',afc:'AFC',ac:'AC',as:'AS',ss:'SS',ssc:'SSC',cd:'CD',ud:'UD',rc:'RC',fk:'FK',nk:'NK',sv:'SV',bk:'BK',if:'IF',ks:'KS',rb:'RB',psv:'PSV',cfr:'CFR',cska:'CSKA',pfc:'PFC',ol:'OL',om:'OM',psg:'PSG',fsv:'FSV',bsc:'BSC'};
+  return acr[low]||((w.match(/^[A-Z0-9]{2,5}$/)&&w===w.toUpperCase())?w:(low.charAt(0).toUpperCase()+low.slice(1)));
+ }).join(' ');
+ const countryTitle=s=>title(s).replace(/\bUsa\b/,'USA').replace(/\bUk\b/,'UK').replace(/\bUae\b/,'UAE');
+ const sourceRepo='https://github.com/JoseArroyave/football-logos';
+ const staticLogos=[{"name":"Liverpool FC","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/liverpool.99c48ae3.png"},{"name":"Chelsea","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/chelsea.fe8d2c2e.png"},{"name":"Manchester United","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/manchester-united.7ab9d343.png"},{"name":"Manchester City","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/manchester-city.62f9d1f2.png"},{"name":"Arsenal","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/arsenal.e5528ede.png"},{"name":"Tottenham","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/tottenham.f192bf50.png"},{"name":"Aston Villa","country":"England","url":"https://assets.football-logos.cc/logos/england/256x256/aston-villa.07a2646c.png"},{"name":"Real Madrid","country":"Spain","url":"https://assets.football-logos.cc/logos/spain/256x256/real-madrid.5ce15611.png"},{"name":"Barcelona","country":"Spain","url":"https://assets.football-logos.cc/logos/spain/256x256/barcelona.779f8f0f.png"},{"name":"Atletico Madrid","country":"Spain","url":"https://assets.football-logos.cc/logos/spain/256x256/atletico-madrid.ba72e2cf.png"},{"name":"Bayern München","country":"Germany","url":"https://assets.football-logos.cc/logos/germany/256x256/bayern-munchen.6c38f13a.png"},{"name":"Borussia Dortmund","country":"Germany","url":"https://assets.football-logos.cc/logos/germany/256x256/borussia-dortmund.09ffedcd.png"},{"name":"Bayer Leverkusen","country":"Germany","url":"https://assets.football-logos.cc/logos/germany/256x256/bayer-leverkusen.72f211d8.png"},{"name":"Juventus","country":"Italy","url":"https://assets.football-logos.cc/logos/italy/256x256/juventus.a8baf848.png"},{"name":"Inter","country":"Italy","url":"https://assets.football-logos.cc/logos/italy/256x256/inter.3a7ce90c.png"},{"name":"Napoli","country":"Italy","url":"https://assets.football-logos.cc/logos/italy/256x256/napoli.ee47a50b.png"},{"name":"Milan","country":"Italy","url":"https://assets.football-logos.cc/logos/italy/256x256/milan.75d56f90.png"},{"name":"Roma","country":"Italy","url":"https://assets.football-logos.cc/logos/italy/256x256/roma.034a933e.png"},{"name":"Paris Saint-Germain","country":"France","url":"https://assets.football-logos.cc/logos/france/256x256/paris-saint-germain.579907dc.png"},{"name":"Marseille","country":"France","url":"https://assets.football-logos.cc/logos/france/256x256/marseille.92b6437c.png"},{"name":"Ajax","country":"Netherlands","url":"https://assets.football-logos.cc/logos/netherlands/256x256/ajax.fadc62c4.png"},{"name":"PSV Eindhoven","country":"Netherlands","url":"https://assets.football-logos.cc/logos/netherlands/256x256/psv.b5ebd0db.png"},{"name":"Galatasaray","country":"Turkey","url":"https://assets.football-logos.cc/logos/turkey/256x256/galatasaray.b788795f.png"},{"name":"Fenerbahçe","country":"Turkey","url":"https://assets.football-logos.cc/logos/turkey/256x256/fenerbahce.826f10c2.png"},{"name":"Benfica","country":"Portugal","url":"https://assets.football-logos.cc/logos/portugal/256x256/benfica.3e4d3034.png"},{"name":"FC Porto","country":"Portugal","url":"https://assets.football-logos.cc/logos/portugal/256x256/fc-porto.b58f31f6.png"},{"name":"Sporting CP","country":"Portugal","url":"https://assets.football-logos.cc/logos/portugal/256x256/sporting-cp.cf9a4c5b.png"},{"name":"Flamengo","country":"Brazil","url":"https://assets.football-logos.cc/logos/brazil/256x256/flamengo.9c3055f2.png"},{"name":"Al Nassr","country":"Saudi Arabia","url":"https://assets.football-logos.cc/logos/saudi-arabia/256x256/al-nassr.7e60a8fc.png"},{"name":"Inter Miami CF","country":"Usa","url":"https://assets.football-logos.cc/logos/usa/256x256/inter-miami-cf.e2a16c34.png"}];
+ const existingNames=new Set(DB.photo.map(q=>norm(q?.[4])).filter(Boolean));
+ const existingUrls=new Set(DB.photo.map(q=>String(q?.[3]||'')));
+ const records=new Map();
+ function addRecord(name,country,url,kind,source){
+  name=String(name||'').trim();country=String(country||'').trim();url=String(url||'').trim();
+  if(!name||!country||!/^https:\/\//i.test(url))return false;
+  const key=norm(country)+'|'+norm(name);
+  if(records.has(key))return false;
+  records.set(key,{name,country,url,kind:kind||'crest',source:source||sourceRepo});
+  return true;
+ }
+ // Immediate fallback: known working crests are available while the large catalog loads.
+ let fallbackAdded=0;
+ const seedGroups=new Map();
+ for(const x of staticLogos){const k=norm(x.country);if(!seedGroups.has(k))seedGroups.set(k,[]);seedGroups.get(k).push(x.name);}
+ function addQuestion(r, optionLabels, duplicateName){
+  const label=duplicateName?`${r.name} (${r.country})`:r.name;
+  const key=norm(r.country)+'|'+norm(r.name);
+  const image=String(r.url||'');
+  if(existingUrls.has(image)||existingNames.has(norm(label)))return false;
+  let pool=(optionLabels||[]).filter(v=>norm(v)!==norm(label));
+  pool=[...new Map(pool.map(v=>[norm(v),v])).values()];
+  if(pool.length<3)return false;
+  const distractors=shuffleSeed(pool,hash(key+'|distractors')).slice(0,3);
+  const choices=shuffleSeed([label,...distractors],hash(key+'|answer'));
+  if(new Set(choices.map(norm)).size!==4)return false;
+  const kind=r.kind==='nation'?'nation':'crest';
+  const prompt=kind==='nation'?'¿Qué selección representa este escudo?':'¿A qué club pertenece este escudo?';
+  const expl=kind==='nation'?`${label} es la selección nacional representada por este escudo.`:`${label} es un club de fútbol de ${r.country}.`;
+  const id='photo-'+kind+'-'+hash(key+'|'+image).toString(36);
+  DB.photo.push([id,kind,prompt,image,label,choices,expl,r.source,4]);
+  existingUrls.add(image);existingNames.add(norm(label));return true;
+ }
+ for(const x of staticLogos){
+  const pool=(seedGroups.get(norm(x.country))||[]).filter(n=>norm(n)!==norm(x.name));
+  const global=staticLogos.map(y=>y.name).filter(n=>norm(n)!==norm(x.name));
+  const opts=pool.length>=3?pool:global;
+  const r={name:x.name,country:x.country,url:x.url,kind:'crest',source:'https://github.com/hixcoder/football-teams-flags'};
+  if(addQuestion(r,opts,false))fallbackAdded++;
+ }
+ window.FC_PHOTO_BANK_STATUS={state:'loading',fallbackAdded,remoteAdded:0,expected:'4.700+ escudos de clubes'};
+ const baseUpdateStats=typeof updateStats==='function'?updateStats:null;
+ function refreshStats(){
+  if(baseUpdateStats)baseUpdateStats();
+  const box=document.getElementById('poolSummary');if(!box)return;
+  const st=window.FC_PHOTO_BANK_STATUS||{};
+  const note=document.createElement('div');note.style.cssText='margin-top:6px;color:var(--muted);font-size:12px';
+  if(st.state==='loading')note.textContent=`Ojo de Halcón: cargando miles de escudos del catálogo mundial… (respaldo disponible: ${DB.photo.length} imágenes).`;
+  else if(st.state==='loaded')note.textContent=`Ojo de Halcón: ${DB.photo.length.toLocaleString('es-CO')} imágenes y escudos disponibles · ${st.remoteAdded.toLocaleString('es-CO')} incorporaciones nuevas verificadas desde catálogos.`;
+  else note.textContent=`Ojo de Halcón: no se pudo descargar el catálogo grande. Respaldo disponible: ${DB.photo.length} imágenes. Usa “Reintentar catálogo visual” para volver a probar.`;
+  box.appendChild(note);
+  if(st.state==='error'){
+   const b=document.createElement('button');b.type='button';b.className='btn secondary';b.style.marginTop='8px';b.textContent='Reintentar catálogo visual';
+   b.onclick=()=>{b.disabled=true;b.textContent='Reintentando…';window.FC_PHOTO_BANK_READY=loadCatalog(true).finally(()=>{b.disabled=false;b.textContent='Reintentar catálogo visual';});};box.appendChild(b);
+  }
+ }
+ if(baseUpdateStats){updateStats=function(){refreshStats();};window.updateStats=updateStats;}
+ else refreshStats();
+ function countryLabel(slug){
+  const map={'usa':'Estados Unidos','united-states':'Estados Unidos','england':'Inglaterra','scotland':'Escocia','wales':'Gales','northern-ireland':'Irlanda del Norte','south-korea':'Corea del Sur','north-korea':'Corea del Norte','ivory-coast':'Costa de Marfil','czech-republic':'Chequia','dr-congo':'República Democrática del Congo','congo-dr':'República Democrática del Congo','uae':'Emiratos Árabes Unidos','saudi-arabia':'Arabia Saudita','new-zealand':'Nueva Zelanda','hong-kong':'Hong Kong','faroe-islands':'Islas Feroe','bosnia-and-herzegovina':'Bosnia y Herzegovina','trinidad-and-tobago':'Trinidad y Tobago','papua-new-guinea':'Papúa Nueva Guinea','central-african-republic':'República Centroafricana','equatorial-guinea':'Guinea Ecuatorial','new-caledonia':'Nueva Caledonia','south-africa':'Sudáfrica','the-netherlands':'Países Bajos','netherlands':'Países Bajos','cote-divoire':'Costa de Marfil','republic-of-ireland':'Irlanda'};
+  const k=norm(slug).replace(/ /g,'-');return map[k]||countryTitle(slug);
+ }
+ function parseTree(tree){
+  let added=0;
+  for(const item of tree){
+   if(!item||item.type!=='blob'||typeof item.path!=='string')continue;
+   const p=item.path.split('/');if(p.length!==3||p[0]!=='logos')continue;
+   const ext=p[2].match(/\.(svg|png|webp|jpe?g)$/i);if(!ext)continue;
+   const folder=p[1].toLowerCase();if(['tournaments','leagues','competitions','flags','countries','logos'].includes(folder))continue;
+   const name=title(p[2]);if(!name||name.length<2||/^(logo|escudo|crest|flag|unknown|default)$/i.test(name))continue;
+   const country=countryLabel(p[1]);
+   const encoded=p.map(seg=>encodeURIComponent(seg)).join('/');
+   const url='https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/'+encoded;
+   if(addRecord(name,country,url,'crest',sourceRepo))added++;
+  }
+  return added;
+ }
+ async function fetchTree(){
+  const cacheKey='fc62_logo_tree_v1';
+  try{
+   const cached=localStorage.getItem(cacheKey);
+   if(cached){const obj=JSON.parse(cached);if(obj.t>Date.now()-1000*60*60*24*14&&Array.isArray(obj.paths)&&obj.paths.length>1000)return obj.paths.map(path=>({type:'blob',path}));}
+  }catch(e){}
+  async function safeJson(url,options={}){
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+   try{const res=await fetch(url,{...options,signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json();}
+   finally{clearTimeout(timer);}
+  }
+  // jsDelivr first; if it times out, GitHub gets a fresh independent timeout.
+  let paths=[];
+  try{
+   const json=await safeJson('https://data.jsdelivr.com/v1/package/gh/JoseArroyave/football-logos@main?structure=flat',{mode:'cors',cache:'force-cache'});
+   paths=(Array.isArray(json.files)?json.files:[]).map(f=>String(f?.name||'').replace(/^\/+/,''))
+    .filter(path=>/^logos\/[^/]+\/[^/]+\.(svg|png|webp|jpe?g)$/i.test(path));
+  }catch(e){paths=[];}
+  // Fallback to the GitHub recursive tree if jsDelivr metadata is temporarily unavailable.
+  if(paths.length<1000){
+   const json=await safeJson('https://api.github.com/repos/JoseArroyave/football-logos/git/trees/main?recursive=1',{mode:'cors',cache:'force-cache',headers:{'Accept':'application/vnd.github+json'}});
+   paths=(Array.isArray(json.tree)?json.tree:[]).filter(x=>x&&x.type==='blob'&&/^logos\/[^/]+\/[^/]+\.(svg|png|webp|jpe?g)$/i.test(x.path)).map(x=>x.path);
+  }
+  if(paths.length<1000)throw new Error('El catálogo visual devolvió menos de 1.000 escudos');
+  try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),paths}));}catch(e){}
+  return paths.map(path=>({type:'blob',path}));
+ }
+ async function fetchHixCatalog(){
+  const urls=[
+   'https://raw.githubusercontent.com/hixcoder/football-teams-flags/main/football_teams.json',
+   'https://cdn.jsdelivr.net/gh/hixcoder/football-teams-flags@main/football_teams.json'
+  ];
+  let last;
+  for(const url of urls){
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000);
+   try{const res=await fetch(url,{mode:'cors',cache:'force-cache',signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();if(!Array.isArray(data)||data.length<500)throw new Error('Catálogo secundario incompleto');return data;}
+   catch(e){last=e;}finally{clearTimeout(timer);}
+  }
+  throw last||new Error('No respondió el catálogo secundario');
+ }
+ function addSecondary(data,includeClubs){
+  let added=0;
+  const good=data.filter(x=>x&&typeof x.name==='string'&&typeof x.country==='string'&&typeof x.logoUrl==='string'&&/^https:\/\/assets\.football-logos\.cc\/logos\//.test(x.logoUrl));
+  const isNation=x=>/national team/i.test(x.name);
+  const isCompetition=name=>/\b(league|cup|championship|super cup|supercup|bundesliga|serie [ab]|ligue [12]|premier league|division|trophy|champions league|europa league|conference league|a-league|copa|eredivisie|primeira liga|liga mx|laliga)\b/i.test(name);
+  for(const x of good){if(!isNation(x)&&(!includeClubs||isCompetition(x.name)))continue;if(addRecord(x.name.replace(/\s+National Team$/i,''),countryLabel(x.country),x.logoUrl,isNation(x)?'nation':'crest','https://github.com/hixcoder/football-teams-flags'))added++;}
+  return added;
+ }
+ function materializeQuestions(){
+  const list=[...records.values()];
+  const nameFreq=new Map();for(const r of list){const k=norm(r.name);nameFreq.set(k,(nameFreq.get(k)||0)+1);}
+  const byCountryKind=new Map(),byKind=new Map();
+  const labels=new Map();
+  for(const r of list){
+   const key=norm(r.country)+'|'+norm(r.name);
+   labels.set(key,nameFreq.get(norm(r.name))>1?`${r.name} (${r.country})`:r.name);
+   const ck=norm(r.country)+'|'+r.kind;
+   if(!byCountryKind.has(ck))byCountryKind.set(ck,[]);
+   byCountryKind.get(ck).push(labels.get(key));
+   if(!byKind.has(r.kind))byKind.set(r.kind,[]);
+   byKind.get(r.kind).push(labels.get(key));
+  }
+  let added=0;
+  for(const r of list){
+   const local=byCountryKind.get(norm(r.country)+'|'+r.kind)||[];
+   const global=byKind.get(r.kind)||[];
+   const opts=r.kind==='nation'?global:(local.length>=4?local:global);
+   if(addQuestion(r,opts,nameFreq.get(norm(r.name))>1))added++;
+  }
+  return added;
+ }
+ async function loadCatalog(force=false){
+  if(force){records.clear();}
+  let mainCount=0,secondaryCount=0,errors=[];
+  // Primary repository: 4,700+ club crests, with filename and country in each path.
+  try{const tree=await fetchTree();mainCount=parseTree(tree);}catch(e){errors.push(String(e?.message||e));}
+  // Secondary catalog adds national-team badges and any clubs absent from the first source.
+  try{const data=await fetchHixCatalog();secondaryCount=addSecondary(data,mainCount<1000);}catch(e){errors.push(String(e?.message||e));}
+  const remoteAdded=materializeQuestions();
+  if(remoteAdded>0){
+   window.FC_PHOTO_BANK_STATUS={state:'loaded',primaryRecords:mainCount,secondaryRecords:secondaryCount,remoteAdded,fallbackAdded,total:DB.photo.length,errors};
+   if(typeof auditQuestionBanks==='function')auditQuestionBanks();
+   refreshStats();
+   if(typeof updateDuelRoundOptions==='function'){
+    try{const el=document.getElementById('duelRounds'),old=el?.value;updateDuelRoundOptions();if(el&&[...el.options].some(o=>o.value===old))el.value=old;}catch(e){}
+   }
+   console.info('Football Challenge visual bank BETA 6.2:',window.FC_PHOTO_BANK_STATUS);
+  }else{
+   window.FC_PHOTO_BANK_STATUS={state:'error',fallbackAdded,total:DB.photo.length,errors};refreshStats();
+   console.error('No se pudo cargar el catálogo masivo de escudos:',errors);
+  }
+  return window.FC_PHOTO_BANK_STATUS;
+ }
+ window.FC_PHOTO_BANK_READY=loadCatalog(false);
+ // Do not let Ojo de Halcón or a mixed duel begin with only the small fallback bank.
+ const originalStart=window.start;
+ if(typeof originalStart==='function'){
+  window.start=function(m){
+   if(m==='photo'&&window.FC_PHOTO_BANK_STATUS?.state==='loading'){
+    const btn=document.getElementById('playSolo');if(btn){btn.disabled=true;}
+    return window.FC_PHOTO_BANK_READY.then(()=>{if(btn)btn.disabled=false;return originalStart.call(this,m);});
+   }
+   return originalStart.apply(this,arguments);
+  };
+ }
+ function deferButton(id,modeCheck){
+  const btn=document.getElementById(id);if(!btn||typeof btn.onclick!=='function')return;
+  const original=btn.onclick;
+  btn.onclick=function(ev){
+   if(window.FC_PHOTO_BANK_STATUS?.state==='loading'&&modeCheck()){
+    btn.disabled=true;const old=btn.textContent;btn.textContent='Cargando catálogo visual…';
+    return window.FC_PHOTO_BANK_READY.then(()=>{btn.disabled=false;btn.textContent=old;return original.call(this,ev);},()=>{btn.disabled=false;btn.textContent=old;return original.call(this,ev);});
+   }
+   return original.call(this,ev);
+  };
+ }
+ deferButton('beginDuel',()=>true);
+ deferButton('beginTournament',()=>true);
+})();
+</script>
 
 <script type="module">
 const firebaseConfig = {
