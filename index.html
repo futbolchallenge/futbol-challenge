@@ -1015,14 +1015,41 @@ let seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}');
 
 
 
-// Carga asíncrona de bancos grandes: la interfaz puede mostrarse antes de procesar los datos.
-window.FC_DATA_READY = (async () => {
+// Inicio inmediato: los controles y minijuegos no esperan a descargar 30 MB de bancos.
+// Los bancos externos se incorporan en segundo plano; el juego ya trae datos base integrados.
+window.FC_DATA_READY = Promise.resolve(true);
+document.documentElement.classList.add('fc-data-ready');
+const fcBootOverlay = document.getElementById('fcBootOverlay');
+if (fcBootOverlay) {
+  fcBootOverlay.classList.add('fc-boot-done');
+  window.setTimeout(() => fcBootOverlay.remove(), 260);
+}
+
+// Carga progresiva y tolerante a fallos: un JSON lento o caído no bloquea los clics.
+window.FC_BANKS_LOAD = (async () => {
   const banks = ['quiz','career','vf','badge','who','stats','jersey'];
   const status = document.getElementById('fcBootStatus');
   const cacheName = 'fc13-question-banks-v1';
-
-  // IndexedDB guarda los bancos ya interpretados: las siguientes visitas evitan
-  // volver a descargar y analizar decenas de MB de JSON.
+  const keys = {
+    quiz: item => String(item[1] ?? ''),
+    career: item => String(item[0] ?? '') + '|' + (Array.isArray(item[1]) ? item[1].join('|') : String(item[1] ?? '')),
+    vf: item => String(item[0] ?? ''),
+    badge: item => String(item[0] ?? '') + '|' + String(item[1] ?? ''),
+    who: item => String(item[0] ?? '') + '|' + (Array.isArray(item[1]) ? item[1].join('|') : String(item[1] ?? '')),
+    stats: item => String(item[1] ?? ''),
+    jersey: item => String(item[0] ?? '') + '|' + String(item[1] ?? '')
+  };
+  const mergeBank = (bank, rows) => {
+    if (!Array.isArray(DB[bank])) DB[bank] = [];
+    if (Array.isArray(rows)) DB[bank].push(...rows);
+    const seen = new Set();
+    DB[bank] = DB[bank].filter(item => {
+      const key = keys[bank](item);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
   const openCache = () => new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
     const request = indexedDB.open(cacheName, 1);
@@ -1048,75 +1075,59 @@ window.FC_DATA_READY = (async () => {
   });
 
   let db = null;
-  try { db = await openCache(); } catch (e) { console.info('[Fútbol Challenge] Se usará carga web normal:', e); }
+  try { db = await openCache(); }
+  catch (e) { console.info('[Fútbol Challenge] Caché local no disponible; se usarán descargas web.', e); }
 
-  let data = [];
-  let cachedCount = 0;
+  const cachedBanks = new Set();
   if (db) {
-    try {
-      const cached = await Promise.all(banks.map(bank => readBank(db, bank)));
-      if (cached.every(Array.isArray)) {
-        data = banks.map((bank, i) => [bank, cached[i]]);
-        cachedCount = banks.length;
+    for (const bank of banks) {
+      try {
+        const rows = await readBank(db, bank);
+        if (Array.isArray(rows)) {
+          mergeBank(bank, rows);
+          cachedBanks.add(bank);
+        }
+      } catch (e) {
+        console.info('[Fútbol Challenge] No se pudo recuperar la caché de ' + bank + '.', e);
       }
-    } catch (e) {
-      console.info('[Fútbol Challenge] Caché local no disponible; se descargarán los datos.', e);
     }
   }
 
-  if (cachedCount === banks.length) {
-    if (status) status.textContent = 'Recuperando datos guardados…';
-  } else {
-    let loaded = 0;
-    data = await Promise.all(banks.map(async bank => {
-      const response = await fetch(new URL('./data/' + bank + '.json', window.location.href), {cache:'force-cache'});
-      if (!response.ok) throw new Error('No se pudo cargar el banco ' + bank + ' (' + response.status + ')');
+  let completed = cachedBanks.size;
+  for (const bank of banks) {
+    if (cachedBanks.has(bank)) continue;
+    if (status) status.textContent = 'Ampliando banco de preguntas… ' + (completed + 1) + '/' + banks.length;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 60000);
+    try {
+      const response = await fetch(new URL('./data/' + bank + '.json', window.location.href), {
+        cache: 'force-cache',
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' al cargar ' + bank + '.json');
       const rows = await response.json();
-      loaded++;
-      if (status) status.textContent = 'Preparando banco de datos… ' + loaded + '/' + banks.length;
+      if (!Array.isArray(rows)) throw new Error('Formato JSON inesperado en ' + bank + '.json');
+      mergeBank(bank, rows);
       if (db) {
         try { await writeBank(db, bank, rows); }
         catch (e) { console.info('[Fútbol Challenge] No se pudo guardar ' + bank + ' en caché.', e); }
       }
-      return [bank, rows];
-    }));
-  }
-
-  for (const [bank, rows] of data) DB[bank].push(...rows);
-
-  const keys = {
-    quiz: item => String(item[1] ?? ''),
-    career: item => String(item[0] ?? '') + '|' + (Array.isArray(item[1]) ? item[1].join('|') : String(item[1] ?? '')),
-    vf: item => String(item[0] ?? ''),
-    badge: item => String(item[0] ?? '') + '|' + String(item[1] ?? ''),
-    who: item => String(item[0] ?? '') + '|' + (Array.isArray(item[1]) ? item[1].join('|') : String(item[1] ?? '')),
-    stats: item => String(item[1] ?? ''),
-    jersey: item => String(item[0] ?? '') + '|' + String(item[1] ?? '')
-  };
-  for (const [bank, keyFn] of Object.entries(keys)) {
-    const seen = new Set();
-    DB[bank] = DB[bank].filter(item => {
-      const key = keyFn(item);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-  document.documentElement.classList.add('fc-data-ready');
-  const overlay = document.getElementById('fcBootOverlay');
-  if (overlay) {
-    overlay.classList.add('fc-boot-done');
-    setTimeout(() => overlay.remove(), 260);
+      completed++;
+      if (status) status.textContent = 'Banco ampliado: ' + completed + '/' + banks.length;
+    } catch (e) {
+      console.warn('[Fútbol Challenge] Se conserva el banco integrado; no se pudo ampliar ' + bank + '.', e);
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   }
   if (db) db.close();
-  return true;
+  if (status) status.textContent = '¡Listo! Puedes jugar.';
+  return { completed, total: banks.length };
 })().catch(error => {
-  console.error('[Fútbol Challenge] Error cargando datos:', error);
+  console.error('[Fútbol Challenge] Falló la ampliación opcional de bancos:', error);
   const status = document.getElementById('fcBootStatus');
-  if (status) status.textContent = 'No se pudieron cargar los datos. Comprueba que la carpeta /data esté publicada junto a index.html.';
-  const retry = document.getElementById('fcBootRetry');
-  if (retry) retry.hidden = false;
-  return false;
+  if (status) status.textContent = 'Puedes jugar con los bancos integrados. La ampliación online no se completó.';
+  return { completed: 0, total: 7 };
 });
  const TIKI_OFFICIAL_CLUB_BADGES={
   'Deportivo La Coruña':'https://scdn.ovixia.app/images/scn1tr4b/production/cd0e5ce07f9273bd8276e3bb269addaff65037c6-1080x1080.svg'
@@ -1510,9 +1521,7 @@ window.FC_DATA_READY = (async () => {
  buildConditions();setupAutocomplete();updateModeChoice('ai');
  // Expose only read-only diagnostics for later validation of this isolated module.
  window.FutbolChallengeTiki={playerCount:TIKI_PLAYERS.length,conditionCount:TIKI_CONDITIONS.length,generateBoard:(level='normal')=>{const b=generateBoard(level);return b?{rows:b.rows.map(c=>c.label),columns:b.cols.map(c=>c.label),minimumAnswers:b.minCandidates,conditionTypes:[...new Set([...b.rows,...b.cols].map(c=>c.type))]}:null;}};
-})();
-
-});</script>
+</script>
 
 
 <script>window.FC_DATA_READY.then(ready => { if (!ready) return;
