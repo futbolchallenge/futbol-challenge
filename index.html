@@ -1510,9 +1510,7 @@ window.FC_DATA_READY = (async () => {
  buildConditions();setupAutocomplete();updateModeChoice('ai');
  // Expose only read-only diagnostics for later validation of this isolated module.
  window.FutbolChallengeTiki={playerCount:TIKI_PLAYERS.length,conditionCount:TIKI_CONDITIONS.length,generateBoard:(level='normal')=>{const b=generateBoard(level);return b?{rows:b.rows.map(c=>c.label),columns:b.cols.map(c=>c.label),minimumAnswers:b.minCandidates,conditionTypes:[...new Set([...b.rows,...b.cols].map(c=>c.type))]}:null;}};
-})();
-
-});</script>
+</script>
 
 
 <script>window.FC_DATA_READY.then(ready => { if (!ready) return;
