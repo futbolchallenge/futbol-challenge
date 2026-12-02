@@ -24,3 +24,11 @@ assert(/connectedCode===code&&gameRef/.test(src),
   'La conexión debe evitar suscripciones duplicadas para la misma sala.');
 
 console.log('OK: el invitado se suscribe a /game desde la sala y el listener está dentro del módulo.');
+
+// Regression: Firebase rejects objects containing undefined values. The public
+// game state must omit the private plan instead of assigning undefined.
+assert(!/initial\.plan\s*=\s*undefined/.test(src),
+  'No se debe asignar undefined a initial.plan antes de guardar en Firebase.');
+assert(/delete\s+initial\.plan/.test(src),
+  'El plan privado debe eliminarse del estado público antes de api.set().');
+

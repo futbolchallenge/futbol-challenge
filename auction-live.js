@@ -147,7 +147,7 @@
    await api.set(api.ref(api.db,`auctionPrivate/${code}`),{hostUid:uid,plan:privatePlan,category:privateCategory,createdAt:Date.now()});
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
    initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;
-   initial.plan=undefined;initial.category={id:category.id,label:category.label};
+   delete initial.plan;initial.category={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionRooms/${code}/game`),initial);
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
    connect();status(`¡Subasta iniciada! Categoría: ${category.label}`);
