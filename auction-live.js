@@ -1,9 +1,22 @@
 /* UI conectada del flujo de subasta. */
+/* PATCH FC13-RTDB-UNDEFINED-2026-12-02 */
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
  let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null,connectedCode=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // Firebase RTDB rechaza undefined en cualquier nivel del objeto.
+ function cleanFirebaseData(value){
+   if(Array.isArray(value))return value.map(cleanFirebaseData);
+   if(value&&typeof value==='object'){
+     const out={};
+     for(const [key,val] of Object.entries(value)){
+       if(val!==undefined)out[key]=cleanFirebaseData(val);
+     }
+     return out;
+   }
+   return value;
+ }
  function status(s){
    const el=$('auctionLiveStatus');if(el)el.textContent=s;
    const lobby=$('auctionStatus');if(lobby){lobby.textContent=s;lobby.style.borderColor=s.startsWith('No se pudo')?'#9c4052':'#385267';}
@@ -148,7 +161,7 @@
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
    initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;
    delete initial.plan;initial.category={id:category.id,label:category.label};
-   await api.set(api.ref(api.db,`auctionRooms/${code}/game`),initial);
+   await api.set(api.ref(api.db,`auctionRooms/${code}/game`),cleanFirebaseData(initial));
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
    connect();status(`¡Subasta iniciada! Categoría: ${category.label}`);
  }
