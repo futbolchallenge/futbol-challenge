@@ -4,7 +4,10 @@
  const $=id=>document.getElementById(id);
  let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function status(s){const el=$('auctionLiveStatus');if(el)el.textContent=s;}
+ function status(s){
+   const el=$('auctionLiveStatus');if(el)el.textContent=s;
+   const lobby=$('auctionStatus');if(lobby)lobby.textContent=s;
+ }
  function ensureUI(){
    if($('auctionLive'))return;
    const host=$('auctionLobby');
@@ -132,9 +135,9 @@
    const response=await fetch('./football-challenge-13-auction-data.json');if(!response.ok)throw Error('No se pudo cargar la base de futbolistas.');
    const data=await response.json(),roomSnap=await api.get(api.ref(api.db,`auctionRooms/${code}`)),room=roomSnap.val();
    const count=Object.keys(room.players||{}).length,formation=room.settings.formation;
-   const viable=window.FC_AUCTION_DATA_ENGINE.viableCategories(data.players,data.coaches,formation,count);
+   const viable=window.FC13AuctionDataEngine.viableCategories(data.players,data.coaches,formation,count);
    const category=viable[Math.floor(Math.random()*viable.length)];
-   const plan=window.FC_AUCTION_DATA_ENGINE.createMatchPlan(data.players,formation,count,category);
+   const plan=window.FC13AuctionDataEngine.createMatchPlan(data.players,formation,count,category);
    const participants=Object.values(room.players).map(p=>({uid:p.uid,name:p.name,budget:room.settings.budget}));
    const coachPool=data.coaches.slice(),coachOptions=[],coachSurprise=Math.floor(Math.random()*(count+1));
    for(let i=0;i<count+1;i++){const j=Math.floor(Math.random()*coachPool.length);const c=coachPool.splice(j,1)[0];coachOptions.push({player:{id:c.reep_id,n:c.canonical_name,country:c.country,kind:'coach'},isSurprise:i===coachSurprise});}
