@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null,connectedCode=null;
+ let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,progressTimer=null,privatePlan=null,privateCategory=null,connectedCode=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // Firebase RTDB rechaza undefined en cualquier nivel del objeto.
  function cleanFirebaseData(value){
@@ -50,16 +50,25 @@
  async function hostProgress(state){
    if(processing||!state||state.voting||state.hostUid!==uid||!state.auction?.finished)return;
    if(!Array.isArray(privatePlan)||!privatePlan.length){status('Partida pausada: el anfitrión debe recuperar el plan privado.');return;}
+   // Mantener visible el jugador adjudicado antes de avanzar al siguiente.
+   // El estado cerrado se sincroniza en ambos navegadores durante 5 segundos.
+   const closedAt=Number(state.auction.revealedAt||state.auction.soldAt||state.auction.closedAt||state.auction.skipUpdatedAt||0);
+   const revealAge=closedAt?Date.now()-closedAt:0;
+   if(state.auction.player&&revealAge<5000){
+     if(!progressTimer){progressTimer=setTimeout(()=>{progressTimer=null;if(lastState)hostProgress(lastState);},Math.max(50,5000-revealAge));}
+     return;
+   }
    processing=true;
    try{
      const a=state.auction,need=activeNeed(state);
      const privateSlot=(privatePlan||[]).find(x=>x.slot===a.slot);
      const revealedCandidate=privateSlot?.options?.[a.index||0]?.player;
      if(a.finished&&!a.player&&revealedCandidate){
-       await transact(s=>{s.auction.player=revealedCandidate;return s;});
-       // La actualización dispara onValue mientras processing=true; esa renderización
-       // no puede avanzar la ronda. Reintentamos al liberar el candado.
-       setTimeout(()=>{if(lastState)hostProgress(lastState);},0);
+       await transact(s=>{s.auction.player=revealedCandidate;s.auction.revealedAt=Date.now();return s;});
+       // La actualización dispara onValue mientras processing=true. Dejamos
+       // tiempo para que ambos jugadores vean el nombre antes de continuar.
+       if(progressTimer)clearTimeout(progressTimer);
+       progressTimer=setTimeout(()=>{progressTimer=null;if(lastState)hostProgress(lastState);},5000);
        return;
      }
      if(!need.length){
@@ -96,7 +105,10 @@
    const revealed=!!a.finished,photo=typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl)?player.photoUrl:'';
    const initials=(revealed?(player.n||player.name||'?'):'?').split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
    $('auPortrait').innerHTML=photo?`<img alt="Retrato del candidato" src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover;${revealed?'':'filter:blur(5px) brightness(.65);transform:scale(1.12)'}">`:`<span>${esc(initials)}</span>`;
-   $('auRevealDetails').textContent=revealed?(player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')):'';
+   $('auRevealDetails').textContent=revealed?[
+     a.winnerName?`Comprado por ${a.winnerName} · ${Number(a.currentBid||0).toLocaleString('es-ES')} M`:a.status==='skipped'?'Jugador descartado':'Sin adjudicar',
+     player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')
+   ].filter(Boolean).join(' | '):'';
    $('auCandidateCount').textContent=`Candidato ${(a.index||0)+1} de ${a.candidateCount||a.options?.length||1}`;
    $('auBid').textContent=`${Number(a.currentBid||0).toLocaleString('es-ES')} M`;
    $('auBidder').textContent=a.lastBidderName?`Líder: ${a.lastBidderName}`:'Sin ofertas todavía';
@@ -177,5 +189,5 @@
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
  window.addEventListener('fc-auction-room',e=>{const session=window.FC_AUCTION_STATUS?.session;if(session?.role==='guest'||e.detail?.status==='playing')connect();});
- window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);});
+ window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);if(progressTimer)clearTimeout(progressTimer);});
 })();

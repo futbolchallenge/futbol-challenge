@@ -71,7 +71,14 @@
  function setNextCandidateState(state,candidate,index){
    const s=clone(state),r=s.auction;
    if(!r?.finished)throw Error('La ronda actual todavía no terminó.');
-   s.auction={...r,player:candidate.player,options:r.options,index,currentBid:0,bidderUid:null,lastBidAt:null,skipVotes:{},skipPassed:false,finished:false,status:'open',version:(r.version||0)+1};
+   // No heredar el ganador ni los datos del candidato anterior: winnerUid
+   // hace que eligibleToBid/placeBidState rechacen todas las pujas siguientes.
+   const next={...r,player:candidate.player,options:r.options,index,currentBid:0,
+     bidderUid:null,lastBidAt:null,lastBidderName:null,skipVotes:{},skipVoteCount:0,
+     skipPassed:false,finished:false,status:'open',version:(r.version||0)+1};
+   delete next.winnerUid;delete next.winnerName;delete next.soldAt;delete next.closedAt;
+   delete next.positionComplete;
+   s.auction=next;
    return s;
  }
  function startNextSlotState(state,next){
