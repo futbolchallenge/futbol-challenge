@@ -1,43 +1,27 @@
 /* UI conectada del flujo de subasta. */
-/* PATCH FC13-RTDB-UNDEFINED-2026-12-02 */
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,progressTimer=null,privatePlan=null,privateCategory=null,connectedCode=null;
+ let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- // Firebase RTDB rechaza undefined en cualquier nivel del objeto.
- function cleanFirebaseData(value){
-   if(Array.isArray(value))return value.map(cleanFirebaseData);
-   if(value&&typeof value==='object'){
-     const out={};
-     for(const [key,val] of Object.entries(value)){
-       if(val!==undefined)out[key]=cleanFirebaseData(val);
-     }
-     return out;
-   }
-   return value;
- }
- function status(s){
-   const el=$('auctionLiveStatus');if(el)el.textContent=s;
-   const lobby=$('auctionStatus');if(lobby){lobby.textContent=s;lobby.style.borderColor=s.startsWith('No se pudo')?'#9c4052':'#385267';}
- }
+ function status(s){const el=$('auctionLiveStatus');if(el)el.textContent=s;}
  function ensureUI(){
    if($('auctionLive'))return;
    const host=$('auctionLobby');
    const box=document.createElement('div');box.id='auctionLive';box.className='au-hidden';
-   box.innerHTML=`<div style="height:1px;background:#344c5d;margin:18px 0"></div><div id="auCategoryBanner" class="au-status" style="margin:12px 0;font-weight:800">Categoría de la partida: —</div>
-    <div class="au-grid"><div class="au-player"><div class="au-note">RONDA ACTUAL</div><h3 id="auPosition">—</h3><div id="auPortrait" style="width:118px;height:118px;margin:12px auto;border-radius:14px;overflow:hidden;background:#203545;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#d6e2ea">?</div><div id="auPlayerName" style="font-size:22px;font-weight:900">Jugador en subasta</div><div class="au-note" id="auRevealDetails"></div><div class="au-note" id="auCandidateCount"></div></div>
+   box.innerHTML=`<div style="height:1px;background:#344c5d;margin:18px 0"></div>
+    <div id="auCategory" class="au-status" style="margin:12px 0">⭐ Categoría de la partida: —</div><div class="au-grid"><div class="au-player"><div class="au-note">RONDA ACTUAL</div><h3 id="auPosition">—</h3><div id="auPortrait" style="width:118px;height:118px;margin:12px auto;border-radius:14px;overflow:hidden;background:#203545;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#d6e2ea">?</div><div id="auPlayerName" style="font-size:22px;font-weight:900">Jugador en subasta</div><div class="au-note" id="auRevealDetails"></div><div class="au-note" id="auCandidateCount"></div></div>
     <div class="au-player"><div class="au-note">PUJA ACTUAL</div><div id="auBid" style="font-size:34px;font-weight:1000;color:#e3b86f">0 M</div><div id="auBidder" class="au-note">Sin ofertas</div><div id="auClock" style="font-size:20px;font-weight:900;margin-top:8px"></div></div></div>
     <div class="au-actions"><input id="auBidAmount" type="number" min="5" step="5" value="5" style="max-width:130px"><button id="auBidBtn" class="au-primary" type="button">Pujar</button><button id="auSkipBtn" class="au-secondary" type="button">Votar SKIP</button><button id="auForceBtn" class="au-secondary" type="button">Asignación forzosa</button></div>
     <div id="auSkipVotes" class="au-note"></div><div id="auPlayersBudget" class="au-players"></div>
-    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Tienes 10 segundos; los votos pendientes se asignan automáticamente.</p><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
+    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Tienes 90 segundos para completar los 13 votos; al terminar, los pendientes se asignan automáticamente.</p><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
     <div id="auctionLiveStatus" class="au-status">Preparando partida…</div>`;
    host.append(box);
    $('auBidBtn').onclick=async()=>{try{const amt=Number($('auBidAmount').value);await transact(s=>window.FC_AUCTION_CORE.placeBidState(s,uid,amt,Date.now()));status('¡Puja enviada!');}catch(e){status(e.message);}};
    $('auSkipBtn').onclick=async()=>{try{await transact(s=>window.FC_AUCTION_CORE.voteSkipState(s,uid,Date.now()));status('Voto SKIP registrado.');}catch(e){status(e.message);}};
    $('auVoteCards').addEventListener('click',async e=>{
      const btn=e.target.closest('[data-vote]');if(!btn)return;
-     const id=btn.dataset.vote,sel=$('vote-'+id),target=sel?.value;if(!target)return;
+     const id=btn.dataset.vote,sel=$('vote-'+id),target=sel?.value;if(!target){status('Primero elige a quién quieres votar en esa categoría.');return;}
      try{await transact(s=>window.FC_AUCTION_CORE.castVoteState(s,uid,id,target,Date.now()));btn.disabled=true;status('Voto registrado.');}catch(err){status(err.message);}
    });
    $('auForceBtn').onclick=async()=>{try{const missing=activeNeed(lastState);if(!missing.length)return;const chosen=missing[Math.floor(Math.random()*missing.length)];await transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('No está disponible el candidato privado.');s.auction.player=candidate;return window.FC_AUCTION_CORE.forceAssignState(s,chosen.uid,Date.now());});status(`Asignación forzosa para ${chosen.name}.`);}catch(e){status(e.message);}};
@@ -49,26 +33,15 @@
  function activeNeed(state){const r=state.auction;return Object.values(state.players||{}).filter(p=>p.active!==false&&!p.squad?.some(x=>x.slot===r.slot));}
  async function hostProgress(state){
    if(processing||!state||state.voting||state.hostUid!==uid||!state.auction?.finished)return;
+   if(state.auction.revealUntil&&Date.now()<state.auction.revealUntil)return;
    if(!Array.isArray(privatePlan)||!privatePlan.length){status('Partida pausada: el anfitrión debe recuperar el plan privado.');return;}
-   // Mantener visible el jugador adjudicado antes de avanzar al siguiente.
-   // El estado cerrado se sincroniza en ambos navegadores durante 5 segundos.
-   const closedAt=Number(state.auction.revealedAt||state.auction.soldAt||state.auction.closedAt||state.auction.skipUpdatedAt||0);
-   const revealAge=closedAt?Date.now()-closedAt:0;
-   if(state.auction.player&&revealAge<5000){
-     if(!progressTimer){progressTimer=setTimeout(()=>{progressTimer=null;if(lastState)hostProgress(lastState);},Math.max(50,5000-revealAge));}
-     return;
-   }
    processing=true;
    try{
      const a=state.auction,need=activeNeed(state);
      const privateSlot=(privatePlan||[]).find(x=>x.slot===a.slot);
      const revealedCandidate=privateSlot?.options?.[a.index||0]?.player;
      if(a.finished&&!a.player&&revealedCandidate){
-       await transact(s=>{s.auction.player=revealedCandidate;s.auction.revealedAt=Date.now();return s;});
-       // La actualización dispara onValue mientras processing=true. Dejamos
-       // tiempo para que ambos jugadores vean el nombre antes de continuar.
-       if(progressTimer)clearTimeout(progressTimer);
-       progressTimer=setTimeout(()=>{progressTimer=null;if(lastState)hostProgress(lastState);},5000);
+       await transact(s=>{s.auction.player=revealedCandidate;return s;});
        return;
      }
      if(!need.length){
@@ -80,7 +53,7 @@
          return;
        }
        const candidate=nextSlot.options[0];
-       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,candidateCount:nextSlot.options.length,skipUsed:false}));
+       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,skipUsed:false}));
        return;
      }
      if(a.status==='sold'||a.status==='forced'||a.status==='skipped'||a.status==='unsold'){
@@ -100,17 +73,15 @@
  function render(state){
    if(!state)return;lastState=state;ensureUI();$('auctionLive').classList.remove('au-hidden');
    const a=state.auction, player=a.player||{};
-   $('auCategoryBanner').textContent=`🌟 Categoría de la partida: ${state.category?.label||state.settings?.categoryLabel||privateCategory?.label||'Sin restricción'}`;
+   const cat=state.category?.label||privateCategory?.label||'Categoría no disponible';
+   if($('auCategory'))$('auCategory').textContent=`⭐ Categoría de la partida: ${cat}`;
    $('auPosition').textContent=`Ronda ${a.slot}/12 · ${a.position}`;
    $('auPlayerName').textContent=a.finished?(a.winnerName?`¡VENDIDO! ${player.n||player.name||'Jugador'}`:(a.status==='skipped'?`Descartado: ${player.n||player.name||'Jugador'}`:'Sin adjudicar')):'Jugador en subasta';
    const revealed=!!a.finished,photo=typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl)?player.photoUrl:'';
    const initials=(revealed?(player.n||player.name||'?'):'?').split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
    $('auPortrait').innerHTML=photo?`<img alt="Retrato del candidato" src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover;${revealed?'':'filter:blur(5px) brightness(.65);transform:scale(1.12)'}">`:`<span>${esc(initials)}</span>`;
-   $('auRevealDetails').textContent=revealed?[
-     a.winnerName?`Comprado por ${a.winnerName} · ${Number(a.currentBid||0).toLocaleString('es-ES')} M`:a.status==='skipped'?'Jugador descartado':'Sin adjudicar',
-     player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')
-   ].filter(Boolean).join(' | '):'';
-   $('auCandidateCount').textContent=`Candidato ${(a.index||0)+1} de ${a.candidateCount||a.options?.length||1}`;
+   $('auRevealDetails').textContent=revealed?(player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')):'';
+   $('auCandidateCount').textContent=`Candidato ${(a.index||0)+1} de ${a.options?.length||1}`;
    $('auBid').textContent=`${Number(a.currentBid||0).toLocaleString('es-ES')} M`;
    $('auBidder').textContent=a.lastBidderName?`Líder: ${a.lastBidderName}`:'Sin ofertas todavía';
    const remaining=a.lastBidAt?Math.max(0,5000-(Date.now()-a.lastBidAt)):null;
@@ -124,17 +95,20 @@
    const voting=state.voting;
    $('auVoting').classList.toggle('au-hidden',!voting);
    if(voting){
+     const left=Math.max(0,Math.ceil((voting.deadline-Date.now())/1000));
+     const intro=$('auVoting').querySelector('p.au-note');if(intro&&!voting.closed)intro.textContent=`Tiempo para votar: ${left} s · 11 puestos + entrenador + equipo.`;
      $('auBidBtn').disabled=true;$('auSkipBtn').disabled=true;$('auForceBtn').style.display='none';
+     if($('auVoteCards').dataset.voteSession!==String(voting.startedAt)){$('auVoteCards').dataset.built='';$('auVoteCards').dataset.voteSession=String(voting.startedAt);$('auVoteResults').innerHTML='';}
      if(!$('auVoteCards').dataset.built){
        const labels=[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),label:`Puesto ${i+1}`})),{id:'coach',label:'Mejor entrenador'},{id:'team',label:'Mejor equipo'}];
-       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0">${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
+       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige un participante…</option>${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
        $('auVoteCards').dataset.built='1';
      }
      for(const v of voting.voteKinds){
-       const myVote=voting.votes?.[v.id]?.[uid];
-       const btn=$(`vote-status-${v.id}`);if(btn)btn.textContent=myVote?`✓ Voto enviado: ${state.players?.[myVote]?.name||'registrado'}`:voting.closed?'Votación cerrada':'Pendiente de tu voto';
-       const control=$(`vote-${v.id}`);if(control)control.disabled=!!myVote||voting.closed;
-       const action=$('auVoteCards').querySelector(`[data-vote="${v.id}"]`);if(action)action.disabled=!!myVote||voting.closed;
+       const myVote=v.votes?.[v.id]?.[uid];
+       const btn=$(`vote-status-${v.id}`);if(btn)btn.textContent=myVote?'Voto enviado':v.closed?'Votación cerrada':'';
+       const control=$(`vote-${v.id}`);if(control)control.disabled=!!myVote||v.closed;
+       const action=$('auVoteCards').querySelector(`[data-vote="${v.id}"]`);if(action)action.disabled=!!myVote||v.closed;
      }
      if(voting.closed){
        $('auVoteResults').innerHTML=`<h3>🏆 Resultado</h3>${Object.entries(voting.points||{}).map(([id,pts])=>`<div class="au-player">${esc(state.players[id]?.name||id)}: <b>${Number(pts).toFixed(2)} puntos</b></div>`).join('')}<p>Ganador${voting.champions?.length===1?'':'es'}: ${(voting.champions||[]).map(id=>esc(state.players[id]?.name||id)).join(', ')||'—'}</p>`;
@@ -150,10 +124,9 @@
    const session=window.FC_AUCTION_STATUS?.session;if(!session)return;
    const ready=window.FC_AUCTION_STATUS.api;if(!ready)return;
    api=ready;uid=api.auth.currentUser?.uid;code=session.code;if(!uid||!code)return;
-   if(connectedCode===code&&gameRef)return;
    if(session.role==='host'){try{const secretSnap=await api.get(api.ref(api.db,`auctionPrivate/${code}`));const secret=secretSnap.val();if(secret?.hostUid===uid&&Array.isArray(secret.plan)){privatePlan=secret.plan;privateCategory=secret.category||null;}else if(lastState?.hostUid===uid)status('No se encontró el plan privado. La partida queda pausada para evitar revelar candidatos.');}catch(e){status('No se pudo recuperar el plan privado: '+e.message);return;}}
    if(unsub)unsub();gameRef=api.ref(api.db,`auctionRooms/${code}/game`);
-   unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));connectedCode=code;
+   unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));
    if(tick)clearInterval(tick);tick=setInterval(()=>{if(lastState?.hostUid===uid&&lastState.auction&&!lastState.auction.finished&&lastState.auction.lastBidAt&&Date.now()-lastState.auction.lastBidAt>=5000){transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('El anfitrión perdió el candidato privado; no se puede cerrar esta puja.');s.auction.player=candidate;return window.FC_AUCTION_CORE.closeAuctionState(s,Date.now());}).catch(e=>status(e.message));}else if(lastState)render(lastState);},250);
  }
  async function startGame(){
@@ -165,9 +138,9 @@
    const response=await fetch('./football-challenge-13-auction-data.json');if(!response.ok)throw Error('No se pudo cargar la base de futbolistas.');
    const data=await response.json(),roomSnap=await api.get(api.ref(api.db,`auctionRooms/${code}`)),room=roomSnap.val();
    const count=Object.keys(room.players||{}).length,formation=room.settings.formation;
-   const viable=window.FC13AuctionDataEngine.viableCategories(data.players,data.coaches,formation,count);
+   const viable=window.FC_AUCTION_DATA_ENGINE.viableCategories(data.players,data.coaches,formation,count);
    const category=viable[Math.floor(Math.random()*viable.length)];
-   const plan=window.FC13AuctionDataEngine.createMatchPlan(data.players,formation,count,category);
+   const plan=window.FC_AUCTION_DATA_ENGINE.createMatchPlan(data.players,formation,count,category);
    const participants=Object.values(room.players).map(p=>({uid:p.uid,name:p.name,budget:room.settings.budget}));
    const coachPool=data.coaches.slice(),coachOptions=[],coachSurprise=Math.floor(Math.random()*(count+1));
    for(let i=0;i<count+1;i++){const j=Math.floor(Math.random()*coachPool.length);const c=coachPool.splice(j,1)[0];coachOptions.push({player:{id:c.reep_id,n:c.canonical_name,country:c.country,kind:'coach'},isSurprise:i===coachSurprise});}
@@ -175,9 +148,9 @@
    privatePlan=plan.slots;privateCategory={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionPrivate/${code}`),{hostUid:uid,plan:privatePlan,category:privateCategory,createdAt:Date.now()});
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
-   initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;initial.auction.candidateCount=first.options.length;
-   delete initial.plan;initial.category={id:category.id,label:category.label};
-   await api.set(api.ref(api.db,`auctionRooms/${code}/game`),cleanFirebaseData(initial));
+   initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;
+   initial.plan=undefined;initial.category={id:category.id,label:category.label};
+   await api.set(api.ref(api.db,`auctionRooms/${code}/game`),initial);
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
    connect();status(`¡Subasta iniciada! Categoría: ${category.label}`);
  }
@@ -189,6 +162,6 @@
  document.addEventListener('DOMContentLoaded',bind);setTimeout(bind,0);
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
- window.addEventListener('fc-auction-room',e=>{const session=window.FC_AUCTION_STATUS?.session;if(session?.role==='guest'||e.detail?.status==='playing')connect();});
- window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);if(progressTimer)clearTimeout(progressTimer);});
+ window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);});
 })();
+window.addEventListener('fc-auction-room',e=>{if(e.detail?.status==='playing')connect();});

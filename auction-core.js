@@ -42,7 +42,7 @@
      if(!p||p.active===false||p.budget<r.currentBid)throw Error('El ganador ya no cumple las condiciones de presupuesto.');
      p.budget-=r.currentBid;p.squad=p.squad||[];
      p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:r.currentBid});
-     r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;
+     r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;r.revealUntil=now+5000;
    }else{r.finished=true;r.status='unsold';r.closedAt=now;}
    return s;
  }
@@ -65,20 +65,13 @@
    if(!r||r.winnerUid||(r.finished&&!['unsold','skipped'].includes(r.status))||!p||p.active===false||p.squad?.some(x=>x.slot===r.slot))throw Error('Asignación forzosa no válida.');
    if(!r.player)throw Error('No hay candidato para asignar.');
    p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:0,forced:true});
-   r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;
+   r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;r.revealUntil=now+5000;
    return s;
  }
  function setNextCandidateState(state,candidate,index){
    const s=clone(state),r=s.auction;
    if(!r?.finished)throw Error('La ronda actual todavía no terminó.');
-   // No heredar el ganador ni los datos del candidato anterior: winnerUid
-   // hace que eligibleToBid/placeBidState rechacen todas las pujas siguientes.
-   const next={...r,player:candidate.player,options:r.options,index,currentBid:0,
-     bidderUid:null,lastBidAt:null,lastBidderName:null,skipVotes:{},skipVoteCount:0,
-     skipPassed:false,finished:false,status:'open',version:(r.version||0)+1};
-   delete next.winnerUid;delete next.winnerName;delete next.soldAt;delete next.closedAt;
-   delete next.positionComplete;
-   s.auction=next;
+   s.auction={...r,player:candidate.player,options:r.options,index,currentBid:0,bidderUid:null,lastBidAt:null,skipVotes:{},skipPassed:false,finished:false,status:'open',version:(r.version||0)+1};
    return s;
  }
  function startNextSlotState(state,next){
@@ -90,16 +83,12 @@
 
  function beginVotingState(state,now){
    const s=clone(state);
-   s.voting={startedAt:now,deadline:now+10000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
+   s.voting={startedAt:now,deadline:now+90000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
    return s;
  }
  function castVoteState(state,uid,voteId,targetUid,now){
    const s=clone(state),v=s.voting;
    if(!v||v.closed||now>v.deadline)throw Error('La votación está cerrada.');
-   // RTDB elimina objetos vacíos ({}) al persistirlos. Recrear el mapa antes
-   // de indexar por 'slot:1', 'coach' o 'team' evita el TypeError en el primer voto.
-   v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
-   v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
    const voter=s.players?.[uid],target=s.players?.[targetUid];
    if(!voter||voter.active===false)throw Error('No puedes votar.');
    if(!target||target.active===false)throw Error('Ese participante no está disponible para recibir votos.');
@@ -115,8 +104,6 @@
  function closeVotingState(state,now,random=Math.random){
    const s=clone(state),v=s.voting;
    if(!v||v.closed)throw Error('No hay una votación abierta.');
-   v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
-   v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
    if(now<v.deadline)throw Error('Todavía no se cumplen los 10 segundos.');
    const voters=activePlayers(s);
    const targets=voters.map(p=>p.uid);
