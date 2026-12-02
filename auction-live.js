@@ -25,7 +25,7 @@
    if($('auctionLive'))return;
    const host=$('auctionLobby');
    const box=document.createElement('div');box.id='auctionLive';box.className='au-hidden';
-   box.innerHTML=`<div style="height:1px;background:#344c5d;margin:18px 0"></div>
+   box.innerHTML=`<div style="height:1px;background:#344c5d;margin:18px 0"></div><div id="auCategoryBanner" class="au-status" style="margin:12px 0;font-weight:800">Categoría de la partida: —</div>
     <div class="au-grid"><div class="au-player"><div class="au-note">RONDA ACTUAL</div><h3 id="auPosition">—</h3><div id="auPortrait" style="width:118px;height:118px;margin:12px auto;border-radius:14px;overflow:hidden;background:#203545;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#d6e2ea">?</div><div id="auPlayerName" style="font-size:22px;font-weight:900">Jugador en subasta</div><div class="au-note" id="auRevealDetails"></div><div class="au-note" id="auCandidateCount"></div></div>
     <div class="au-player"><div class="au-note">PUJA ACTUAL</div><div id="auBid" style="font-size:34px;font-weight:1000;color:#e3b86f">0 M</div><div id="auBidder" class="au-note">Sin ofertas</div><div id="auClock" style="font-size:20px;font-weight:900;margin-top:8px"></div></div></div>
     <div class="au-actions"><input id="auBidAmount" type="number" min="5" step="5" value="5" style="max-width:130px"><button id="auBidBtn" class="au-primary" type="button">Pujar</button><button id="auSkipBtn" class="au-secondary" type="button">Votar SKIP</button><button id="auForceBtn" class="au-secondary" type="button">Asignación forzosa</button></div>
@@ -100,6 +100,7 @@
  function render(state){
    if(!state)return;lastState=state;ensureUI();$('auctionLive').classList.remove('au-hidden');
    const a=state.auction, player=a.player||{};
+   $('auCategoryBanner').textContent=`🌟 Categoría de la partida: ${state.category?.label||state.settings?.categoryLabel||privateCategory?.label||'Sin restricción'}`;
    $('auPosition').textContent=`Ronda ${a.slot}/12 · ${a.position}`;
    $('auPlayerName').textContent=a.finished?(a.winnerName?`¡VENDIDO! ${player.n||player.name||'Jugador'}`:(a.status==='skipped'?`Descartado: ${player.n||player.name||'Jugador'}`:'Sin adjudicar')):'Jugador en subasta';
    const revealed=!!a.finished,photo=typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl)?player.photoUrl:'';
@@ -130,10 +131,10 @@
        $('auVoteCards').dataset.built='1';
      }
      for(const v of voting.voteKinds){
-       const myVote=v.votes?.[v.id]?.[uid];
-       const btn=$(`vote-status-${v.id}`);if(btn)btn.textContent=myVote?'Voto enviado':v.closed?'Votación cerrada':'';
-       const control=$(`vote-${v.id}`);if(control)control.disabled=!!myVote||v.closed;
-       const action=$('auVoteCards').querySelector(`[data-vote="${v.id}"]`);if(action)action.disabled=!!myVote||v.closed;
+       const myVote=voting.votes?.[v.id]?.[uid];
+       const btn=$(`vote-status-${v.id}`);if(btn)btn.textContent=myVote?`✓ Voto enviado: ${state.players?.[myVote]?.name||'registrado'}`:voting.closed?'Votación cerrada':'Pendiente de tu voto';
+       const control=$(`vote-${v.id}`);if(control)control.disabled=!!myVote||voting.closed;
+       const action=$('auVoteCards').querySelector(`[data-vote="${v.id}"]`);if(action)action.disabled=!!myVote||voting.closed;
      }
      if(voting.closed){
        $('auVoteResults').innerHTML=`<h3>🏆 Resultado</h3>${Object.entries(voting.points||{}).map(([id,pts])=>`<div class="au-player">${esc(state.players[id]?.name||id)}: <b>${Number(pts).toFixed(2)} puntos</b></div>`).join('')}<p>Ganador${voting.champions?.length===1?'':'es'}: ${(voting.champions||[]).map(id=>esc(state.players[id]?.name||id)).join(', ')||'—'}</p>`;

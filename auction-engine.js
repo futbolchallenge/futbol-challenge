@@ -47,13 +47,22 @@
    return players.filter(p=>Array.isArray(p.p)&&p.p.some(c=>codes.has(c)));
  }
  function makeCategories(players,coaches){
-   const cats=[{id:'all',label:'Sin restricción',test:()=>true}];
-   const clubs=uniq(players.map(p=>p.t).filter(Boolean)).sort();
-   clubs.forEach(club=>cats.push({id:'club:'+club,label:club,test:p=>p.t===club}));
-   const decades=uniq(players.map(p=>p.b&&/^\d{4}/.test(p.b)?Math.floor(Number(p.b.slice(0,4))/10)*10:null).filter(Boolean)).sort((a,b)=>a-b);
-   decades.forEach(decade=>cats.push({id:'birth:'+decade,label:`Nacidos en los ${decade}`,test:p=>p.b&&Math.floor(Number(p.b.slice(0,4))/10)*10===decade}));
-   const coachCountries=uniq(coaches.map(c=>c.country).filter(Boolean)).sort();
-   return {players:cats,coachCountries};
+  // Evitar categorías aleatorias basadas en clubes de segunda/tercera línea
+  // que resultan desconocidos. Agrupamos únicamente clubes de reconocimiento global.
+  const famousFragments=[
+   'real madrid','barcelona','manchester city','manchester united','liverpool','arsenal','chelsea','tottenham',
+   'bayern','borussia dortmund','juventus','inter','internazionale','milan','paris saint-germain','atletico madrid',
+   'ajax','benfica','porto','sporting cp','celtic','rangers','galatasaray','fenerbahce','olympiacos',
+   'boca juniors','river plate','flamengo','palmeiras','santos'
+  ];
+  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const cats=[{id:'all',label:'Todos los futbolistas',test:()=>true}];
+  const famous=players.filter(p=>famousFragments.some(fragment=>norm(p.t).includes(norm(fragment))));
+  if(famous.length)cats.push({id:'famous-clubs',label:'Clubes gigantes: Madrid, Barça, City, United, Liverpool…',test:p=>famousFragments.some(fragment=>norm(p.t).includes(norm(fragment)))});
+  const decades=uniq(players.map(p=>p.b&&/^\d{4}/.test(p.b)?Math.floor(Number(p.b.slice(0,4))/10)*10:null).filter(Boolean)).sort((a,b)=>b-a);
+  decades.forEach(decade=>cats.push({id:'birth:'+decade,label:`Nacidos entre ${decade} y ${decade+9}`,test:p=>p.b&&Math.floor(Number(p.b.slice(0,4))/10)*10===decade}));
+  const coachCountries=uniq(coaches.map(c=>c.country).filter(Boolean)).sort();
+  return {players:cats,coachCountries};
  }
  function eligibleForCategory(players,position,category){
    const pool=eligiblePlayers(players,position);
