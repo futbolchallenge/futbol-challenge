@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null;
+ let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null,connectedCode=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function status(s){
    const el=$('auctionLiveStatus');if(el)el.textContent=s;
@@ -121,9 +121,10 @@
    const session=window.FC_AUCTION_STATUS?.session;if(!session)return;
    const ready=window.FC_AUCTION_STATUS.api;if(!ready)return;
    api=ready;uid=api.auth.currentUser?.uid;code=session.code;if(!uid||!code)return;
+   if(connectedCode===code&&gameRef)return;
    if(session.role==='host'){try{const secretSnap=await api.get(api.ref(api.db,`auctionPrivate/${code}`));const secret=secretSnap.val();if(secret?.hostUid===uid&&Array.isArray(secret.plan)){privatePlan=secret.plan;privateCategory=secret.category||null;}else if(lastState?.hostUid===uid)status('No se encontró el plan privado. La partida queda pausada para evitar revelar candidatos.');}catch(e){status('No se pudo recuperar el plan privado: '+e.message);return;}}
    if(unsub)unsub();gameRef=api.ref(api.db,`auctionRooms/${code}/game`);
-   unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));
+   unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));connectedCode=code;
    if(tick)clearInterval(tick);tick=setInterval(()=>{if(lastState?.hostUid===uid&&lastState.auction&&!lastState.auction.finished&&lastState.auction.lastBidAt&&Date.now()-lastState.auction.lastBidAt>=5000){transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('El anfitrión perdió el candidato privado; no se puede cerrar esta puja.');s.auction.player=candidate;return window.FC_AUCTION_CORE.closeAuctionState(s,Date.now());}).catch(e=>status(e.message));}else if(lastState)render(lastState);},250);
  }
  async function startGame(){
@@ -146,8 +147,7 @@
    await api.set(api.ref(api.db,`auctionPrivate/${code}`),{hostUid:uid,plan:privatePlan,category:privateCategory,createdAt:Date.now()});
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
    initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;
-   // No asignar propiedades undefined: Realtime Database rechaza esos valores.
-   initial.category={id:category.id,label:category.label};
+   initial.plan=undefined;initial.category={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionRooms/${code}/game`),initial);
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
    connect();status(`¡Subasta iniciada! Categoría: ${category.label}`);
@@ -157,11 +157,9 @@
    const originalRender=window.FC_AUCTION_STATUS;
    if(originalRender?.session)connect();
  }
- document.addEventListener('fc-auction-room',e=>{
-   if(e.detail?.status==='playing')connect().catch(err=>status('No se pudo abrir la subasta: '+err.message));
- });
  document.addEventListener('DOMContentLoaded',bind);setTimeout(bind,0);
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
+ window.addEventListener('fc-auction-room',e=>{const session=window.FC_AUCTION_STATUS?.session;if(session?.role==='guest'||e.detail?.status==='playing')connect();});
  window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);});
 })();
