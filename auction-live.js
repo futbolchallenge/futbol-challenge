@@ -6,7 +6,7 @@
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function status(s){
    const el=$('auctionLiveStatus');if(el)el.textContent=s;
-   const lobby=$('auctionStatus');if(lobby)lobby.textContent=s;
+   const lobby=$('auctionStatus');if(lobby){lobby.textContent=s;lobby.style.borderColor=s.startsWith('No se pudo')?'#9c4052':'#385267';}
  }
  function ensureUI(){
    if($('auctionLive'))return;
