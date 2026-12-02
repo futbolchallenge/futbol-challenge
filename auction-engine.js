@@ -66,8 +66,6 @@
  }
  function makeCategories(players,coaches){
   const cats=[{id:'all',label:'Sin restricción',test:()=>true}];
-  const clubs=uniq(players.map(p=>p.t).filter(Boolean)).sort();
-  clubs.forEach(club=>cats.push({id:'club:'+club,label:club,test:p=>p.t===club}));
   const decades=uniq(players.map(p=>p.b&&/^\d{4}/.test(p.b)?Math.floor(Number(p.b.slice(0,4))/10)*10:null).filter(Boolean)).sort((a,b)=>a-b);
   decades.forEach(decade=>cats.push({id:'birth:'+decade,label:`Nacidos en los ${decade}`,test:p=>p.b&&Math.floor(Number(p.b.slice(0,4))/10)*10===decade}));
   const coachCountries=uniq(coaches.map(c=>c.country).filter(Boolean)).sort();
@@ -84,20 +82,38 @@
   const chosen=shuffle(pool,random).slice(0,participantCount+1),surprise=Math.floor(random()*chosen.length);
   return chosen.map((player,i)=>({player,isSurprise:i===surprise}));
  }
+ function buildSlotsPlan(players,slots,participantCount,category,random,strict){
+  const needed=participantCount+1,used=new Set();
+  const workSlots=slots.map((position,index)=>({
+   slot:index+1,position,
+   pool:shuffle(eligibleForCategory(players,position,category),random)
+  })).sort((a,b)=>a.pool.length-b.pool.length);
+  const assigned=new Map();
+  for(const item of workSlots){
+   const chosen=item.pool.filter(p=>!used.has(p.id)).slice(0,needed);
+   if(chosen.length<needed){
+    if(strict)throw new Error(`No hay suficientes futbolistas distintos para completar la ronda ${item.position}.`);
+    return null;
+   }
+   chosen.forEach(p=>used.add(p.id));
+   assigned.set(item.slot,{slot:item.slot,position:item.position,options:chosen.map((player,i)=>({player,isSurprise:false}))});
+  }
+  // El candidato sorpresa se elige después de asignar todas las plazas.
+  for(const item of assigned.values()){
+   const surprise=Math.floor(random()*item.options.length);
+   item.options.forEach((option,i)=>option.isSurprise=i===surprise);
+  }
+  return slots.map((_,i)=>assigned.get(i+1));
+ }
  function viableCategories(players,coaches,formation,participantCount){
   const slots=FORMATIONS[formation];if(!slots)throw new Error('Formación no reconocida.');
-  return makeCategories(players,coaches).players.filter(category=>slots.every(position=>eligibleForCategory(players,position,category).length>=participantCount+1));
+  return makeCategories(players,coaches).players.filter(category=>
+   buildSlotsPlan(players,slots,participantCount,category,()=>0.5,false)!==null
+  );
  }
  function createMatchPlan(players,formation,participantCount,category,random=Math.random){
   const slots=FORMATIONS[formation];if(!slots)throw new Error('Formación no reconocida.');
-  const used=new Set(),plan=[];
-  for(let index=0;index<slots.length;index++){
-   const position=slots[index],pool=eligibleForCategory(players,position,category).filter(p=>!used.has(p.id));
-   if(pool.length<participantCount+1)throw new Error(`No hay suficientes futbolistas distintos para completar la ronda ${position}.`);
-   const chosen=shuffle(pool,random).slice(0,participantCount+1),surprise=Math.floor(random()*chosen.length);
-   chosen.forEach(p=>used.add(p.id));
-   plan.push({slot:index+1,position,options:chosen.map((player,i)=>({player,isSurprise:i===surprise}))});
-  }
+  const plan=buildSlotsPlan(players,slots,participantCount,category,random,true);
   return {formation,participantCount,slots:plan};
  }
  const api={POSITION_CODES,POSITION_GROUPS,FORMATIONS,eligiblePlayers,makeCategories,eligibleForCategory,chooseOptions,viableCategories,createMatchPlan};
