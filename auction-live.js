@@ -4,7 +4,11 @@
  const $=id=>document.getElementById(id);
  let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function status(s){const el=$('auctionLiveStatus');if(el)el.textContent=s;}
+ function status(s){
+   const liveStatus=$('auctionLiveStatus'),lobbyStatus=$('auctionStatus');
+   if(liveStatus)liveStatus.textContent=s;
+   if(lobbyStatus)lobbyStatus.textContent=s;
+ }
  function ensureUI(){
    if($('auctionLive'))return;
    const host=$('auctionLobby');
@@ -155,10 +159,20 @@
    connect();status(`¡Subasta iniciada! Categoría: ${category.label}`);
  }
  function bind(){
-   const btn=$('auctionStart');if(btn&&!btn.dataset.liveBound){btn.dataset.liveBound='1';btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();startGame().catch(err=>status('No se pudo iniciar: '+err.message));},true);}
    const originalRender=window.FC_AUCTION_STATUS;
    if(originalRender?.session)connect();
  }
+ document.addEventListener('click',e=>{
+   const btn=e.target?.closest?.('#auctionStart');
+   if(!btn)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(btn.dataset.starting==='1')return;
+   btn.dataset.starting='1';btn.disabled=true;
+   status('Preparando la subasta…');
+   startGame().catch(err=>{
+     status('No se pudo iniciar: '+(err?.message||String(err)));
+   }).finally(()=>{btn.dataset.starting='0';btn.disabled=false;});
+ },true);
  document.addEventListener('DOMContentLoaded',bind);setTimeout(bind,0);
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
