@@ -96,6 +96,10 @@
  function castVoteState(state,uid,voteId,targetUid,now){
    const s=clone(state),v=s.voting;
    if(!v||v.closed||now>v.deadline)throw Error('La votación está cerrada.');
+   // RTDB elimina objetos vacíos ({}) al persistirlos. Recrear el mapa antes
+   // de indexar por 'slot:1', 'coach' o 'team' evita el TypeError en el primer voto.
+   v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
+   v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
    const voter=s.players?.[uid],target=s.players?.[targetUid];
    if(!voter||voter.active===false)throw Error('No puedes votar.');
    if(!target||target.active===false)throw Error('Ese participante no está disponible para recibir votos.');
@@ -111,6 +115,8 @@
  function closeVotingState(state,now,random=Math.random){
    const s=clone(state),v=s.voting;
    if(!v||v.closed)throw Error('No hay una votación abierta.');
+   v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
+   v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
    if(now<v.deadline)throw Error('Todavía no se cumplen los 10 segundos.');
    const voters=activePlayers(s);
    const targets=voters.map(p=>p.uid);

@@ -46,6 +46,10 @@
    const codes=new Set(POSITION_CODES[position]||[]);
    return players.filter(p=>Array.isArray(p.p)&&p.p.some(c=>codes.has(c)));
  }
+ // Lista blanca de figuras ampliamente reconocibles. Se usa para los candidatos normales;
+ // el único candidato sorpresa de cada puesto se toma del resto de la base de datos.
+ const KNOWN_NAMES=new Set((`Lionel Messi|Cristiano Ronaldo|Neymar|Kylian Mbappe|Erling Haaland|Mohamed Salah|Kevin De Bruyne|Luka Modric|Sergio Ramos|Virgil van Dijk|Robert Lewandowski|Karim Benzema|Zlatan Ibrahimovic|Ronaldinho|Thierry Henry|Wayne Rooney|David Beckham|Iker Casillas|Gianluigi Buffon|Paolo Maldini|Francesco Totti|Andrea Pirlo|Harry Kane|Jude Bellingham|Pedri|Bukayo Saka|Son Heung-min|Diogo Jota|Antoine Griezmann|Eden Hazard|Didier Drogba|Samuel Eto'o|Steven Gerrard|Frank Lampard|Paul Scholes|Rio Ferdinand|John Terry|Carles Puyol|Marcelo|Dani Alves|Cafu|Roberto Carlos|Rivaldo|Zinedine Zidane|Patrick Vieira|Claude Makelele|Dennis Bergkamp|Robin van Persie|Arjen Robben|Bastian Schweinsteiger|Toni Kroos|Manuel Neuer|Philipp Lahm|Miroslav Klose|Xavi|Andres Iniesta|Gerard Pique|Sergio Busquets|David Villa|Fernando Torres|Cesc Fabregas|Iker Casillas|Xabi Alonso|Raul|Ronaldo|Kaka|Adriano|Carlos Tevez|Juan Roman Riquelme|Angel Di Maria|Sergio Aguero|Gonzalo Higuain|Luis Suarez|Edinson Cavani|Diego Forlan|James Rodriguez|Radamel Falcao|Alexis Sanchez|Arturo Vidal|Claudio Bravo|Edinson Cavani|Kylian Mbappe|Olivier Giroud|Paul Pogba|N'Golo Kante|Antoine Griezmann|Raphael Varane|Hugo Lloris|Franck Ribery|Thomas Muller|Marco Reus|Mats Hummels|Mesut Ozil|Sadio Mane|Pierre-Emerick Aubameyang|Yaya Toure|Vincent Kompany|John Obi Mikel|Michael Essien|Park Ji-sung|Shinji Kagawa|Hidetoshi Nakata|Tim Cahill|Harry Maguire|John Stones|Kyle Walker|Trent Alexander-Arnold|Andrew Robertson|Alisson|Ederson|Thibaut Courtois|Jan Oblak|Marc-Andre ter Stegen|Edwin van der Sar|Petr Cech|David de Gea|Gianluigi Donnarumma|Fabio Cannavaro|Alessandro Nesta|Giorgio Chiellini|Leonardo Bonucci|Andrea Barzagli|Gianluca Zambrotta|Philipp Lahm|Dani Carvajal|Pepe|Raphael Varane|Gerard Moreno|Lautaro Martinez|Paulo Dybala|Federico Chiesa|Nicolo Barella|Marco Verratti|Ciro Immobile|Romelu Lukaku|Eden Hazard|Dries Mertens|Radja Nainggolan|Wesley Sneijder|Arjen Robben|Ruud van Nistelrooy|Patrick Kluivert|Clarence Seedorf|Edgar Davids|Ruud Gullit|Marco van Basten|Dennis Bergkamp|Johan Cruyff|Franz Beckenbauer|Gerd Muller|Lothar Matthaus|Oliver Kahn|Rudi Voller|Jurgen Klinsmann|Michael Ballack|Bastian Schweinsteiger|Miroslav Klose|Mesut Ozil|Ilkay Gundogan|Joshua Kimmich|Antonio Rudiger|Toni Kroos|Manuel Neuer|Thomas Muller|Erling Haaland|Martin Odegaard|Zlatan Ibrahimovic|Henrik Larsson|Gareth Bale|Ryan Giggs|Paul Scholes|Eric Cantona|Roy Keane|Patrick Vieira|Dennis Bergkamp|Alan Shearer|Steven Gerrard|Frank Lampard|John Terry|Ashley Cole|Didier Drogba|Petr Cech|Fernando Torres|Cesc Fabregas|Robin van Persie|Luis Suarez|Sergio Aguero|David Silva|Yaya Toure|Vincent Kompany|Wayne Rooney|Cristiano Ronaldo|Lionel Messi`).split('|').map(x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()));
+ const normName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  function makeCategories(players,coaches){
   // Evitar categorías aleatorias basadas en clubes de segunda/tercera línea
   // que resultan desconocidos. Agrupamos únicamente clubes de reconocimiento global.
@@ -91,9 +95,22 @@
    for(const entry of pools){
      const available=entry.pool.filter(p=>!used.has(String(p.id)));
      if(available.length<needed)return null;
-     const chosen=shuffleCopy(available,random).slice(0,needed);
+     const known=available.filter(p=>KNOWN_NAMES.has(normName(p.n||p.name)));
+     const surprisePool=available.filter(p=>!KNOWN_NAMES.has(normName(p.n||p.name)));
+     let chosen, surpriseId=null;
+     if(known.length>=needed-1&&surprisePool.length){
+       const regular=shuffleCopy(known,random).slice(0,needed-1);
+       const surprise=shuffleCopy(surprisePool,random)[0];
+       chosen=[...regular,surprise];surpriseId=String(surprise.id);
+       chosen=shuffleCopy(chosen,random);
+     }else{
+       chosen=shuffleCopy(available,random).slice(0,needed);
+       // Mantener un único candidato sorpresa, incluso cuando el filtro es escaso.
+       const surprise=chosen.find(p=>!KNOWN_NAMES.has(normName(p.n||p.name)))||chosen[chosen.length-1];
+       surpriseId=surprise?String(surprise.id):null;
+     }
      chosen.forEach(p=>used.add(String(p.id)));
-     allocated[entry.index]={position:entry.position,chosen};
+     allocated[entry.index]={position:entry.position,chosen,surpriseId};
    }
    return allocated;
  }
@@ -121,12 +138,11 @@
      throw new Error(`La categoría «${category?.label||'seleccionada'}» no permite reunir ${needed} candidatos únicos por puesto. El puesto más limitado es ${scarce.position} (${scarce.count} disponibles).`);
    }
    const plan=allocated.map((entry,index)=>{
-     const surprise=Math.floor(random()*entry.chosen.length);
-     return {slot:index+1,position:entry.position,options:entry.chosen.map((player,i)=>({player,isSurprise:i===surprise}))};
+     return {slot:index+1,position:entry.position,options:entry.chosen.map(player=>({player,isSurprise:String(player.id)===entry.surpriseId}))};
    });
    return {formation,participantCount,slots:plan};
  }
- const api={POSITION_CODES,FORMATIONS,eligiblePlayers,makeCategories,eligibleForCategory,chooseOptions,viableCategories,createMatchPlan};
+ const api={POSITION_CODES,FORMATIONS,KNOWN_NAMES,eligiblePlayers,makeCategories,eligibleForCategory,chooseOptions,viableCategories,createMatchPlan};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  global.FC13AuctionDataEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
