@@ -157,9 +157,11 @@
    const originalRender=window.FC_AUCTION_STATUS;
    if(originalRender?.session)connect();
  }
+ document.addEventListener('fc-auction-room',e=>{
+   if(e.detail?.status==='playing')connect().catch(err=>status('No se pudo abrir la subasta: '+err.message));
+ });
  document.addEventListener('DOMContentLoaded',bind);setTimeout(bind,0);
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
  window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);});
 })();
-window.addEventListener('fc-auction-room',e=>{if(e.detail?.status==='playing')connect();});
