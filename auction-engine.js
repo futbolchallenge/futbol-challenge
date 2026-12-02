@@ -68,23 +68,53 @@
    const trollIndex=Math.floor(random()*chosen.length);
    return chosen.map((p,i)=>({player:p,isSurprise:i===trollIndex}));
  }
+ function shuffleCopy(items,random=Math.random){
+   const out=items.slice();
+   for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+   return out;
+ }
+ function allocateFromPools(slots,basePools,category,needed,random=Math.random){
+   const pools=slots.map((position,index)=>({index,position,pool:category?.test?basePools.get(position).filter(category.test):basePools.get(position)}));
+   // Las posiciones con menos candidatos se reservan primero. Así los puestos
+   // repetidos (por ejemplo, tres MC en 4-3-3) no agotan el mismo grupo.
+   pools.sort((a,b)=>a.pool.length-b.pool.length || a.index-b.index);
+   const used=new Set(),allocated=new Array(slots.length);
+   for(const entry of pools){
+     const available=entry.pool.filter(p=>!used.has(String(p.id)));
+     if(available.length<needed)return null;
+     const chosen=shuffleCopy(available,random).slice(0,needed);
+     chosen.forEach(p=>used.add(String(p.id)));
+     allocated[entry.index]={position:entry.position,chosen};
+   }
+   return allocated;
+ }
+ function allocateUniquePools(players,slots,category,needed,random=Math.random){
+   const basePools=new Map();
+   for(const position of new Set(slots))basePools.set(position,eligiblePlayers(players,position));
+   return allocateFromPools(slots,basePools,category,needed,random);
+ }
  function viableCategories(players,coaches,formation,participantCount){
    const slots=FORMATIONS[formation];if(!slots)throw new Error('Formación no reconocida.');
+   const needed=participantCount+1;
    const all=makeCategories(players,coaches).players;
-   return all.filter(category=>slots.every(position=>eligibleForCategory(players,position,category).length>=participantCount+1));
+   const basePools=new Map();
+   for(const position of new Set(slots))basePools.set(position,eligiblePlayers(players,position));
+   return all.filter(category=>allocateFromPools(slots,basePools,category,needed,()=>0)!==null);
  }
  function createMatchPlan(players,formation,participantCount,category,random=Math.random){
    const slots=FORMATIONS[formation];if(!slots)throw new Error('Formación no reconocida.');
-   const used=new Set(),plan=[];
-   for(let index=0;index<slots.length;index++){
-     const position=slots[index],pool=eligibleForCategory(players,position,category).filter(p=>!used.has(p.id));
-     if(pool.length<participantCount+1)throw new Error(`No hay suficientes futbolistas distintos para completar la ronda ${position}.`);
-     const shuffled=pool.slice();
-     for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
-     const chosen=shuffled.slice(0,participantCount+1),surprise=Math.floor(random()*chosen.length);
-     chosen.forEach(p=>used.add(p.id));
-     plan.push({slot:index+1,position,options:chosen.map((player,i)=>({player,isSurprise:i===surprise}))});
+   const needed=participantCount+1;
+   const allocated=allocateUniquePools(players,slots,category,needed,random);
+   if(!allocated){
+     // Da un diagnóstico concreto de la posición repetida o más escasa.
+     const counts=slots.map(position=>({position,count:eligibleForCategory(players,position,category).length}));
+     const scarce=counts.sort((a,b)=>a.count-b.count)[0];
+     throw new Error(`La categoría «${category?.label||'seleccionada'}» no permite reunir ${needed} candidatos únicos por puesto. El puesto más limitado es ${scarce.position} (${scarce.count} disponibles).`);
    }
+   const plan=allocated.map((entry,index)=>{
+     const surprise=Math.floor(random()*entry.chosen.length);
+     return {slot:index+1,position:entry.position,options:entry.chosen.map((player,i)=>({player,isSurprise:i===surprise}))};
+   });
    return {formation,participantCount,slots:plan};
  }
  const api={POSITION_CODES,FORMATIONS,eligiblePlayers,makeCategories,eligibleForCategory,chooseOptions,viableCategories,createMatchPlan};
