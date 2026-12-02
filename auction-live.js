@@ -57,6 +57,9 @@
      const revealedCandidate=privateSlot?.options?.[a.index||0]?.player;
      if(a.finished&&!a.player&&revealedCandidate){
        await transact(s=>{s.auction.player=revealedCandidate;return s;});
+       // La actualización dispara onValue mientras processing=true; esa renderización
+       // no puede avanzar la ronda. Reintentamos al liberar el candado.
+       setTimeout(()=>{if(lastState)hostProgress(lastState);},0);
        return;
      }
      if(!need.length){
@@ -68,7 +71,7 @@
          return;
        }
        const candidate=nextSlot.options[0];
-       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,skipUsed:false}));
+       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,candidateCount:nextSlot.options.length,skipUsed:false}));
        return;
      }
      if(a.status==='sold'||a.status==='forced'||a.status==='skipped'||a.status==='unsold'){
@@ -94,7 +97,7 @@
    const initials=(revealed?(player.n||player.name||'?'):'?').split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
    $('auPortrait').innerHTML=photo?`<img alt="Retrato del candidato" src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover;${revealed?'':'filter:blur(5px) brightness(.65);transform:scale(1.12)'}">`:`<span>${esc(initials)}</span>`;
    $('auRevealDetails').textContent=revealed?(player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')):'';
-   $('auCandidateCount').textContent=`Candidato ${(a.index||0)+1} de ${a.options?.length||1}`;
+   $('auCandidateCount').textContent=`Candidato ${(a.index||0)+1} de ${a.candidateCount||a.options?.length||1}`;
    $('auBid').textContent=`${Number(a.currentBid||0).toLocaleString('es-ES')} M`;
    $('auBidder').textContent=a.lastBidderName?`Líder: ${a.lastBidderName}`:'Sin ofertas todavía';
    const remaining=a.lastBidAt?Math.max(0,5000-(Date.now()-a.lastBidAt)):null;
@@ -159,7 +162,7 @@
    privatePlan=plan.slots;privateCategory={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionPrivate/${code}`),{hostUid:uid,plan:privatePlan,category:privateCategory,createdAt:Date.now()});
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
-   initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;
+   initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;initial.auction.candidateCount=first.options.length;
    delete initial.plan;initial.category={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionRooms/${code}/game`),cleanFirebaseData(initial));
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
