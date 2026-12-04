@@ -5,6 +5,7 @@
  const $=id=>document.getElementById(id);
  let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,progressTimer=null,privatePlan=null,privateCategory=null,connectedCode=null,startingGame=false;
  let auctionNameIndex=null,auctionNamePromise=null;
+ const playerPhotoCache=new Map();
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // Firebase RTDB rechaza undefined en cualquier nivel del objeto.
  function cleanFirebaseData(value){
@@ -81,13 +82,13 @@
          return;
        }
        const candidate=nextSlot.options[0];
-       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,candidateCount:nextSlot.options.length,skipUsed:false}));
+       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,candidateCount:nextSlot.options.length,skipUsed:false,revealMode:s.auction.revealMode==='known'?'known':'secret',publicPlayerName:s.auction.revealMode==='known'?(candidate?.player?.n||candidate?.player?.name||'Jugador'):null}));
        return;
      }
      if(a.status==='sold'||a.status==='forced'||a.status==='skipped'||a.status==='unsold'){
        const nextIndex=(a.index||0)+1, privateSlot=(privatePlan||[]).find(x=>x.slot===a.slot), next=privateSlot?.options?.[nextIndex];
        if(next){
-         await transact(s=>{const t=window.FC_AUCTION_CORE.setNextCandidateState(s,{player:null},nextIndex);t.auction.player=null;t.auction.options=[];return t;});
+         await transact(s=>{const t=window.FC_AUCTION_CORE.setNextCandidateState(s,{player:null},nextIndex);t.auction.player=null;t.auction.options=[];t.auction.publicPlayerName=t.auction.revealMode==='known'?(next.player?.n||next.player?.name||'Jugador'):null;return t;});
        }else if(a.status==='unsold'||a.status==='skipped'){
          const chosen=need[Math.floor(Math.random()*need.length)];
          await transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('No está disponible el candidato privado.');s.auction.player=candidate;return window.FC_AUCTION_CORE.forceAssignState(s,chosen.uid,Date.now());});
@@ -111,6 +112,32 @@
    })().catch(err=>{auctionNamePromise=null;throw err;});
    return auctionNamePromise;
  }
+ async function resolvePlayerPhoto(player){
+   if(typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl))return player.photoUrl;
+   const name=String(player.n||player.name||'').trim();
+   if(!name)return '';
+   const key=`${player.kind||'player'}:${player.id||name}`;
+   if(playerPhotoCache.has(key))return playerPhotoCache.get(key);
+   const pending=(async()=>{
+     try{
+       const query=encodeURIComponent(`${name} football`);
+       const url=`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch=${query}&prop=pageimages&piprop=thumbnail&pithumbsize=400`;
+       const response=await fetch(url);
+       if(!response.ok)return '';
+       const data=await response.json();
+       const pages=Object.values(data.query?.pages||{});
+       const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+       const wanted=normalize(name);
+       const match=pages.find(page=>{
+         const title=normalize(page.title);
+         return title&&title.includes(wanted)&&/^https:\/\//i.test(page.thumbnail?.source||'');
+       });
+       return match?.thumbnail?.source||'';
+     }catch(_){return '';}
+   })();
+   playerPhotoCache.set(key,pending);
+   return pending;
+ }
  function voteOptionLabel(player,kind,slot,uidKey){
    const participant=player.name||'Participante';
    if(kind==='team')return participant;
@@ -123,10 +150,29 @@
    const a=state.auction, player=a.player||{};
    $('auCategoryBanner').textContent=`🌟 Categoría de la partida: ${state.category?.label||state.settings?.categoryLabel||privateCategory?.label||'Sin restricción'}`;
    $('auPosition').textContent=`Ronda ${a.slot}/12 · ${a.position}`;
-   $('auPlayerName').textContent=a.finished?(a.winnerName?`¡VENDIDO! ${player.n||player.name||'Jugador'}`:(a.status==='skipped'?`Descartado: ${player.n||player.name||'Jugador'}`:'Sin adjudicar')):'Jugador en subasta';
-   const revealed=!!a.finished,photo=typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl)?player.photoUrl:'';
-   const initials=(revealed?(player.n||player.name||'?'):'?').split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-   $('auPortrait').innerHTML=photo?`<img alt="Retrato del candidato" src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover;${revealed?'':'filter:blur(5px) brightness(.65);transform:scale(1.12)'}">`:`<span>${esc(initials)}</span>`;
+   const revealed=!!a.finished;
+   const playerName=player.n||player.name||'Jugador';
+   const publicName=!revealed&&a.revealMode==='known'?(a.publicPlayerName||'Jugador en subasta'):'Jugador en subasta';
+   $('auPlayerName').textContent=revealed?(a.winnerName?`¡VENDIDO! ${playerName}`:(a.status==='skipped'?`Descartado: ${playerName}`:'Sin adjudicar')):publicName;
+   const portrait=$('auPortrait');
+   const photoRevealed=revealed&&(a.status==='sold'||a.status==='forced');
+   const initials=(photoRevealed?playerName:'?').split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+   if(!photoRevealed){
+     portrait.dataset.photoKey='';
+     portrait.innerHTML='<span>?</span>';
+   }else{
+     const photoKey=`${player.kind||'player'}:${player.id||playerName}`;
+     const directPhoto=typeof player.photoUrl==='string'&&/^https:\/\//i.test(player.photoUrl)?player.photoUrl:'';
+     if(portrait.dataset.photoKey!==photoKey){
+       portrait.dataset.photoKey=photoKey;
+       portrait.innerHTML=directPhoto?`<img alt="Retrato de ${esc(playerName)}" src="${esc(directPhoto)}" style="width:100%;height:100%;object-fit:cover">`:`<span>${esc(initials)}</span>`;
+       if(!directPhoto)resolvePlayerPhoto(player).then(url=>{
+         if(url&&lastState?.auction?.finished&&['sold','forced'].includes(lastState.auction.status)&&$('auPortrait')?.dataset.photoKey===photoKey){
+           $('auPortrait').innerHTML=`<img alt="Retrato de ${esc(playerName)}" src="${esc(url)}" style="width:100%;height:100%;object-fit:cover">`;
+         }
+       });
+     }
+   }
    $('auRevealDetails').textContent=revealed?[
      a.winnerName?`Comprado por ${a.winnerName} · ${Number(a.currentBid||0).toLocaleString('es-ES')} M`:a.status==='skipped'?'Jugador descartado':'Sin adjudicar',
      player.kind==='coach'?`Entrenador · ${player.country||'País no disponible'}`:[player.t,player.b,Array.isArray(player.p)?player.p.join(', '):''].filter(Boolean).join(' · ')
@@ -210,6 +256,8 @@
    await api.set(api.ref(api.db,`auctionPrivate/${code}`),{hostUid:uid,plan:privatePlan,category:privateCategory,createdAt:Date.now()});
    const first=plan.slots[0],initial=window.FC_AUCTION_CORE.makeInitialState({players:participants,slot:first.slot,position:first.position,options:first.options,hostUid:uid});
    initial.auction.player=null;initial.auction.options=[];initial.auction.index=0;initial.auction.candidateCount=first.options.length;
+   initial.auction.revealMode=room.settings?.revealMode==='known'?'known':'secret';
+   initial.auction.publicPlayerName=initial.auction.revealMode==='known'?(first.options[0]?.player?.n||first.options[0]?.player?.name||'Jugador'):null;
    delete initial.plan;initial.category={id:category.id,label:category.label};
    await api.set(api.ref(api.db,`auctionRooms/${code}/game`),cleanFirebaseData(initial));
    await api.update(api.ref(api.db,`auctionRooms/${code}`),{status:'playing',startedAt:Date.now(),settings:{...room.settings,categoryId:category.id,categoryLabel:category.label}});
