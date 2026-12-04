@@ -142,7 +142,7 @@
        $('auVoteResults').innerHTML=`<h3>🏆 Resultado</h3>${Object.entries(voting.points||{}).map(([id,pts])=>`<div class="au-player">${esc(state.players[id]?.name||id)}: <b>${Number(pts).toFixed(2)} puntos</b></div>`).join('')}<p>Ganador${voting.champions?.length===1?'':'es'}: ${(voting.champions||[]).map(id=>esc(state.players[id]?.name||id)).join(', ')||'—'}</p>`;
      }
    }
-   if(voting?.deadline&&Date.now()>=voting.deadline&&!voting.closed&&state.hostUid===uid){
+   if(voting&&!voting.closed&&state.hostUid===uid&&((voting.deadline&&Date.now()>=voting.deadline)||window.FC_AUCTION_CORE.isVotingComplete(state))){
      transact(s=>window.FC_AUCTION_CORE.closeVotingState(s,Date.now())).catch(e=>status(e.message));
    }
    if(a.finished)hostProgress(state);

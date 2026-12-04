@@ -112,12 +112,20 @@
    v.votes[voteId][uid]=targetUid;
    return s;
  }
+ function isVotingComplete(state){
+   const v=state?.voting;
+   if(!v||v.closed)return false;
+   const voters=activePlayers(state);
+   const kinds=Array.isArray(v.voteKinds)?v.voteKinds:[];
+   if(!voters.length||!kinds.length)return false;
+   return kinds.every(kind=>voters.every(voter=>Boolean(v.votes?.[kind.id]?.[voter.uid])));
+ }
  function closeVotingState(state,now,random=Math.random){
    const s=clone(state),v=s.voting;
    if(!v||v.closed)throw Error('No hay una votación abierta.');
    v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
    v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
-   if(now<v.deadline)throw Error('Todavía hay tiempo para votar.');
+   if(now<v.deadline&&!isVotingComplete(s))throw Error('Todavía hay tiempo para votar.');
    const voters=activePlayers(s);
    const targets=voters.map(p=>p.uid);
    for(const kind of v.voteKinds){
@@ -155,7 +163,7 @@
    return s;
  }
 
- const api={CLOSE_MS,MIN_INCREMENT,beginVotingState,castVoteState,closeVotingState,placeBidState,voteSkipState,closeAuctionState,advanceCandidateState,makeInitialState,eligibleToBid,forceAssignState,setNextCandidateState,startNextSlotState};
+ const api={CLOSE_MS,MIN_INCREMENT,beginVotingState,castVoteState,isVotingComplete,closeVotingState,placeBidState,voteSkipState,closeAuctionState,advanceCandidateState,makeInitialState,eligibleToBid,forceAssignState,setNextCandidateState,startNextSlotState};
  root.FC_AUCTION_CORE=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
