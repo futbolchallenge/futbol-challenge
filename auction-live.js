@@ -52,7 +52,7 @@
          return;
        }
        const candidate=nextSlot.options[0];
-       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,skipUsed:false}));
+       await transact(s=>window.FC_AUCTION_CORE.startNextSlotState(s,{slot:nextSlot.slot,position:nextSlot.position,player:null,options:[],index:0,candidateTotal:nextSlot.options.length,skipUsed:false}));
        return;
      }
      if(a.status==='sold'||a.status==='forced'||a.status==='skipped'||a.status==='unsold'){

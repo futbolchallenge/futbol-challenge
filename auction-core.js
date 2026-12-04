@@ -58,7 +58,7 @@
  function makeInitialState({players,slot,position,options,hostUid}){
    if(!Array.isArray(options)||!options.length)throw Error('La ronda necesita candidatos.');
    const mapped={};players.forEach(p=>mapped[p.uid]={...p,active:true,budget:Number(p.budget),squad:[]});
-   return {hostUid,players:mapped,auction:{slot,position,player:options[0].player,options,index:0,currentBid:0,bidderUid:null,lastBidAt:null,skipUsed:false,skipVotes:{},status:'open',finished:false,version:1},updatedAt:Date.now()};
+   return {hostUid,players:mapped,auction:{slot,position,player:options[0].player,options,index:0,candidateTotal:options.length,currentBid:0,bidderUid:null,lastBidAt:null,skipUsed:false,skipVotes:{},status:'open',finished:false,version:1},updatedAt:Date.now()};
  }
  function forceAssignState(state,uid,now){
    const s=clone(state),r=s.auction,p=s.players?.[uid];
