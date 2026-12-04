@@ -120,7 +120,7 @@
    $('auForceBtn').style.display=state.hostUid===uid&&a.skipUsed&&!a.finished&&!a.bidderUid?'inline-block':'none';
    $('auBidAmount').min=String(Number(a.currentBid||0)+5);$('auBidAmount').value=String(Number(a.currentBid||0)+5);
    $('auSkipVotes').textContent=`SKIP: ${Object.keys(a.skipVotes||{}).length}/${a.skipRequired||'—'} votos · ${a.skipUsed?'ya utilizado en este puesto':'disponible'}`;
-   $('auPlayersBudget').innerHTML=Object.values(state.players||{}).map(p=>`<div class="au-player"><b>${esc(kind==='team'?p.name:((p.squad?.find(x=>x.slot===slot)?.playerName)||(kind==='coach'?'Entrenador':'Jugador'))+' — '+p.name)}</b><div>${Number(p.budget).toLocaleString('es-ES')} M restantes</div><div class="au-note">${(p.squad||[]).length}/11 fichajes</div></div>`).join('');
+   $('auPlayersBudget').innerHTML=Object.values(state.players||{}).map(p=>`<div class="au-player"><b>${esc(p.name)}</b><div>${Number(p.budget).toLocaleString('es-ES')} M restantes</div><div class="au-note">${(p.squad||[]).length}/11 fichajes</div></div>`).join('');
    const voting=state.voting;
    $('auVoting').classList.toggle('au-hidden',!voting);
    if(voting){
@@ -128,7 +128,7 @@
      if($('auVoteCards').dataset.built!==String(voting.startedAt)){
        $('auVoteCards').dataset.built=String(voting.startedAt);$('auVoteResults').innerHTML='';
        const labels=[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),label:`Puesto ${i+1}`})),{id:'coach',label:'Mejor entrenador'},{id:'team',label:'Mejor equipo'}];
-       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige a quién votar…</option>${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
+       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige a quién votar…</option>${eligible.map(p=>{const signed=p.squad?.find(x=>x.slot===slot);const label=kind==='team'?p.name:`${signed?.playerName||(kind==='coach'?'Entrenador':'Jugador')} — ${p.name}`;return `<option value="${esc(p.uid)}">${esc(label)}</option>`;}).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
        
      }
      $('auVoteClock').textContent=voting.closed?'Votación cerrada':`Tiempo para votar: ${Math.max(0,Math.ceil((voting.deadline-Date.now())/1000))} s`;

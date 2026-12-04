@@ -137,6 +137,11 @@
          ? voters.filter(p=>p.squad?.some(x=>x.slot===12))
          : voters;
      const eligibleIds=eligible.map(p=>p.uid);
+     for(const voter of voters){
+       if(!v.votes[kind.id][voter.uid]&&eligibleIds.length){
+         v.votes[kind.id][voter.uid]=eligibleIds[Math.floor(random()*eligibleIds.length)];
+       }
+     }
    }
    const points={};targets.forEach(id=>points[id]=0);
    const results={};
