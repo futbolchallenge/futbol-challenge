@@ -44,7 +44,12 @@
  const uniq=a=>[...new Set(a)];
  function eligiblePlayers(players,position){
    const codes=new Set(POSITION_CODES[position]||[]);
-   return players.filter(p=>Array.isArray(p.p)&&p.p.some(c=>codes.has(c)));
+   return players.filter(p=>{
+   // q = posición específica con más minutos reales en las competiciones incluidas.
+   // Si el registro trae q, no usar la lista histórica p: incluye posiciones ocasionales.
+   if(Object.prototype.hasOwnProperty.call(p,'q'))return !!p.q&&codes.has(p.q);
+   return Array.isArray(p.p)&&p.p.some(c=>codes.has(c));
+  });
  }
  // Lista blanca de figuras ampliamente reconocibles. Se usa para los candidatos normales;
  // el único candidato sorpresa de cada puesto se toma del resto de la base de datos.

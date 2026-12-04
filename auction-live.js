@@ -30,7 +30,7 @@
     <div class="au-player"><div class="au-note">PUJA ACTUAL</div><div id="auBid" style="font-size:34px;font-weight:1000;color:#e3b86f">0 M</div><div id="auBidder" class="au-note">Sin ofertas</div><div id="auClock" style="font-size:20px;font-weight:900;margin-top:8px"></div></div></div>
     <div class="au-actions"><input id="auBidAmount" type="number" min="5" step="5" value="5" style="max-width:130px"><button id="auBidBtn" class="au-primary" type="button">Pujar</button><button id="auSkipBtn" class="au-secondary" type="button">Votar SKIP</button><button id="auForceBtn" class="au-secondary" type="button">Asignación forzosa</button></div>
     <div id="auSkipVotes" class="au-note"></div><div id="auPlayersBudget" class="au-players"></div>
-    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Tienes 10 segundos; los votos pendientes se asignan automáticamente.</p><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
+    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Vota antes de que termine el contador; los votos pendientes se asignan automáticamente.</p><div id="auVoteClock" class="au-status" style="margin:8px 0">Tiempo para votar: 10 s</div><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
     <div id="auctionLiveStatus" class="au-status">Preparando partida…</div>`;
    host.append(box);
    $('auBidBtn').onclick=async()=>{try{const amt=Number($('auBidAmount').value);await transact(s=>window.FC_AUCTION_CORE.placeBidState(s,uid,amt,Date.now()));status('¡Puja enviada!');}catch(e){status(e.message);}};
@@ -125,11 +125,13 @@
    $('auVoting').classList.toggle('au-hidden',!voting);
    if(voting){
      $('auBidBtn').disabled=true;$('auSkipBtn').disabled=true;$('auForceBtn').style.display='none';
-     if(!$('auVoteCards').dataset.built){
+     if($('auVoteCards').dataset.built!==String(voting.startedAt)){
+       $('auVoteCards').dataset.built=String(voting.startedAt);$('auVoteResults').innerHTML='';
        const labels=[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),label:`Puesto ${i+1}`})),{id:'coach',label:'Mejor entrenador'},{id:'team',label:'Mejor equipo'}];
-       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0">${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
-       $('auVoteCards').dataset.built='1';
+       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige a quién votar…</option>${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
+       
      }
+     $('auVoteClock').textContent=voting.closed?'Votación cerrada':`Tiempo para votar: ${Math.max(0,Math.ceil((voting.deadline-Date.now())/1000))} s`;
      for(const v of voting.voteKinds){
        const myVote=voting.votes?.[v.id]?.[uid];
        const btn=$(`vote-status-${v.id}`);if(btn)btn.textContent=myVote?`✓ Voto enviado: ${state.players?.[myVote]?.name||'registrado'}`:voting.closed?'Votación cerrada':'Pendiente de tu voto';

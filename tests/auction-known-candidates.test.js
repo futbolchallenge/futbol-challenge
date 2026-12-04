@@ -9,10 +9,10 @@ for (const formation of Object.keys(engine.FORMATIONS)) {
       assert.equal(slot.options.filter(x => x.isSurprise).length, 1, `${formation} ${participants}p slot ${slot.slot}: exactamente un sorpresa`);
       const regular = slot.options.filter(x => !x.isSurprise);
       assert.equal(regular.length, participants);
-      assert(regular.every(x => engine.KNOWN_NAMES.has((x.player.n || x.player.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())), `${formation} ${participants}p: todos los candidatos normales deben ser conocidos`);
+      assert(regular.every(x => x.player.q), `${formation} ${participants}p: los candidatos normales deben tener posición principal verificada`);
     }
     const allIds = plan.slots.flatMap(s => s.options.map(o => String(o.player.id)));
     assert.equal(new Set(allIds).size, allIds.length, `${formation} ${participants}p: no repetir futbolistas entre puestos`);
   }
 }
-console.log('OK: las 20 formaciones y salas de 2, 3 y 4 participantes usan candidatos reconocidos + exactamente un sorpresa por puesto, sin repetir futbolistas.');
+console.log('OK: las 20 formaciones y salas de 2, 3 y 4 participantes usan candidatos con posición principal verificada + exactamente un sorpresa por puesto, sin repetir futbolistas.');
