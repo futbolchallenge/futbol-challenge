@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null;
+ let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,privatePlan=null,privateCategory=null,connectedCode=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function status(s){
    const liveStatus=$('auctionLiveStatus'),lobbyStatus=$('auctionStatus');
@@ -128,7 +128,8 @@
    const session=window.FC_AUCTION_STATUS?.session;if(!session)return;
    const ready=window.FC_AUCTION_STATUS.api;if(!ready)return;
    api=ready;uid=api.auth.currentUser?.uid;code=session.code;if(!uid||!code)return;
-   if(session.role==='host'){try{const secretSnap=await api.get(api.ref(api.db,`auctionPrivate/${code}`));const secret=secretSnap.val();if(secret?.hostUid===uid&&Array.isArray(secret.plan)){privatePlan=secret.plan;privateCategory=secret.category||null;}else if(lastState?.hostUid===uid)status('No se encontró el plan privado. La partida queda pausada para evitar revelar candidatos.');}catch(e){status('No se pudo recuperar el plan privado: '+e.message);return;}}
+   if(connectedCode===code&&unsub)return;connectedCode=code;
+   if(session.role==='host'){try{const secretSnap=await api.get(api.ref(api.db,`auctionPrivate/${code}`));const secret=secretSnap.val();if(secret?.hostUid===uid&&Array.isArray(secret.plan)){privatePlan=secret.plan;privateCategory=secret.category||null;}else if(lastState?.hostUid===uid)status('No se encontró el plan privado. La partida queda pausada para evitar revelar candidatos.');}catch(e){connectedCode=null;status('No se pudo recuperar el plan privado: '+e.message);return;}}
    if(unsub)unsub();gameRef=api.ref(api.db,`auctionRooms/${code}/game`);
    unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));
    if(tick)clearInterval(tick);tick=setInterval(()=>{if(lastState?.hostUid===uid&&lastState.auction&&!lastState.auction.finished&&lastState.auction.lastBidAt&&Date.now()-lastState.auction.lastBidAt>=5000){transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('El anfitrión perdió el candidato privado; no se puede cerrar esta puja.');s.auction.player=candidate;return window.FC_AUCTION_CORE.closeAuctionState(s,Date.now());}).catch(e=>status(e.message));}else if(lastState)render(lastState);},250);
@@ -176,6 +177,6 @@
  document.addEventListener('DOMContentLoaded',bind);setTimeout(bind,0);
  const obs=new MutationObserver(()=>{if($('auctionLobby')&&!$('auctionLobby').classList.contains('au-hidden'))bind();});
  obs.observe(document.body,{childList:true,subtree:true});
- window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);});
+ window.addEventListener('beforeunload',()=>{if(unsub)unsub();if(tick)clearInterval(tick);connectedCode=null;});
 })();
-window.addEventListener('fc-auction-room',e=>{if(e.detail?.status==='playing')connect();});
+window.addEventListener('fc-auction-room',e=>{const session=window.FC_AUCTION_STATUS?.session;const room=e.detail||{};if(session?.role==='guest'&&room.status&&room.status!=='waiting'&&room.status!=='closed')connect();else if(session?.role==='host'&&room.status==='playing')connect();});
