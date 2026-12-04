@@ -30,7 +30,7 @@
     <div class="au-player"><div class="au-note">PUJA ACTUAL</div><div id="auBid" style="font-size:34px;font-weight:1000;color:#e3b86f">0 M</div><div id="auBidder" class="au-note">Sin ofertas</div><div id="auClock" style="font-size:20px;font-weight:900;margin-top:8px"></div></div></div>
     <div class="au-actions"><input id="auBidAmount" type="number" min="5" step="5" value="5" style="max-width:130px"><button id="auBidBtn" class="au-primary" type="button">Pujar</button><button id="auSkipBtn" class="au-secondary" type="button">Votar SKIP</button><button id="auForceBtn" class="au-secondary" type="button">Asignación forzosa</button></div>
     <div id="auSkipVotes" class="au-note"></div><div id="auPlayersBudget" class="au-players"></div>
-    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Vota antes de que termine el contador; los votos pendientes se asignan automáticamente.</p><div id="auVoteClock" class="au-status" style="margin:8px 0">Tiempo para votar: 10 s</div><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
+    <div id="auVoting" class="au-hidden"><h3>🗳️ Votación final</h3><p class="au-note">11 puestos + mejor entrenador + mejor equipo. Los resultados aparecen cuando todos hayan votado o al terminar los 5 minutos.</p><div id="auVoteClock" class="au-status" style="margin:8px 0">Tiempo para votar: 300 s</div><div id="auVoteCards" class="au-grid"></div><div id="auVoteResults"></div></div>
     <div id="auctionLiveStatus" class="au-status">Preparando partida…</div>`;
    host.append(box);
    $('auBidBtn').onclick=async()=>{try{const amt=Number($('auBidAmount').value);await transact(s=>window.FC_AUCTION_CORE.placeBidState(s,uid,amt,Date.now()));status('¡Puja enviada!');}catch(e){status(e.message);}};
@@ -120,7 +120,7 @@
    $('auForceBtn').style.display=state.hostUid===uid&&a.skipUsed&&!a.finished&&!a.bidderUid?'inline-block':'none';
    $('auBidAmount').min=String(Number(a.currentBid||0)+5);$('auBidAmount').value=String(Number(a.currentBid||0)+5);
    $('auSkipVotes').textContent=`SKIP: ${Object.keys(a.skipVotes||{}).length}/${a.skipRequired||'—'} votos · ${a.skipUsed?'ya utilizado en este puesto':'disponible'}`;
-   $('auPlayersBudget').innerHTML=Object.values(state.players||{}).map(p=>`<div class="au-player"><b>${esc(p.name)}</b><div>${Number(p.budget).toLocaleString('es-ES')} M restantes</div><div class="au-note">${(p.squad||[]).length}/11 fichajes</div></div>`).join('');
+   $('auPlayersBudget').innerHTML=Object.values(state.players||{}).map(p=>`<div class="au-player"><b>${esc(kind==='team'?p.name:((p.squad?.find(x=>x.slot===slot)?.playerName)||(kind==='coach'?'Entrenador':'Jugador'))+' — '+p.name)}</b><div>${Number(p.budget).toLocaleString('es-ES')} M restantes</div><div class="au-note">${(p.squad||[]).length}/11 fichajes</div></div>`).join('');
    const voting=state.voting;
    $('auVoting').classList.toggle('au-hidden',!voting);
    if(voting){
@@ -142,7 +142,7 @@
        $('auVoteResults').innerHTML=`<h3>🏆 Resultado</h3>${Object.entries(voting.points||{}).map(([id,pts])=>`<div class="au-player">${esc(state.players[id]?.name||id)}: <b>${Number(pts).toFixed(2)} puntos</b></div>`).join('')}<p>Ganador${voting.champions?.length===1?'':'es'}: ${(voting.champions||[]).map(id=>esc(state.players[id]?.name||id)).join(', ')||'—'}</p>`;
      }
    }
-   if(voting?.deadline&&Date.now()>=voting.deadline&&!voting.closed&&state.hostUid===uid){
+   if(voting&&!voting.closed&&state.hostUid===uid&&((voting.deadline&&Date.now()>=voting.deadline)||window.FC_AUCTION_CORE.isVotingComplete(state))){
      transact(s=>window.FC_AUCTION_CORE.closeVotingState(s,Date.now())).catch(e=>status(e.message));
    }
    if(a.finished)hostProgress(state);

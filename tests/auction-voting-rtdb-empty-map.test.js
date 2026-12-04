@@ -20,4 +20,5 @@ delete second.voting.votes.team;
 const closed = core.closeVotingState(second, 301000, () => 0);
 assert.equal(closed.voting.closed, true);
 assert.ok(closed.voting.results['slot:1']);
+assert.equal(Object.keys(closed.voting.votes.coach||{}).length, 0, 'no debe inventar votos pendientes en entrenador');
 console.log('OK: primer voto crea votes si RTDB omitió el objeto vacío; segundo voto y cierre correctos.');
