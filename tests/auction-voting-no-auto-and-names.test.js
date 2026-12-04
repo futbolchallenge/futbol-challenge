@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const core=require('../auction-core.js');
+const live=fs.readFileSync(require.resolve('../auction-live.js'),'utf8');
+const state={players:{a:{uid:'a',name:'Ana',active:true,squad:[{slot:1,position:'POR',playerId:7,playerName:'Portero A'},{slot:12,playerId:90,playerName:'Entrenador A'}]},b:{uid:'b',name:'Luis',active:true,squad:[{slot:1,position:'POR',playerId:8,playerName:'Portero B'},{slot:12,playerId:91,playerName:'Entrenador B'}]}},auction:{slot:12,position:'ENTRENADOR',finished:true}};
+const opened=core.beginVotingState(state,1000);
+const closed=core.closeVotingState(opened,11000,()=>0);
+assert.ok(Object.values(closed.voting.votes).every(group=>Object.keys(group).length===0),'no debe generar votos aleatorios para quien no votó');
+assert.equal(closed.voting.closed,true);
+assert.match(live,/signed\.playerName=revealedCandidate\.n/);
+assert.match(live,/\$\{signedName\(p,slot\)\} — \$\{p\.name\}/);
+assert.match(live,/Mejor entrenador\$\{names\.length/);
+assert.match(live,/apartados sin voto quedarán en blanco/);
+console.log('OK: los votos pendientes quedan en blanco y la UI identifica cada fichaje y su comprador.');

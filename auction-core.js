@@ -41,7 +41,7 @@
      const p=s.players[r.bidderUid];
      if(!p||p.active===false||p.budget<r.currentBid)throw Error('El ganador ya no cumple las condiciones de presupuesto.');
      p.budget-=r.currentBid;p.squad=p.squad||[];
-     p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:r.currentBid});
+     p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,playerName:r.player.n||r.player.name||'Jugador',playerKind:r.player.kind||'player',price:r.currentBid});
      r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;
    }else{r.finished=true;r.status='unsold';r.closedAt=now;}
    return s;
@@ -64,7 +64,7 @@
    const s=clone(state),r=s.auction,p=s.players?.[uid];
    if(!r||r.winnerUid||(r.finished&&!['unsold','skipped'].includes(r.status))||!p||p.active===false||p.squad?.some(x=>x.slot===r.slot))throw Error('Asignación forzosa no válida.');
    if(!r.player)throw Error('No hay candidato para asignar.');
-   p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:0,forced:true});
+   p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,playerName:r.player.n||r.player.name||'Jugador',playerKind:r.player.kind||'player',price:0,forced:true});
    r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;
    return s;
  }
@@ -128,11 +128,8 @@
          ? voters.filter(p=>p.squad?.some(x=>x.slot===12))
          : voters;
      const eligibleIds=eligible.map(p=>p.uid);
-     for(const voter of voters){
-       if(!v.votes[kind.id][voter.uid]&&eligibleIds.length){
-         v.votes[kind.id][voter.uid]=eligibleIds[Math.floor(random()*eligibleIds.length)];
-       }
-     }
+     // Los votos no emitidos quedan en blanco; el cierre nunca inventa elecciones.
+
    }
    const points={};targets.forEach(id=>points[id]=0);
    const results={};
