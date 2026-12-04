@@ -42,7 +42,7 @@
      if(!p||p.active===false||p.budget<r.currentBid)throw Error('El ganador ya no cumple las condiciones de presupuesto.');
      p.budget-=r.currentBid;p.squad=p.squad||[];
      p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:r.currentBid});
-     r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;r.revealUntil=now+5000;
+     r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;
    }else{r.finished=true;r.status='unsold';r.closedAt=now;}
    return s;
  }
@@ -65,7 +65,7 @@
    if(!r||r.winnerUid||(r.finished&&!['unsold','skipped'].includes(r.status))||!p||p.active===false||p.squad?.some(x=>x.slot===r.slot))throw Error('Asignación forzosa no válida.');
    if(!r.player)throw Error('No hay candidato para asignar.');
    p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:0,forced:true});
-   r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;r.revealUntil=now+5000;
+   r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;
    return s;
  }
  function setNextCandidateState(state,candidate,index){
@@ -83,7 +83,7 @@
 
  function beginVotingState(state,now){
    const s=clone(state);
-   s.voting={startedAt:now,deadline:now+90000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
+   s.voting={startedAt:now,deadline:now+10000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
    return s;
  }
  function castVoteState(state,uid,voteId,targetUid,now){
