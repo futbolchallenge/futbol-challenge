@@ -4,6 +4,7 @@
  'use strict';
  const $=id=>document.getElementById(id);
  let api,uid,code,gameRef,unsub,tick=null,lastState=null,processing=false,progressTimer=null,privatePlan=null,privateCategory=null,connectedCode=null,startingGame=false;
+ let auctionNameIndex=null,auctionNamePromise=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // Firebase RTDB rechaza undefined en cualquier nivel del objeto.
  function cleanFirebaseData(value){
@@ -97,6 +98,26 @@
    }catch(e){status('No se pudo avanzar la ronda: '+e.message);}
    finally{processing=false;}
  }
+
+ async function loadAuctionNameIndex(){
+   if(auctionNameIndex)return auctionNameIndex;
+   if(!auctionNamePromise)auctionNamePromise=(async()=>{
+     const response=await fetch('./football-challenge-13-auction-data.json');
+     if(!response.ok)throw Error('No se pudo cargar la base para mostrar los nombres de la votación.');
+     const data=await response.json(),index={};
+     for(const p of data.players||[])index[String(p.id)]=p.n||p.name||'Jugador';
+     for(const c of data.coaches||[])index[String(c.reep_id)]=c.canonical_name||c.name||'Entrenador';
+     auctionNameIndex=index;return index;
+   })().catch(err=>{auctionNamePromise=null;throw err;});
+   return auctionNamePromise;
+ }
+ function voteOptionLabel(player,kind,slot,uidKey){
+   const participant=player.name||'Participante';
+   if(kind==='team')return participant;
+   const signed=(player.squad||[]).find(item=>Number(item.slot)===Number(slot));
+   const footballer=auctionNameIndex?.[String(signed?.playerId)]||(kind==='coach'?'Entrenador':'Jugador');
+   return `${footballer} — ${participant}`;
+ }
  function render(state){
    if(!state)return;lastState=state;ensureUI();$('auctionLive').classList.remove('au-hidden');
    const a=state.auction, player=a.player||{};
@@ -125,10 +146,10 @@
    $('auVoting').classList.toggle('au-hidden',!voting);
    if(voting){
      $('auBidBtn').disabled=true;$('auSkipBtn').disabled=true;$('auForceBtn').style.display='none';
-     if($('auVoteCards').dataset.built!==String(voting.startedAt)){
-       $('auVoteCards').dataset.built=String(voting.startedAt);$('auVoteResults').innerHTML='';
+     if($('auVoteCards').dataset.built!==`${voting.startedAt}:${auctionNameIndex?'names':'pending'}`){
+       $('auVoteCards').dataset.built=`${voting.startedAt}:${auctionNameIndex?'names':'pending'}`;$('auVoteResults').innerHTML='';
        const labels=[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),label:`Puesto ${i+1}`})),{id:'coach',label:'Mejor entrenador'},{id:'team',label:'Mejor equipo'}];
-       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige a quién votar…</option>${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
+       $('auVoteCards').innerHTML=labels.map(v=>{const kind=v.id==='coach'?'coach':v.id==='team'?'team':'slot',slot=kind==='slot'?Number(v.id.split(':')[1]):kind==='coach'?12:null;const eligible=Object.values(state.players).filter(p=>p.active!==false&&(kind==='team'||p.squad?.some(x=>x.slot===slot)));return `<div class="au-player"><b>${v.label}</b><select id="vote-${v.id}" style="width:100%;margin:8px 0"><option value="">Elige a quién votar…</option>${eligible.map(p=>`<option value="${esc(p.uid)}">${esc(voteOptionLabel(p,kind,slot,p.uid))}</option>`).join('')}</select><button type="button" data-vote="${v.id}" class="au-primary" ${eligible.length?'':'disabled'}>Votar</button><div class="au-note" id="vote-status-${v.id}">${eligible.length?'':'No hay candidatos válidos para este puesto.'}</div></div>`;}).join('');
        
      }
      $('auVoteClock').textContent=voting.closed?'Votación cerrada':`Tiempo para votar: ${Math.max(0,Math.ceil((voting.deadline-Date.now())/1000))} s`;
@@ -153,6 +174,7 @@
    const ready=window.FC_AUCTION_STATUS.api;if(!ready)return;
    api=ready;uid=api.auth.currentUser?.uid;code=session.code;if(!uid||!code)return;
    if(connectedCode===code&&gameRef)return;
+   try{await loadAuctionNameIndex();}catch(e){status(e.message);}
    if(session.role==='host'){try{const secretSnap=await api.get(api.ref(api.db,`auctionPrivate/${code}`));const secret=secretSnap.val();if(secret?.hostUid===uid&&Array.isArray(secret.plan)){privatePlan=secret.plan;privateCategory=secret.category||null;}else if(lastState?.hostUid===uid)status('No se encontró el plan privado. La partida queda pausada para evitar revelar candidatos.');}catch(e){status('No se pudo recuperar el plan privado: '+e.message);return;}}
    if(unsub)unsub();gameRef=api.ref(api.db,`auctionRooms/${code}/game`);
    unsub=api.onValue(gameRef,s=>render(s.val()),e=>status('Error de partida: '+e.message));connectedCode=code;

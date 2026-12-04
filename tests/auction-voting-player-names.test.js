@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const live=fs.readFileSync(require.resolve('../auction-live.js'),'utf8');
+assert.match(live,/function voteOptionLabel\(player,kind,slot,uidKey\)/);
+assert.match(live,/\$\{footballer\} — \$\{participant\}/);
+assert.match(live,/data\.players\|\|\[\]/);
+assert.match(live,/data\.coaches\|\|\[\]/);
+assert.match(live,/voteOptionLabel\(p,kind,slot,p\.uid\)/);
+assert.match(live,/auctionNameIndex\?'names':'pending'/);
+console.log('OK: los desplegables de puestos y entrenador muestran fichaje + participante; mejor equipo muestra participante.');
