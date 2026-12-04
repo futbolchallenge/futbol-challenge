@@ -41,7 +41,7 @@
      const p=s.players[r.bidderUid];
      if(!p||p.active===false||p.budget<r.currentBid)throw Error('El ganador ya no cumple las condiciones de presupuesto.');
      p.budget-=r.currentBid;p.squad=p.squad||[];
-     p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,playerName:r.player.n||r.player.name||'Jugador',playerKind:r.player.kind||'player',price:r.currentBid});
+     p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:r.currentBid});
      r.winnerUid=r.bidderUid;r.winnerName=p.name;r.finished=true;r.status='sold';r.soldAt=now;
    }else{r.finished=true;r.status='unsold';r.closedAt=now;}
    return s;
@@ -64,7 +64,7 @@
    const s=clone(state),r=s.auction,p=s.players?.[uid];
    if(!r||r.winnerUid||(r.finished&&!['unsold','skipped'].includes(r.status))||!p||p.active===false||p.squad?.some(x=>x.slot===r.slot))throw Error('Asignación forzosa no válida.');
    if(!r.player)throw Error('No hay candidato para asignar.');
-   p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,playerName:r.player.n||r.player.name||'Jugador',playerKind:r.player.kind||'player',price:0,forced:true});
+   p.squad=p.squad||[];p.squad.push({slot:r.slot,position:r.position,playerId:r.player.id,price:0,forced:true});
    r.winnerUid=uid;r.winnerName=p.name;r.currentBid=0;r.finished=true;r.status='forced';r.soldAt=now;
    return s;
  }
@@ -90,7 +90,7 @@
 
  function beginVotingState(state,now){
    const s=clone(state);
-   s.voting={startedAt:now,deadline:now+10000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
+   s.voting={startedAt:now,deadline:now+300000,closed:false,votes:{},voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+ (i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}]};
    return s;
  }
  function castVoteState(state,uid,voteId,targetUid,now){
@@ -117,7 +117,7 @@
    if(!v||v.closed)throw Error('No hay una votación abierta.');
    v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
    v.voteKinds=Array.isArray(v.voteKinds)?v.voteKinds:[...Array.from({length:11},(_,i)=>({id:'slot:'+(i+1),kind:'slot',slot:i+1})),{id:'coach',kind:'coach'},{id:'team',kind:'team'}];
-   if(now<v.deadline)throw Error('Todavía no se cumplen los 10 segundos.');
+   if(now<v.deadline)throw Error('Todavía hay tiempo para votar.');
    const voters=activePlayers(s);
    const targets=voters.map(p=>p.uid);
    for(const kind of v.voteKinds){
@@ -128,8 +128,11 @@
          ? voters.filter(p=>p.squad?.some(x=>x.slot===12))
          : voters;
      const eligibleIds=eligible.map(p=>p.uid);
-     // Los votos no emitidos quedan en blanco; el cierre nunca inventa elecciones.
-
+     for(const voter of voters){
+       if(!v.votes[kind.id][voter.uid]&&eligibleIds.length){
+         v.votes[kind.id][voter.uid]=eligibleIds[Math.floor(random()*eligibleIds.length)];
+       }
+     }
    }
    const points={};targets.forEach(id=>points[id]=0);
    const results={};

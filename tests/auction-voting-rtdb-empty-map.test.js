@@ -17,7 +17,7 @@ assert.equal(second.voting.votes['slot:1'].b, 'a');
 assert.throws(() => core.castVoteState(second, 'a', 'slot:1', 'a', 1003), /Ya has votado/);
 // También debe cerrar aunque RTDB haya eliminado un mapa vacío en alguna categoría.
 delete second.voting.votes.team;
-const closed = core.closeVotingState(second, 11000, () => 0);
+const closed = core.closeVotingState(second, 301000, () => 0);
 assert.equal(closed.voting.closed, true);
 assert.ok(closed.voting.results['slot:1']);
 console.log('OK: primer voto crea votes si RTDB omitió el objeto vacío; segundo voto y cierre correctos.');
