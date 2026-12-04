@@ -115,10 +115,10 @@
  function isVotingComplete(state){
    const v=state?.voting;
    if(!v||v.closed)return false;
-   const voters=activePlayers(state);
+   const voters=Object.entries(state.players||{}).filter(([,p])=>p.active!==false).map(([uid])=>uid);
    const kinds=Array.isArray(v.voteKinds)?v.voteKinds:[];
    if(!voters.length||!kinds.length)return false;
-   return kinds.every(kind=>voters.every(voter=>Boolean(v.votes?.[kind.id]?.[voter.uid])));
+   return kinds.every(kind=>voters.every(uid=>Boolean(v.votes?.[kind.id]?.[uid])));
  }
  function closeVotingState(state,now,random=Math.random){
    const s=clone(state),v=s.voting;

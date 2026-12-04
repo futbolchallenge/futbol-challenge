@@ -38,7 +38,7 @@
    $('auVoteCards').addEventListener('click',async e=>{
      const btn=e.target.closest('[data-vote]');if(!btn)return;
      const id=btn.dataset.vote,sel=$('vote-'+id),target=sel?.value;if(!target)return;
-     try{await transact(s=>window.FC_AUCTION_CORE.castVoteState(s,uid,id,target,Date.now()));btn.disabled=true;status('Voto registrado.');}catch(err){status(err.message);}
+     try{await transact(s=>{const next=window.FC_AUCTION_CORE.castVoteState(s,uid,id,target,Date.now());return window.FC_AUCTION_CORE.isVotingComplete(next)?window.FC_AUCTION_CORE.closeVotingState(next,Date.now()):next;});btn.disabled=true;status('Voto registrado.');}catch(err){status(err.message);}
    });
    $('auForceBtn').onclick=async()=>{try{const missing=activeNeed(lastState);if(!missing.length)return;const chosen=missing[Math.floor(Math.random()*missing.length)];await transact(s=>{const slot=(privatePlan||[]).find(x=>x.slot===s.auction.slot),candidate=slot?.options?.[s.auction.index||0]?.player;if(!candidate)throw Error('No está disponible el candidato privado.');s.auction.player=candidate;return window.FC_AUCTION_CORE.forceAssignState(s,chosen.uid,Date.now());});status(`Asignación forzosa para ${chosen.name}.`);}catch(e){status(e.message);}};
  }
@@ -142,7 +142,7 @@
        $('auVoteResults').innerHTML=`<h3>🏆 Resultado</h3>${Object.entries(voting.points||{}).map(([id,pts])=>`<div class="au-player">${esc(state.players[id]?.name||id)}: <b>${Number(pts).toFixed(2)} puntos</b></div>`).join('')}<p>Ganador${voting.champions?.length===1?'':'es'}: ${(voting.champions||[]).map(id=>esc(state.players[id]?.name||id)).join(', ')||'—'}</p>`;
      }
    }
-   if(voting&&!voting.closed&&state.hostUid===uid&&((voting.deadline&&Date.now()>=voting.deadline)||window.FC_AUCTION_CORE.isVotingComplete(state))){
+   if(voting?.deadline&&Date.now()>=voting.deadline&&!voting.closed&&state.hostUid===uid){
      transact(s=>window.FC_AUCTION_CORE.closeVotingState(s,Date.now())).catch(e=>status(e.message));
    }
    if(a.finished)hostProgress(state);
