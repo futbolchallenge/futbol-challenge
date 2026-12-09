@@ -911,7 +911,7 @@ button.mode > small{
 
 <section id="tikiSetup" class="tiki-shell hidden">
  <div class="tiki-top"><div><div class="eyebrow">MINIJUEGO · FÚTBOL CHALLENGE 14.0</div><h2 class="tiki-title"><span class="fc-art fc-art-12" style="width:42px;height:42px;vertical-align:middle;border-radius:8px" aria-hidden="true"></span> TIKI-TAKA TOE</h2></div><span class="tag">3 × 3 · FÚTBOL</span></div>
- <p class="tiki-sub">Cruza dos condiciones futbolísticas y encuentra un jugador que cumpla ambas. No hay pistas ni ayudas.</p>
+ <p class="tiki-sub">Cruza dos condiciones futbolísticas y encuentra un jugador que cumpla ambas.</p>
  <h3>1. Elige cómo jugar</h3>
  <div class="tiki-choice-grid" id="tikiModeChoices">
   <button class="tiki-choice selected" type="button" data-tiki-mode="ai"><span class="ico"><span class="fc-art fc-art-01" aria-hidden="true"></span></span><b>Contra la computadora</b><small>Un jugador contra la IA. Una partida individual.</small></button>
@@ -935,7 +935,7 @@ button.mode > small{
  <div class="tiki-config-grid">
   <label class="tiki-field" for="tikiPlayerOne">Nombre del jugador 1<input id="tikiPlayerOne" maxlength="20" value="Jugador 1" autocomplete="nickname"></label>
   <label class="tiki-field" id="tikiPlayerTwoWrap" for="tikiPlayerTwo">Nombre del jugador 2<input id="tikiPlayerTwo" maxlength="20" value="Jugador 2" autocomplete="off"></label>
-  <label class="tiki-field" for="tikiDifficulty">Dificultad de las condiciones<select id="tikiDifficulty"><option value="easy">Fácil · clubes muy conocidos</option><option value="normal" selected>Normal · clubes populares y categorías variadas</option><option value="hard">Difícil · clubes y condiciones menos habituales</option></select></label>
+  <label class="tiki-field" for="tikiDifficulty">Dificultad de las condiciones<select id="tikiDifficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
   <label class="tiki-field" for="tikiTurnTime">Tiempo por turno<select id="tikiTurnTime"><option value="30">30 segundos</option><option value="60" selected>60 segundos</option><option value="90">90 segundos</option><option value="0">Tiempo indefinido</option></select></label>
   <div class="fc-format-grid" id="tikiFormatCardsVisual">
    <button type="button" class="fc-format-choice selected" data-tiki-format="single"><span class="fc-art fc-art-09" aria-hidden="true"></span><b>Partida única</b></button>
@@ -945,7 +945,7 @@ button.mode > small{
   </div>
   <label class="tiki-field" id="tikiFormatWrap" for="tikiFormat">Formato del enfrentamiento<select id="tikiFormat"><option value="single">Partida individual · 1 tablero decisivo</option><option value="best3">Mejor de 3 · 2 victorias</option><option value="best5">Mejor de 5 · 3 victorias</option><option value="best9">Mejor de 9 · 5 victorias</option></select></label>
  </div>
- <div class="tiki-note"><b>Reglas:</b> una respuesta correcta conquista la casilla; una respuesta incorrecta hace perder el turno. Un futbolista no se puede repetir dentro del mismo tablero. Si el tablero termina empatado, se genera otro sin sumar victorias ni contar una ronda.<br><br><b>Dificultad:</b> Fácil y Normal priorizan clubes de reconocimiento amplio; los equipos menos conocidos, aunque hayan jugado en primera división, se reservan para Difícil. <br><br><b>Banco de datos:</b> 16.031 futbolistas con trayectorias derivadas de apariciones reales. Fuente: 11footy Dataset, licencia CC BY-NC 4.0 (uso no comercial). Los escudos pueden cargarse desde fuentes externas y requieren conexión a internet.</div>
+ <div class="tiki-note"><b>Reglas:</b> cada acierto conquista una casilla; cada error cede el turno. No se puede repetir futbolista en un mismo tablero. Si hay empate, se juega otro tablero.</div>
  <div class="tiki-actions"><button class="btn secondary" id="tikiBackHome" type="button">← Volver al menú</button><button class="btn" id="tikiStart" type="button">Empezar partida ⚽</button></div>
 </section>
 <section id="tikiPlay" class="tiki-shell hidden">
@@ -1689,6 +1689,10 @@ function buildQuestionHints(q){
 }
 function buildQuestionHint(q){return buildQuestionHints(q)[0]||'Analiza los datos concretos del desafío y descarta posibilidades.';}
 
+function cleanStatsOptionLabel(value){
+ // El dato estadístico se deduce al responder; no debe aparecer junto al nombre en las opciones.
+ return String(value).replace(/\s+[—–-]\s*\d[\d.,]*(?:\s*%|\s*(?:goles?|partidos?|títulos?|copas?))?\s*$/i,'').trim();
+}
 function toDuelQuestion(m,raw){
  if(m==='quiz')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:v,correct:i===raw[3]})),explanation:raw[4]};
  if(m==='career'){
@@ -1703,7 +1707,7 @@ function toDuelQuestion(m,raw){
  }
  if(m==='photo')return {sourceMode:m,raw,category:raw[1]==='player'?'FOTOGRAFÍA DE FUTBOLISTA':raw[1]==='nation'?'ESCUDO DE SELECCIÓN':'ESCUDO DE CLUB',prompt:raw[2],clues:[],image:{src:raw[3],alt:raw[1]==='player'?'Fotografía de futbolista':raw[1]==='nation'?'Escudo de selección':'Escudo de club',credit:raw[7]},options:shuffle(raw[5].map(v=>({label:v,correct:v===raw[4]}))),explanation:raw[6]};
  if(m==='who')return {sourceMode:m,raw,category:'TRES PISTAS Y UN FUTBOLISTA',prompt:'¿Quién soy?',clues:raw[1],image:null,options:buildWhoOptions(raw[0],raw[1],raw[3]),explanation:raw[2],hint:'Cada pista aporta un dato verificable de la trayectoria del futbolista.'};
- if(m==='stats')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:v,correct:i===raw[3]})),explanation:raw[4],hint:raw[5]||'Compara el dato exacto que pide la pregunta.'};
+ if(m==='stats')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:cleanStatsOptionLabel(v),correct:i===raw[3]})),explanation:raw[4],hint:raw[5]||'Compara el dato exacto que pide la pregunta.'};
  if(m==='jersey')return {sourceMode:m,raw,category:'CAMISETA / IDENTIDAD',prompt:raw[1],clues:[],image:null,pattern:raw[2],options:shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))),explanation:raw[4],hint:raw[5]||'Fíjate en los colores y el patrón.'};
 }
 function beginDuel(){
@@ -1778,8 +1782,9 @@ function start(m){
  const notice=$('cycleNotice');
  if(resetBank)notice.textContent='¡Has completado este banco! Comienza una nueva vuelta.';
  else if(items.length<wanted)notice.textContent=`Este minijuego todavía no tiene preguntas suficientes para completar ${wanted} rondas con los cinco niveles. Se cargaron ${items.length}; no se altera el orden de dificultad.`;
- else notice.textContent=`Nivel ${difficultyConfig().label}: ${items.length} preguntas con progresión equilibrada y futbolistas reconocibles.`;
- notice.classList.remove('hidden');render();
+ else { notice.textContent=''; notice.classList.add('hidden'); }
+ if(resetBank || items.length<wanted) notice.classList.remove('hidden');
+ render();
 }
 function render(){
  clearInterval(timer);locked=false;seconds=0;currentDoublePoints=false;
@@ -2530,7 +2535,7 @@ updateStats();
   if(!board){showFeedback('No se encontró otra combinación para esta dificultad. Se volverá a intentar sin excluir tableros anteriores, manteniendo el nivel seleccionado.','bad');const fallback=generateBoard(s.difficulty,[]);if(!fallback){showFeedback('El banco no pudo generar un tablero válido para este nivel. Vuelve a configuración y elige otra dificultad.','bad');return;}s.board=fallback;}
   else s.board=board;
   s.history.push(s.board.signature);s.cells=Array(9).fill(null);s.used=new Set();s.selected=null;s.turn=s.starter;s.busy=false;resetTurnClock();
-  if(!afterDraw)showFeedback('Selecciona una casilla y escribe un futbolista que cumpla ambas condiciones. No hay pistas ni ayudas.');
+  if(!afterDraw)showFeedback('Selecciona una casilla y escribe un futbolista que cumpla ambas condiciones.');
   renderBoard();
   if(s.mode==='ai'&&s.turn==='O')window.setTimeout(computerMove,520);
   if(s.mode==='online'&&s.role==='host')syncOnlineGame().catch(err=>showFeedback('Error de sincronización: '+err.message,'bad'));
