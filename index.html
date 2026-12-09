@@ -1304,21 +1304,21 @@ function activeLifelines(){
 }
 function refreshJokers(){
  const l=activeLifelines();
- const whoClues=mode==='who'||((mode==='duel'||mode==='survival')&&lastItem?.sourceMode==='who');
- const cluesExhausted=whoClues&&currentHintList.length>0&&currentHintIndex>=Math.min(2,currentHintList.length-1);
+ const cluesExhausted=currentHintList.length>0&&currentHintIndex>=currentHintList.length-1;
  $('jokerFifty').textContent=`✂️ 50/50 (${l.fifty})`;
  $('jokerHint').textContent=`💡 Revelar pista (${l.hint})`;
  $('jokerTime').textContent=`⭐ Doble puntos (${l.double})`;
  $('jokerFifty').disabled=!l.fifty||currentOptions.length<=2||locked;
- $('jokerHint').disabled=!l.hint||locked||cluesExhausted;
+ $('jokerHint').disabled=!l.hint||locked||!currentHintList.length||cluesExhausted;
  $('jokerTime').disabled=!l.double||locked;
  $('jokerRow').classList.toggle('hidden',mode==='suddenDeath');
 }
 function useJoker(kind){if(locked||suddenDeath)return;const l=activeLifelines();if(!l[kind])return;l[kind]--;
  if(kind==='fifty'){const wrong=[...$('answers').children].filter(b=>!currentOptions[Number(b.dataset.optIndex)]?.correct);shuffle(wrong).slice(0,Math.max(0,wrong.length-1)).forEach(b=>b.classList.add('hidden'));}
  if(kind==='hint'){
-  if(currentHintList.length&&currentHintIndex<currentHintList.length-1){currentHintIndex++;$('hint').textContent='Pista '+(currentHintIndex+1)+': '+currentHintList[currentHintIndex];}
-  else{$('hint').textContent=currentHintText||'Pista: piensa en el torneo, el país o la época mencionada y descarta opciones.';}
+  const nextHint=currentHintIndex+1;
+  if(nextHint<currentHintList.length){currentHintIndex=nextHint;$('hint').textContent=currentHintList[currentHintIndex];}
+  else{l.hint++;$('hint').textContent='No hay más pistas disponibles para esta pregunta.';}
  }
  if(kind==='double'){currentDoublePoints=true;$('hint').textContent=($('hint').textContent?$('hint').textContent+' ':'')+'⭐ Doble puntuación activada para esta pregunta.';}
  refreshJokers();
@@ -1602,59 +1602,108 @@ function buildCareerOptions(answer){
  }
  return shuffle([answer,...distractors]).map(v=>({label:v,correct:v===answer}));
 }
-function buildQuestionHint(q){
- const mode=q?.sourceMode||'';
+function hintAnswerLabel(q){
+ const correct=(q?.options||[]).find(o=>o?.correct)?.label;
+ return typeof correct==='string'?correct.trim():'';
+}
+function redactHintAnswer(text,q){
+ let out=String(text||'').trim();
+ const answer=hintAnswerLabel(q);
+ const candidates=[answer];
+ if(answer){
+  candidates.push(...answer.split(/[—–,:()]/).map(x=>x.trim()).filter(x=>x.length>3));
+  candidates.push(...answer.split(/\s+/).filter(x=>x.length>4));
+ }
  const raw=Array.isArray(q?.raw)?q.raw:[];
- const usable=v=>typeof v==='string'&&v.trim().length>8;
- if(usable(q?.hint))return q.hint.trim();
- if(mode==='quiz'){
-  const category=String(q.category||raw[0]||'fútbol').trim();
-  const prompt=String(q.prompt||raw[1]||'');
-  const context=prompt.match(/\b(Champions(?: League)?|Mundial(?:es)?|Copa(?: del Mundo| América| Libertadores| del Rey)?|Euro(?:copa)?|Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Europa League|temporada\s+\d{4}(?:[-/]\d{2,4})?|final(?:es)?|semifinal(?:es)?|grupo\s+[A-H])\b/i);
-  return context
-   ? `Pista: la clave está en el contexto de ${context[0]}. Piensa en los equipos y la época relacionados con ese dato.`
-   : `Pista: empieza por identificar qué dato futbolístico pregunta (${category.toLowerCase()}) y descarta las opciones que no encajen con el contexto del enunciado.`;
- }
- if(mode==='vf'){
-  return 'Pista: comprueba por separado el protagonista, la competición y la fecha. Una sola parte incorrecta de la afirmación basta para que sea falsa.';
- }
- if(mode==='badge'){
-  return 'Pista: relaciona el dato histórico con la identidad del club: su época más destacada, sus títulos y el apodo por el que se le conoce.';
- }
- if(mode==='photo'){
-  const kind=raw[1]==='player'?'futbolista':raw[1]==='nation'?'selección nacional':'club';
-  return `Pista: la imagen corresponde a un(a) ${kind}. Observa los rasgos más reconocibles y compáralos con las opciones, no te fijes solo en un detalle aislado.`;
+ if(q?.sourceMode==='career'||q?.sourceMode==='who')candidates.push(String(raw[0]||''));
+ if(q?.sourceMode==='photo')candidates.push(String(raw[4]||''));
+ if(q?.sourceMode==='badge')candidates.push(String(raw[0]||''));
+ [...new Set(candidates.filter(Boolean))].sort((a,b)=>b.length-a.length).forEach(term=>{
+  const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  out=out.replace(new RegExp('(^|[^\\p{L}\\p{N}])'+escaped+'(?=$|[^\\p{L}\\p{N}])','giu'),'$1ese protagonista');
+ });
+ return out.replace(/\s+/g,' ').replace(/\s+([.,;:])/g,'$1').trim();
+}
+function buildQuestionHints(q){
+ const mode=q?.sourceMode||'',raw=Array.isArray(q?.raw)?q.raw:[];
+ const clean=(v)=>typeof v==='string'&&v.trim().length>8?v.trim():'';
+ const add=(arr,v)=>{const x=clean(v);if(x&&!arr.some(y=>y.toLowerCase()===x.toLowerCase()))arr.push(x);};
+ const hints=[];
+ if(mode==='who'){
+  (Array.isArray(q.clues)?q.clues:raw[1]||[]).forEach((v,i)=>add(hints,`Pista ${i+1}: ${v}`));
+  return hints;
  }
  if(mode==='career'){
-  const clubs=Array.isArray(raw[1])?raw[1]:[];
-  return clubs.length
-   ? `Pista: sigue el orden de los equipos de la trayectoria. El primer club y el último ayudan a acotar la época y el recorrido del futbolista.`
-   : 'Pista: reconstruye la trayectoria por etapas y busca qué jugador pudo coincidir con esos clubes.';
+  (Array.isArray(raw[1])?raw[1]:[]).forEach((club,i)=>add(hints,`Pista: otro club de su trayectoria es ${club}.`));
+  const nation=typeof whoNation==='function'?whoNation(raw[0]):'';
+  if(nation)add(hints,`Pista adicional: el futbolista es internacional o está vinculado a ${nation}.`);
+  return hints;
  }
- if(mode==='who'){
-  const clues=Array.isArray(q.clues)?q.clues:[];
-  return clues.length?`Pista 1: ${clues[0]}`:'Pista: reúne las pistas de nacionalidad, posición, clubes y logros para identificar al futbolista.';
+ if(mode==='quiz'){
+  add(hints,redactHintAnswer(raw[4]||q.explanation,q));
+  const prompt=String(q.prompt||raw[1]||'');
+  const year=prompt.match(/\b(?:19|20)\d{2}(?:[-/]\d{2,4})?\b/);
+  const competition=prompt.match(/\b(Mundial(?:es)?|Champions(?: League)?|Copa Libertadores|Copa América|Euro(?:copa)?|Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Europa League|Balón de Oro)\b/i);
+  if(year&&competition)add(hints,`Pista: céntrate en el palmarés de ${competition[0]} correspondiente a ${year[0]}.`);
+  return hints;
+ }
+ if(mode==='vf'){
+  const prompt=String(q.prompt||raw[0]||'');
+  const match=prompt.match(/partido entre (.+?) y (.+?) por (.+?) terminó/i);
+  const date=prompt.match(/\b\d{4}-\d{2}-\d{2}\b/);
+  const year=prompt.match(/\b(?:19|20)\d{2}(?:[-/]\d{2,4})?\b/);
+  const competition=prompt.match(/\b(Mundial(?:es)?|Champions(?: League)?|Copa Libertadores|Copa América|Euro(?:copa)?|Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Europa League|Balón de Oro|International friendlies|FIFA World Cup qualifying|Serie B|AFC Asian Cup)\b/i);
+  if(match&&date)add(hints,`Pista: busca el acta del encuentro entre ${match[1].trim()} y ${match[2].trim()} del ${date[0]} (${match[3].trim()}); comprueba los goles de cada equipo y el orden local/visitante.`);
+  else if(/\b(final|finale)\b/i.test(prompt))add(hints,`Pista: revisa la crónica y el registro oficial de la final${competition?' de '+competition[0]:''}${year?' de '+year[0]:''}; fíjate en el resultado y en cómo se decidió el partido.`);
+  else if(/\b(gol de oro|marcó|anotó|gol)\b/i.test(prompt))add(hints,`Pista: busca el registro del gol mencionado${competition?' en '+competition[0]:''}${year?' de '+year[0]:''}; comprueba el autor, el partido y la fase del torneo.`);
+  else if(/\b(máximo goleador|récord|más rápido|primero|primera)\b/i.test(prompt))add(hints,`Pista: contrasta el récord histórico con las estadísticas oficiales${competition?' de '+competition[0]:''}${year?' de '+year[0]:''}; revisa la clasificación completa, no solo un nombre.`);
+  else if(/\b(ganó|campeón|título|consecutivas|conquistó)\b/i.test(prompt))add(hints,`Pista: consulta el palmarés oficial${competition?' de '+competition[0]:''}${year?' en '+year[0]:''}; comprueba el título y la temporada exacta.`);
+  else if(competition&&year)add(hints,`Pista: comprueba el registro oficial de ${competition[0]} en ${year[0]} y contrasta el dato exacto de la afirmación.`);
+  else if(competition)add(hints,`Pista: revisa el palmarés y los registros históricos de ${competition[0]}; distingue los títulos colectivos de los premios individuales.`);
+  else add(hints,'Pista: divide la afirmación en sus datos comprobables —protagonista, equipo, competición y temporada— y verifica cada uno por separado.');
+  return hints;
+ }
+ if(mode==='badge'){
+  const clue=redactHintAnswer(raw[1]||q.prompt||'',q);
+  const stadium=clue.match(/\b(?:estadio|campo)\s+(?:tradicional\s+)?(?:es|de|llamado)?\s*([^,.]+)/i);
+  const city=clue.match(/\bciudad de\s+([^,.]+)/i);
+  if(stadium)add(hints,`Pista: identifica el club por su estadio: ${stadium[1].trim()}.`);
+  else if(city)add(hints,`Pista: el dato geográfico importante es la ciudad de ${city[1].trim()}.`);
+  else add(hints,`Pista: fíjate en el dato histórico concreto de esta descripción: ${clue}`);
+  return hints;
+ }
+ if(mode==='photo'){
+  add(hints,redactHintAnswer(raw[6]||q.explanation,q));
+  const kind=raw[1]==='player'?'futbolista':raw[1]==='nation'?'selección nacional':'club';
+  if(!hints.length)add(hints,`Pista: es una imagen de ${kind}; compara la época, los colores y los rasgos distintivos con las opciones.`);
+  return hints;
  }
  if(mode==='stats'){
-  const detail=raw[5];
-  if(usable(detail))return detail.trim();
+  add(hints,raw[5]||q.hint);
   const prompt=String(q.prompt||raw[1]||'');
-  const season=prompt.match(/\b(?:temporada|season)\s+\d{4}(?:[-/]\d{2,4})?\b/i);
-  const competition=prompt.match(/\b(Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Champions League|Europa League|Mundial|World Cup|International friendlies)\b/i);
-  const parts=[season?.[0],competition?.[0]].filter(Boolean);
-  return parts.length?`Pista: limita la búsqueda a ${parts.join(' · ')} y fíjate en la estadística exacta que pide el enunciado.`:'Pista: identifica primero la temporada, el equipo y la competición; después céntrate en la estadística concreta que pregunta.';
+  const stat=prompt.match(/\b(asistencias|goles|partidos|puntos|tarjetas|penaltis|atajadas|porterías a cero|minutos)\b/i);
+  const season=prompt.match(/\b(?:temporada|season)\s+(?:de\s+)?(\d{4}(?:[-/]\d{2,4})?)\b/i);
+  const competition=prompt.match(/\b(Premier League|LaLiga|Serie A|Bundesliga|Ligue 1|Champions League|Europa League|International friendlies|FIFA World Cup qualifying|Serie B)\b/i);
+  const club=prompt.match(/\bcon ([^?]+?)(?: en la temporada| durante la temporada| en temporada|, en|\?)/i);
+  if(stat)add(hints,`Pista: consulta la tabla de ${stat[1]} del jugador para esa temporada; no la confundas con el total del equipo ni con otra métrica.`);
+  if(season&&competition)add(hints,`Pista: limita la búsqueda a ${competition[0]} ${season[1]} y revisa las estadísticas individuales, no las del equipo completo.`);
+  return hints;
  }
  if(mode==='jersey'){
-  const detail=raw[5]||raw[4];
-  if(usable(detail))return String(detail).trim();
-  return 'Pista: observa los colores principales, los detalles secundarios y los símbolos del uniforme; suelen ser más fiables que un diseño genérico.';
+  add(hints,redactHintAnswer(raw[5]||q.hint,q));
+  add(hints,redactHintAnswer(raw[4]||q.explanation,q));
+  return hints;
  }
- return 'Pista: identifica primero el equipo, el futbolista o la competición que aparecen en el desafío y usa ese contexto para descartar opciones.';
+ return hints;
+}
+function buildQuestionHint(q){
+ const hints=buildQuestionHints(q);
+ return hints[0]||'Pulsa «Pista» para recibir una ayuda relacionada con esta pregunta.';
 }
 function toDuelQuestion(m,raw){
  if(m==='quiz')return {sourceMode:m,raw,category:raw[0],prompt:raw[1],clues:[],image:null,options:raw[2].map((v,i)=>({label:v,correct:i===raw[3]})),explanation:raw[4]};
  if(m==='career'){
-  return {sourceMode:m,raw,category:'TRAYECTORIA',prompt:'¿Qué futbolista pasó por estos clubes?',clues:raw[1].slice(0,3),image:null,options:(Array.isArray(raw[3])?shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))):buildCareerOptions(raw[0])),explanation:raw[2]};
+  return {sourceMode:m,raw,category:'TRAYECTORIA',prompt:'¿Qué futbolista pasó por estos clubes?',clues:raw[1],image:null,options:(Array.isArray(raw[3])?shuffle(raw[3].map(v=>({label:v,correct:v===raw[0]}))):buildCareerOptions(raw[0])),explanation:raw[2]};
  }
  if(m==='vf')return {sourceMode:m,raw,category:'MITO O REALIDAD',prompt:raw[0],clues:[],image:null,options:['Verdadero','Falso'].map(v=>({label:v,correct:v===raw[1]})),explanation:raw[2]};
  if(m==='badge'){
@@ -1764,15 +1813,18 @@ function render(){
   const q=item,p=mode==='duel'?duelPlayers[activeDuelIndex]:null;
   $('category').textContent=q.category;
   $('prompt').textContent=q.prompt;
-  currentHintList=q.sourceMode==='who'?(q.clues||[]):[];currentHintIndex=0;currentHintText=buildQuestionHint(q);$('hint').textContent=q.sourceMode==='who'&&q.clues?.length?'Pista 1: '+q.clues[0]:currentHintText;
-  (q.clues||[]).forEach((v,i)=>{if(q.sourceMode==='who')return;if(q.sourceMode==='career'&&currentQuestionRank()===2&&i>=3)return;if(q.sourceMode==='career'&&currentQuestionRank()>=3&&i>=2)return;let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el)});
+  currentHintList=buildQuestionHints(q);currentHintIndex=-1;currentHintText=buildQuestionHint(q);$('hint').textContent='Pulsa 💡 Pista para revelar una ayuda concreta.';
+  let visibleCareerClues=0;
+  (q.clues||[]).forEach((v,i)=>{if(q.sourceMode==='who')return;if(q.sourceMode==='career'&&currentQuestionRank()===2&&i>=3)return;if(q.sourceMode==='career'&&currentQuestionRank()>=3&&i>=2)return;let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el);if(q.sourceMode==='career')visibleCareerClues++;});
+  if(q.sourceMode==='career'&&visibleCareerClues>0){currentHintList=currentHintList.slice(visibleCareerClues);currentHintIndex=-1;}
   if(q.image)showQuestionImage(q.image);if(q.pattern){$('jerseyVisual').innerHTML=jerseySvg(q.pattern);$('jerseyVisual').classList.remove('hidden');}
   options=q.options;
   if(mode==='duel'){$('scoreline').textContent='Turno: '+p.name+' · '+p.score.toLocaleString('es-CO')+' pts';$('streakline').textContent='Marcador: '+duelPlayers.map(p=>p.name+' '+p.score).join(' · ');updateDuelScoreboard();}else{$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';}
  }else{
-  const q=toDuelQuestion(mode,item);$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';$('category').textContent=q.category;$('prompt').textContent=q.prompt;options=q.options;currentHintList=q.clues||[];currentHintIndex=0;currentHintText=buildQuestionHint(q);
-  if(mode==='who'&&currentHintList.length){$('hint').textContent='Pista 1: '+currentHintList[0];currentHintIndex=0;}else $('hint').textContent=currentHintText;
-  (mode==='career'?(currentQuestionRank()===1?q.clues:currentQuestionRank()===2?q.clues.slice(0,3):q.clues.slice(0,2)):[]).forEach((v,i)=>{let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el)});
+  const q=toDuelQuestion(mode,item);$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';$('category').textContent=q.category;$('prompt').textContent=q.prompt;options=q.options;currentHintList=buildQuestionHints(q);currentHintIndex=-1;currentHintText=buildQuestionHint(q);$('hint').textContent='Pulsa 💡 Pista para revelar una ayuda concreta.';
+  let visibleCareerClues=0;
+  (mode==='career'?(currentQuestionRank()===1?q.clues:currentQuestionRank()===2?q.clues.slice(0,3):q.clues.slice(0,2)):[]).forEach((v,i)=>{let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el);visibleCareerClues++});
+  if(mode==='career'&&visibleCareerClues>0){currentHintList=currentHintList.slice(visibleCareerClues);currentHintIndex=-1;}
   if(q.image)showQuestionImage(q.image);if(q.pattern){$('jerseyVisual').innerHTML=jerseySvg(q.pattern);$('jerseyVisual').classList.remove('hidden');}
  }
  currentOptions=options;currentHintList=currentHintList||[];$('levelLabel').textContent='NIVEL '+rankName(currentQuestionRank());$('answers').innerHTML='';options.forEach((o,i)=>{let b=document.createElement('button');b.className='answer';b.dataset.optIndex=i;b.textContent=(options.length===2?'':'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]+'. ')+o.label;b.onclick=()=>answer(o,b,options);$('answers').append(b)});refreshJokers();
