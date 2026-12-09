@@ -1,4 +1,4 @@
-/* Football Challenge 13.0 — núcleo transaccional de pujas y rondas.
+/* Football Challenge 14.0 — núcleo transaccional de pujas y rondas.
    La transacción RTDB valida cada puja contra el estado más reciente. */
 (function(root){
  'use strict';

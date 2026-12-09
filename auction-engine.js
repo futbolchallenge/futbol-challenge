@@ -1,4 +1,4 @@
-/* Football Challenge 13.0 — motor de selección de Subasta.
+/* Football Challenge 14.0 — motor de selección de Subasta.
    Datos permitidos: 11footy players.csv + posiciones observadas en match_players.csv;
    Reep entities.csv.gz. No inventa nacionalidades, fotos ni historial de entrenadores. */
 (function(global){
