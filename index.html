@@ -958,7 +958,7 @@ button.mode > small{
   <div class="tiki-turnbar"><b id="tikiSelectedLabel">Selecciona una casilla</b><span class="tiki-pill" id="tikiStarterLabel">Empieza X</span></div>
   <div class="tiki-input-row"><input id="tikiAnswer" list="tikiPlayerSuggestions" maxlength="70" placeholder="Escribe el nombre del futbolista…" autocomplete="off"><datalist id="tikiPlayerSuggestions"></datalist><button class="btn" id="tikiSubmit" type="button">Responder</button></div>
   <div class="tiki-feedback" id="tikiFeedback" aria-live="polite">Selecciona una casilla del tablero y escribe un futbolista.</div>
-  <div class="tiki-turn-actions"><button class="btn secondary" id="tikiSkipTurn" type="button">⏭ Saltar turno</button><button class="btn secondary" id="tikiSkipBoard" type="button">⏭ Saltar tablero</button><small>Cambia las 9 casillas sin alterar el marcador.</small></div>
+  <div class="tiki-turn-actions"><button class="btn secondary" id="tikiSkipTurn" type="button">⏭ Saltar turno</button><small>No ocupa una casilla ni suma puntos.</small></div>
  </div>
  <div class="tiki-actions"><button class="btn secondary" id="tikiQuit" type="button">Salir al menú</button></div>
 </section>
@@ -2185,19 +2185,7 @@ updateStats();
   catch(err){s.busy=false;showFeedback('No se pudo enviar la jugada: '+(err.message||err),'bad');renderBoard();}
  }
  async function createOrJoinGuard(){try{await firebaseClient();T$('tikiCreateRoom').disabled=false;T$('tikiJoinRoom').disabled=false;setOnlineStatus('Firebase listo. Puedes crear una sala o unirte con un código.','good');}catch(err){T$('tikiCreateRoom').disabled=true;T$('tikiJoinRoom').disabled=true;setOnlineStatus('No se pudo cargar Firebase: '+(err.message||err),'bad');}}
- async function skipCurrentBoard(){
-  const s=tikiState;
-  if(!s||s.phase==='finished'||s.busy)return;
-  if(s.mode==='online'&&s.role!=='host'){showFeedback('Solo el anfitrión puede cambiar el tablero.','bad');return;}
-  if(s.mode==='ai'&&s.turn==='O')return;
-  s.starter=s.turn;
-  s.attempt++;
-  s.selected=null;
-  T$('tikiAnswer').value='';
-  showFeedback('Tablero cambiado. El marcador y el turno se mantienen.','good');
-  startTikiBoard(true);
- }
- function skipCurrentTurn(){
+ async function skipCurrentTurn(){
   const s=tikiState,os=onlineSession;if(!s||s.busy||s.phase==='finished')return;
   const canTurn=s.mode==='online'?s.mySymbol===s.turn:(s.mode==='ai'?s.turn==='X':true);
   if(!canTurn)return;
@@ -2349,7 +2337,7 @@ updateStats();
   T$('tikiNameX').textContent=s.names.X+' · X';T$('tikiNameO').textContent=s.names.O+' · O';
   T$('tikiWinsX').textContent=s.wins.X;T$('tikiWinsO').textContent=s.wins.O;
   T$('tikiUsedPlayers').textContent='Futbolistas utilizados en este tablero: '+(s.used.size?[...s.used].join(', '):'ninguno');
-  const canAct=canTurn&&!s.busy;T$('tikiAnswer').disabled=!canAct;T$('tikiSubmit').disabled=!canAct;T$('tikiSkipTurn').disabled=!canAct;T$('tikiSkipBoard').disabled=!canAct;
+  T$('tikiAnswer').value='';const canAct=canTurn&&!s.busy;T$('tikiAnswer').disabled=!canAct;T$('tikiSubmit').disabled=!canAct;T$('tikiSkipTurn').disabled=!canAct;
   if(s.mode==='ai'&&s.turn==='O')T$('tikiFeedback').textContent='La computadora está eligiendo su jugada…';
   if(s.mode==='online'&&!canAct)T$('tikiFeedback').textContent='Es el turno de '+s.names[s.turn]+'. Espera la jugada de tu contrincante…';
  }
@@ -2383,7 +2371,7 @@ updateStats();
   if(!p){showFeedback('No reconocemos ese futbolista. Usa el autocompletado para elegir un nombre del banco.', 'bad');consumeWrongTurn(byAI);return;}
   if(s.used.has(p.name)){showFeedback(p.name+' ya fue utilizado en este tablero. Debes encontrar otro futbolista.', 'bad');consumeWrongTurn(byAI);return;}
   if(!playerFits(p,i)){showFeedback(p.name+' no cumple las dos condiciones de esta casilla. Pierdes el turno.', 'bad');consumeWrongTurn(byAI);return;}
-  s.cells[i]={symbol:s.turn,player:p.name};s.used.add(p.name);T$('tikiAnswer').value='';const who=s.turn;
+  s.cells[i]={symbol:s.turn,player:p.name};s.used.add(p.name);const who=s.turn;
   showFeedback('¡Correcto! '+p.name+' conquista la casilla para '+who+'.','good');s.selected=null;
   const winner=lineWinner(s.cells);
   if(winner){finishBoard(winner);return;}
@@ -2391,7 +2379,7 @@ updateStats();
   s.turn=other(s.turn);resetTurnClock();renderBoard();if(s.mode==='online'&&s.role==='host')syncOnlineGame().catch(err=>showFeedback('Error de sincronización: '+err.message,'bad'));
   if(s.mode==='ai'&&s.turn==='O')window.setTimeout(computerMove,520);
  }
- function consumeWrongTurn(byAI=false,overrideMessage='',feedbackKind='bad'){const s=tikiState;if(!s)return;const msg=overrideMessage||T$('tikiFeedback').textContent;T$('tikiAnswer').value='';s.selected=null;s.turn=other(s.turn);resetTurnClock();renderBoard();showFeedback(msg,feedbackKind);if(s.mode==='online'&&s.role==='host')syncOnlineGame().catch(err=>showFeedback('Error de sincronización: '+err.message,'bad'));if(s.mode==='ai'&&s.turn==='O')window.setTimeout(computerMove,520);}
+ function consumeWrongTurn(byAI=false,overrideMessage='',feedbackKind='bad'){const s=tikiState;if(!s)return;const msg=overrideMessage||T$('tikiFeedback').textContent;s.selected=null;s.turn=other(s.turn);resetTurnClock();renderBoard();showFeedback(msg,feedbackKind);if(s.mode==='online'&&s.role==='host')syncOnlineGame().catch(err=>showFeedback('Error de sincronización: '+err.message,'bad'));if(s.mode==='ai'&&s.turn==='O')window.setTimeout(computerMove,520);}
  function boardIsDraw(){for(let i=0;i<9;i++)if(!tikiState.cells[i]&&candidatesForCell(i).length)return false;return true;}
  function handleDraw(){const s=tikiState;s.draws++;s.attempt++;s.starter=other(s.starter);s.busy=true;renderBoard();if(s.mode==='online'&&s.role==='host')syncOnlineGame().catch(err=>showFeedback('Error de sincronización: '+err.message,'bad'));showFeedback('¡Tablero empatado! No suma victorias ni cuenta como ronda. Se genera un tablero nuevo y continúa el mismo enfrentamiento.');window.setTimeout(()=>startTikiBoard(true),850);}
  function finishBoard(winner){const s=tikiState;s.wins[winner]++;const target=s.target;
@@ -2453,27 +2441,10 @@ updateStats();
  window.addEventListener('fc-firebase-error',e=>{if(tikiMode==='online'){T$('tikiCreateRoom').disabled=true;T$('tikiJoinRoom').disabled=true;setOnlineStatus('No se pudo cargar Firebase: '+(e.detail?.message||'error del SDK'),'bad');}});
  function submitTikiAnswer(){if(tikiState?.mode==='online'&&tikiState.role==='guest'){submitOnlineGuestAnswer(T$('tikiAnswer').value);return;}playAnswer(T$('tikiAnswer').value);}
  T$('tikiSubmit').addEventListener('click',submitTikiAnswer);
- T$('tikiSkipTurn').addEventListener('click',skipCurrentTurn);T$('tikiSkipBoard').addEventListener('click',skipCurrentBoard);
+ T$('tikiSkipTurn').addEventListener('click',skipCurrentTurn);
  T$('tikiAnswer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitTikiAnswer();}});
  T$('tikiReplay').addEventListener('click',()=>{if(tikiLastSettings){T$('tikiPlayerOne').value=tikiLastSettings.names.X;T$('tikiPlayerTwo').value=tikiLastSettings.names.O;T$('tikiDifficulty').value=tikiLastSettings.difficulty;T$('tikiFormat').value=tikiLastSettings.format;T$('tikiTurnTime').value=String(tikiLastSettings.turnSeconds??60);updateModeChoice(tikiLastSettings.mode);T$('tikiFinish').classList.add('hidden');T$('tikiSetup').classList.remove('hidden');startTikiGame();}});
  buildConditions();setupAutocomplete();updateModeChoice('ai');
-
- // Route the legacy game-choice buttons directly into the isolated Tiki-Taka setup.
- // These capture-phase handlers run before the older generic handlers can hide the menu.
- function routeLegacyTikiChoice(event,mode){
-  if(typeof pendingDuelMode==='undefined'||pendingDuelMode!=='tiki')return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  const options=document.getElementById('gameOptions');
-  if(options)options.classList.add('hidden');
-  showTikiSetup();
-  updateModeChoice(mode);
- }
- [['playSolo','ai'],['playDuel','local'],['playOnline','online']].forEach(([id,mode])=>{
-  const button=document.getElementById(id);
-  if(button)button.addEventListener('click',event=>routeLegacyTikiChoice(event,mode),true);
- });
-
  // Expose only read-only diagnostics for later validation of this isolated module.
  window.FutbolChallengeTiki={playerCount:TIKI_PLAYERS.length,conditionCount:TIKI_CONDITIONS.length,generateBoard:(level='normal')=>{const b=generateBoard(level);return b?{rows:b.rows.map(c=>c.label),columns:b.cols.map(c=>c.label),minimumAnswers:b.minCandidates,conditionTypes:[...new Set([...b.rows,...b.cols].map(c=>c.type))]}:null;}};
 })();
