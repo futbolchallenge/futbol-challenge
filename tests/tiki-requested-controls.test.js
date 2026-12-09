@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const h=fs.readFileSync('index.html','utf8');
+assert.match(h,/id="tikiSkipBoard"[^>]*>⏭ Saltar tablero/);
+assert.match(h,/tikiSkipBoard'\)\.addEventListener\('click',skipCurrentBoard\)/);
+assert.match(h,/function changeCurrentBoard\(\)[\s\S]*?s\.starter=s\.turn;[\s\S]*?s\.attempt\+\+;[\s\S]*?startTikiBoard\(true\)/);
+assert.match(h,/async function skipCurrentBoard\(\)/);
+assert.match(h,/action:'skip-board'/);
+assert.match(h,/if\(request\.action==='skip-board'\)[\s\S]*?changeCurrentBoard\(\)/);
+assert.match(h,/T\$\('tikiSkipBoard'\)\.disabled=!canAct/);
+assert.match(h,/function renderBoard\(\)\{[\s\S]*?const canAct=canTurn&&!s\.busy/);
+const render=h.match(/function renderBoard\(\)\{[\s\S]*?\n \}/)?.[0]||'';
+assert(render.length>0);
+assert.doesNotMatch(render,/T\$\('tikiAnswer'\)\.value='';/);
+assert.match(h,/function playAnswer\(answer,byAI=false\)\{[\s\S]*?T\$\('tikiAnswer'\)\.value='';/);
+assert.match(h,/function consumeWrongTurn\([\s\S]*?T\$\('tikiAnswer'\)\.value='';/);
+console.log('OK: botón Saltar tablero, conserva marcador/turno, respeta sincronización online y permite escribir antes o después de seleccionar casilla.');
