@@ -1895,21 +1895,8 @@ document.querySelectorAll('.mode[data-mode]').forEach(b=>b.addEventListener('cli
  const m=b.dataset.mode;if(m==='tournament'){openTournamentSetup();return;}if(m==='duel'){openDuelSetup(null);return;}if(m==='survival'){startSurvival();return;}
  pendingDuelMode=m;$('chosenGameTitle').textContent=b.querySelector('strong').textContent;$('chosenGameDescription').textContent='¿Cómo quieres jugar a '+b.querySelector('strong').textContent+'? Puedes jugar individualmente o retar a otra persona en este mismo minijuego.';$('gameOptions').classList.remove('hidden');$('gameOptions').scrollIntoView({behavior:'smooth',block:'center'});
 }));
-function openTikiEntry(mode){
- const launch=()=>{
-  if(typeof window.FC_TIKI_OPEN_SETUP!=='function')return false;
-  window.FC_TIKI_OPEN_SETUP(mode);
-  return true;
- };
- if(launch())return;
- if(window.FC_DATA_READY&&typeof window.FC_DATA_READY.then==='function'){
-  window.FC_DATA_READY.then(ready=>{
-   if(!ready||!launch())console.error('Tiki-Taka: no se pudo inicializar la configuración.');
-  }).catch(err=>console.error('Tiki-Taka: error al cargar datos.',err));
- }
-}
-$('playSolo').onclick=()=>{if(pendingDuelMode){const m=pendingDuelMode;$('gameOptions').classList.add('hidden');if(m==='tiki'){openTikiEntry('ai');return;}start(m)}};
-$('playDuel').onclick=()=>{if(pendingDuelMode==='tiki'){openTikiEntry('local');return;}openDuelSetup(pendingDuelMode)};
+$('playSolo').onclick=()=>{if(pendingDuelMode){const m=pendingDuelMode;$('gameOptions').classList.add('hidden');start(m)}};
+$('playDuel').onclick=()=>openDuelSetup(pendingDuelMode);
 $('duelFormat').onchange=renderDuelNameFields;
 $('difficulty').onchange=()=>{if(!$('duelSetup').classList.contains('hidden'))renderDuelNameFields();};
 $('duelFormatCards').querySelectorAll('[data-duel-format]').forEach(card=>card.onclick=()=>{
@@ -2442,7 +2429,7 @@ updateStats();
   tikiState={mode,difficulty:level,format,target,turnSeconds:selectedTurnSeconds(),turnDeadlineAt:0,names:{X:x,O:o},wins:{X:0,O:0},draws:0,boardNumber:1,attempt:1,starter:'X',turn:'X',cells:[],used:new Set(),history:[],selected:null,busy:false,board:null};
   T$('tikiSetup').classList.add('hidden');T$('tikiFinish').classList.add('hidden');T$('tikiPlay').classList.remove('hidden');startTikiBoard();
  }
- function showTikiSetup(){T$('home').classList.add('hidden');T$('tikiPlay').classList.add('hidden');T$('tikiFinish').classList.add('hidden');T$('tikiSetup').classList.remove('hidden');T$('tikiSetup').scrollIntoView({behavior:'smooth',block:'start'});}\n window.FC_TIKI_OPEN_SETUP=mode=>{showTikiSetup();if(mode)updateModeChoice(mode);return true;};
+ function showTikiSetup(){T$('home').classList.add('hidden');T$('tikiPlay').classList.add('hidden');T$('tikiFinish').classList.add('hidden');T$('tikiSetup').classList.remove('hidden');T$('tikiSetup').scrollIntoView({behavior:'smooth',block:'start'});}
  function showHome(){T$('tikiSetup').classList.add('hidden');T$('tikiPlay').classList.add('hidden');T$('tikiFinish').classList.add('hidden');T$('home').classList.remove('hidden');tikiState=null;if(onlineSession){clearOnlineSubscriptions();onlineSession=null;onlineStarted=false;}}
  function updateModeChoice(mode){tikiMode=mode;T$('tikiModeChoices').querySelectorAll('[data-tiki-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.tikiMode===mode));T$('tikiPlayerTwoWrap').classList.toggle('hidden',mode==='ai'||mode==='online');T$('tikiFormatWrap').classList.toggle('hidden',mode==='ai');T$('tikiOnlinePanel').classList.toggle('hidden',mode!=='online');T$('tikiStart').style.display=mode==='online'?'none':'';T$('tikiStart').disabled=false;T$('tikiStart').textContent='Empezar partida ⚽';const label=T$('tikiPlayerOne').closest('label');if(label&&label.firstChild)label.firstChild.textContent=mode==='online'?'Tu apodo':'Nombre del jugador 1';if(mode==='online')createOrJoinGuard();}
  function setupAutocomplete(){
@@ -2470,6 +2457,23 @@ updateStats();
  T$('tikiAnswer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitTikiAnswer();}});
  T$('tikiReplay').addEventListener('click',()=>{if(tikiLastSettings){T$('tikiPlayerOne').value=tikiLastSettings.names.X;T$('tikiPlayerTwo').value=tikiLastSettings.names.O;T$('tikiDifficulty').value=tikiLastSettings.difficulty;T$('tikiFormat').value=tikiLastSettings.format;T$('tikiTurnTime').value=String(tikiLastSettings.turnSeconds??60);updateModeChoice(tikiLastSettings.mode);T$('tikiFinish').classList.add('hidden');T$('tikiSetup').classList.remove('hidden');startTikiGame();}});
  buildConditions();setupAutocomplete();updateModeChoice('ai');
+
+ // Route the legacy game-choice buttons directly into the isolated Tiki-Taka setup.
+ // These capture-phase handlers run before the older generic handlers can hide the menu.
+ function routeLegacyTikiChoice(event,mode){
+  if(typeof pendingDuelMode==='undefined'||pendingDuelMode!=='tiki')return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const options=document.getElementById('gameOptions');
+  if(options)options.classList.add('hidden');
+  showTikiSetup();
+  updateModeChoice(mode);
+ }
+ [['playSolo','ai'],['playDuel','local'],['playOnline','online']].forEach(([id,mode])=>{
+  const button=document.getElementById(id);
+  if(button)button.addEventListener('click',event=>routeLegacyTikiChoice(event,mode),true);
+ });
+
  // Expose only read-only diagnostics for later validation of this isolated module.
  window.FutbolChallengeTiki={playerCount:TIKI_PLAYERS.length,conditionCount:TIKI_CONDITIONS.length,generateBoard:(level='normal')=>{const b=generateBoard(level);return b?{rows:b.rows.map(c=>c.label),columns:b.cols.map(c=>c.label),minimumAnswers:b.minCandidates,conditionTypes:[...new Set([...b.rows,...b.cols].map(c=>c.type))]}:null;}};
 })();
@@ -3494,18 +3498,7 @@ try {
  $('multiOnlineCreate').addEventListener('click',createRoom);$('multiOnlineJoin').addEventListener('click',joinRoom);$('multiOnlineStart').addEventListener('click',()=>startRoom().catch(err=>status(err.message,'bad')));$('multiOnlineCopyCode').addEventListener('click',copyRoomCode);
  $('multiOnlineFormat').addEventListener('change',updateOnlineRoundChoices);
  $('multiOnlineBack').addEventListener('click',()=>{if(window.FC_MULTI_SESSION?.started){status('La partida sigue activa en la sala. Puedes volver al menú, pero no se borrará automáticamente.');return;}showHomeAndDetach();$('multiOnlineSetup').classList.add('hidden');$('home').classList.remove('hidden');$('gameOptions').classList.add('hidden');$('tournamentSetup').classList.add('hidden');});
- $('playOnline').addEventListener('click',()=>{if(pendingDuelMode==='tiki'){openTikiEntry('online');return;}openOnlineSetup(pendingDuelMode,'duel')});
- // Capture Tiki-Taka mode buttons before legacy menu handlers can hide the chooser without opening Tiki setup.
- [['playSolo','ai'],['playDuel','local'],['playOnline','online']].forEach(([id,mode])=>{
-  const button=$(id);
-  button.addEventListener('click',event=>{
-   if(pendingDuelMode!=='tiki')return;
-   event.preventDefault();event.stopImmediatePropagation();
-   $('gameOptions').classList.add('hidden');
-   openTikiEntry(mode);
-  },true);
- });
-
+ $('playOnline').addEventListener('click',()=>openOnlineSetup(pendingDuelMode,'duel'));
  $('duelGoOnline').addEventListener('click',()=>openOnlineSetup(pendingDuelMode,'duel'));
  $('tournamentGoOnline').addEventListener('click',()=>openOnlineSetup(null,'tournament'));
  // If the host exits during a room, close the online session locally. Existing local/solo behavior is untouched.
