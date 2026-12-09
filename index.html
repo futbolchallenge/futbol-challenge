@@ -910,7 +910,7 @@ button.mode > small{
 <div id="normalFinalGrid" class="resultgrid"><div class="stat"><small>PUNTOS DE PARTIDA</small><b id="finalScore">0</b></div><div class="stat"><small>ACIERTOS</small><b id="finalCorrect">0/10</b></div><div class="stat"><small>PRECISIÓN</small><b id="finalPct">0%</b></div><div class="stat"><small>PUNTOS ACUMULADOS</small><b id="finalTotal">0</b></div></div><div class="actions" style="justify-content:center"><button id="replay" class="btn">Jugar otra vez</button><button id="homebtn" class="btn secondary">Volver al menú</button></div></section>
 
 <section id="tikiSetup" class="tiki-shell hidden">
- <div class="tiki-top"><div><div class="eyebrow">NUEVO MINIJUEGO · FÚTBOL CHALLENGE 12.0</div><h2 class="tiki-title"><span class="fc-art fc-art-12" style="width:42px;height:42px;vertical-align:middle;border-radius:8px" aria-hidden="true"></span> TIKI-TAKA TOE</h2></div><span class="tag">3 × 3 · FÚTBOL</span></div>
+ <div class="tiki-top"><div><div class="eyebrow">MINIJUEGO · FÚTBOL CHALLENGE 13.0</div><h2 class="tiki-title"><span class="fc-art fc-art-12" style="width:42px;height:42px;vertical-align:middle;border-radius:8px" aria-hidden="true"></span> TIKI-TAKA TOE</h2></div><span class="tag">3 × 3 · FÚTBOL</span></div>
  <p class="tiki-sub">Cruza dos condiciones futbolísticas y encuentra un jugador que cumpla ambas. No hay pistas ni ayudas.</p>
  <h3>1. Elige cómo jugar</h3>
  <div class="tiki-choice-grid" id="tikiModeChoices">
@@ -949,7 +949,7 @@ button.mode > small{
  <div class="tiki-actions"><button class="btn secondary" id="tikiBackHome" type="button">← Volver al menú</button><button class="btn" id="tikiStart" type="button">Empezar partida ⚽</button></div>
 </section>
 <section id="tikiPlay" class="tiki-shell hidden">
- <div class="tiki-top"><div><div class="eyebrow">FÚTBOL CHALLENGE 12.0</div><h2 class="tiki-title"><span class="fc-art fc-art-12" style="width:42px;height:42px;vertical-align:middle;border-radius:8px" aria-hidden="true"></span> TIKI-TAKA TOE</h2></div><button class="btn secondary" id="tikiExitSetup" type="button">← Configuración</button></div>
+ <div class="tiki-top"><div><div class="eyebrow">FÚTBOL CHALLENGE 13.0</div><h2 class="tiki-title"><span class="fc-art fc-art-12" style="width:42px;height:42px;vertical-align:middle;border-radius:8px" aria-hidden="true"></span> TIKI-TAKA TOE</h2></div><button class="btn secondary" id="tikiExitSetup" type="button">← Configuración</button></div>
  <div class="tiki-turnbar"><span class="tiki-pill" id="tikiBoardLabel">TABLERO 1</span><span class="tiki-pill" id="tikiDifficultyLabel">DIFICULTAD NORMAL</span><span class="tiki-pill x" id="tikiTurnLabel">TURNO: X</span><span class="tiki-pill tiki-timer" id="tikiTimerLabel" aria-live="off">⏱ 01:00</span></div>
  <div class="tiki-score" id="tikiSeriesScore"><div class="tiki-scorebox"><small id="tikiNameX">Jugador 1 · X</small><b id="tikiWinsX" style="color:#20c477">0</b><small>tableros ganados</small></div><b>VS</b><div class="tiki-scorebox"><small id="tikiNameO">Jugador 2 · O</small><b id="tikiWinsO" style="color:#6eb8ff">0</b><small>tableros ganados</small></div></div>
  <div class="tiki-board-wrap"><div class="tiki-board" id="tikiBoard" aria-label="Tablero de Tiki-Taka Toe"></div></div>
@@ -969,7 +969,7 @@ button.mode > small{
  </div>
 </section>
 
-<footer>FÚTBOL CHALLENGE 12.0 · Lanzamiento oficial · Juego de entretenimiento no oficial · Multijugador local y online: 1v1, todos contra todos de 3 o 4 participantes, 2v2 y torneos eliminatorios. Las fotografías y escudos requieren internet; preguntas y camisetas funcionan sin conexión.</footer>
+<footer>FÚTBOL CHALLENGE 13.0 · Juego de entretenimiento no oficial. Las fotografías y los escudos requieren conexión a internet; las preguntas y las camisetas funcionan sin conexión.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2145,7 +2145,10 @@ updateStats();
  let TIKI_CONDITIONS=[];
  let tikiMode='ai',tikiState=null,tikiLastSettings=null;
  let onlineSession=null,onlineRoomUnsub=null,onlineRequestsUnsub=null,onlineStarted=false,onlineHandledRequests=new Set(),onlineRequestQueue=[],onlineRequestProcessing=false;
- const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ function fcNormalizeTikiPlayerName(value){
+  return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ }
+ const norm=fcNormalizeTikiPlayerName;
  const TIKI_EASY_CLUBS=new Set([
   'Real Madrid','Barcelona','Manchester United','Liverpool','Chelsea','Arsenal','Manchester City',
   'Bayern Múnich','Juventus','AC Milan','Inter de Milán','PSG','Atlético de Madrid',
