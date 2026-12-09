@@ -2061,7 +2061,13 @@ updateStats();
  let onlineSession=null,onlineRoomUnsub=null,onlineRequestsUnsub=null,onlineStarted=false,onlineHandledRequests=new Set(),onlineRequestQueue=[],onlineRequestProcessing=false;
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const TIKI_EASY_CLUBS=new Set([
-  'Real Madrid','Barcelona','Manchester United','Liverpool','Chelsea','Arsenal','Manchester City','Bayern Múnich','Juventus','AC Milan','Inter de Milán','PSG','Atlético de Madrid','Borussia Dortmund','Ajax Amsterdam','Benfica','FC Porto','Tottenham Hotspur','Napoli','Roma'
+  'Real Madrid','Barcelona','Manchester United','Liverpool','Chelsea','Arsenal','Manchester City',
+  'Bayern Múnich','Juventus','AC Milan','Inter de Milán','PSG','Atlético de Madrid',
+  'Borussia Dortmund','Ajax Amsterdam','Benfica','FC Porto','Tottenham Hotspur','Napoli','Roma',
+  'Sevilla','Valencia','Villarreal','Athletic Club','Newcastle United','Everton','West Ham United',
+  'Aston Villa','Real Betis','Real Sociedad','Marseille','Lyon','AS Monaco','Lille',
+  'Bayer Leverkusen','RB Leipzig','Eintracht Frankfurt','PSV Eindhoven','Feyenoord Rotterdam',
+  'Sporting CP','Galatasaray','Fenerbahçe','Celtic','Rangers'
  ].map(norm));
  const TIKI_NORMAL_CLUBS=new Set([
   'Sevilla','Valencia','Villarreal','Athletic Club','Newcastle United','Everton','West Ham United','Aston Villa','Crystal Palace','Fulham','Leicester City','Leeds United','Nottingham Forest','Wolverhampton Wanderers','Brighton & Hove Albion',
