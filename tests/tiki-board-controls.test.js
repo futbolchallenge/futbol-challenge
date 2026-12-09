@@ -1,0 +1,15 @@
+const fs=require('fs');
+const html=fs.readFileSync('index.html','utf8');
+const assert=require('assert');
+assert.match(html,/id="tikiSkipBoard"[^>]*>⏭ Saltar tablero/);
+assert.match(html,/tikiSkipBoard'\)\.addEventListener\('click',skipCurrentBoard\)/);
+assert.match(html,/function skipCurrentBoard\(\)/);
+assert.match(html,/s\.starter=s\.turn;\s*s\.attempt\+\+;/);
+assert.match(html,/startTikiBoard\(true\)/);
+assert.match(html,/T\$\('tikiSkipBoard'\)\.disabled=!canAct/);
+const render=html.match(/function renderBoard\(\)\{[\s\S]*?\n \}/)?.[0]||'';
+assert(render.length>0);
+assert.doesNotMatch(render,/T\$\('tikiAnswer'\)\.value='';/);
+assert.match(html,/s\.cells\[i\]=\{symbol:s\.turn,player:p\.name\};s\.used\.add\(p\.name\);T\$\('tikiAnswer'\)\.value='';/);
+assert.match(html,/const msg=overrideMessage\|\|T\$\('tikiFeedback'\)\.textContent;T\$\('tikiAnswer'\)\.value='';/);
+console.log('OK: saltar tablero genera uno nuevo y se puede escribir antes o después de seleccionar casilla.');
