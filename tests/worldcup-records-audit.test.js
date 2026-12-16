@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const match=html.match(/DB\.intruder=(\[[\s\S]*?\]);\n/);assert.ok(match,'DB.intruder debe estar disponible');
+const sandbox={DB:{}};vm.runInNewContext(`DB.intruder=${match[1]}`,sandbox);
+const q=sandbox.DB.intruder.find(item=>item.id==='variety-wc-001');
+assert.ok(q,'falta la pregunta de máximos goleadores mundialistas');
+assert.equal(q.players[q.answer],'Zinedine Zidane');
+assert.match(q.trait,/Klose fue el máximo goleador en solitario en 2006 con cinco tantos/);
+assert.doesNotMatch(q.trait,/Klose compartió el liderato/);
+console.log('OK: Klose figura como máximo goleador en solitario del Mundial 2006.');

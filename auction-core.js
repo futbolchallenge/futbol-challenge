@@ -120,7 +120,7 @@
    if(!voters.length||!kinds.length)return false;
    return kinds.every(kind=>voters.every(uid=>Boolean(v.votes?.[kind.id]?.[uid])));
  }
- function closeVotingState(state,now,random=Math.random){
+ function closeVotingState(state,now){
    const s=clone(state),v=s.voting;
    if(!v||v.closed)throw Error('No hay una votación abierta.');
    v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};
@@ -130,17 +130,7 @@
    const targets=voters.map(p=>p.uid);
    for(const kind of v.voteKinds){
      v.votes[kind.id]=v.votes[kind.id]||{};
-     const eligible=kind.kind==='slot'
-       ? voters.filter(p=>p.squad?.some(x=>x.slot===kind.slot))
-       : kind.kind==='coach'
-         ? voters.filter(p=>p.squad?.some(x=>x.slot===12))
-         : voters;
-     const eligibleIds=eligible.map(p=>p.uid);
-     for(const voter of voters){
-       if(!v.votes[kind.id][voter.uid]&&eligibleIds.length){
-         v.votes[kind.id][voter.uid]=eligibleIds[Math.floor(random()*eligibleIds.length)];
-       }
-     }
+     // Los votos no emitidos permanecen en blanco; nunca inventamos votos al cerrar.
    }
    const points={};targets.forEach(id=>points[id]=0);
    const results={};
