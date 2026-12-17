@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fútbol Challenge 15.0 — Subasta online</title>
+<title>Fútbol Challenge 15.0</title>
 <style>
 :root{--bg:#08111f;--panel:#111e30;--panel2:#17273d;--line:#263b54;--text:#f3f7fb;--muted:#9eb0c4;--green:#20c477;--gold:#ffc857;--red:#ff6677}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173c36 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
@@ -292,6 +292,25 @@ footer{color:#82999d;border-top:1px solid #203c48;margin-top:34px;padding-top:22
 .lineup-player{min-width:76px;max-width:130px;flex:1 1 76px;text-align:center;padding:7px 5px;border-radius:9px;background:rgba(7,27,20,.66);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:700;line-height:1.2;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:48px}
 .lineup-player small{font-size:9px;opacity:.75;letter-spacing:.06em}
 .lineup-player.missing{background:rgba(245,190,54,.18);border:1px dashed #ffd166;color:#ffe5a3}
+
+/* Ajuste de tamaño: ilustraciones de los tres minijuegos nuevos al mismo tamaño que las demás tarjetas */
+.mode[data-mode="intruder"] .fc-art,
+.mode[data-mode="connection"] .fc-art,
+.mode[data-mode="lineup"] .fc-art{
+  width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;
+  flex:0 0 112px!important;display:block!important;background-size:cover!important;
+  border-radius:14px!important;
+}
+@media(max-width:850px){
+ .mode[data-mode="intruder"] .fc-art,
+ .mode[data-mode="connection"] .fc-art,
+ .mode[data-mode="lineup"] .fc-art{width:92px!important;height:92px!important;min-width:92px!important;min-height:92px!important;flex-basis:92px!important}
+}
+@media(max-width:620px){
+ .mode[data-mode="intruder"] .fc-art,
+ .mode[data-mode="connection"] .fc-art,
+ .mode[data-mode="lineup"] .fc-art{width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important;flex-basis:78px!important}
+}
 </style>
 <style>
 
@@ -770,7 +789,7 @@ button.mode > small{
   </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 15.0 · SUBASTA ONLINE</div></header>
+<header class="top"><div class="brand">⚽ <span>FÚTBOL CHALLENGE</span> / ARCADE</div><div class="tag">EDICIÓN 15.0</div></header>
 <section id="home">
  <div class="hero"><div class="eyebrow">EL SHOW DEL FÚTBOL EMPIEZA AQUÍ</div><h1>¿ERES UN<br>FENÓMENO?</h1><p>Trivia, imágenes, camisetas, estadísticas, torneos eliminatorios, comodines, torneos eliminatorios y supervivencia. Juega solo o reta a tus amigos.</p></div>
  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><small>RÉCORD PERSONAL</small><b id="record">0</b></div><div class="stat"><small>PUNTOS TOTALES</small><b id="totalPoints">0</b></div><div class="stat"><small>PARTIDAS</small><b id="played">0</b></div><div class="stat"><small>MEJOR ACIERTO</small><b id="bestpct">—</b></div></div>
