@@ -95,7 +95,7 @@
  }
  function castVoteState(state,uid,voteId,targetUid,now){
    const s=clone(state),v=s.voting;
-   if(!v||v.closed||now>v.deadline)throw Error('La votación está cerrada.');
+   if(!v||v.closed||now>=v.deadline)throw Error('La votación está cerrada.');
    // RTDB elimina objetos vacíos ({}) al persistirlos. Recrear el mapa antes
    // de indexar por 'slot:1', 'coach' o 'team' evita el TypeError en el primer voto.
    v.votes=v.votes&&typeof v.votes==='object'?v.votes:{};

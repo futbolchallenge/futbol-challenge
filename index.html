@@ -1197,9 +1197,6 @@ function questionDifficultyLegacy(m,item){
  }
  return 3;
 }
-// Escala de reconocimiento para ¿Quién soy?: la dificultad no debe depender de
-// nombres marginales. Se conservan futbolistas conocidos y se aumenta la precisión
-// de las pistas, no la rareza del protagonista.
 const WHO_RECOGNITION_TIERS={
  1:[
   'Lionel Messi','Cristiano Ronaldo','Pelé','Diego Maradona','Zinedine Zidane','Ronaldinho','Neymar','Kylian Mbappé','Erling Haaland','Johan Cruyff','Thiago Silva','Robert Lewandowski','Timo Werner','Willian','Bernardo Silva','Paulo Dybala','Rafael Leão','Christian Pulisic','Kyle Walker','Marcus Rashford'
@@ -1219,42 +1216,17 @@ const WHO_RECOGNITION_TIERS={
   'Zinedine Zidane','Thierry Henry','Ronaldo Nazário','Ronaldinho','Kaká','Andrea Pirlo','Francesco Totti','Alessandro Del Piero','Gianluigi Buffon','Iker Casillas','Carles Puyol','Xabi Alonso','David Villa','Fernando Torres','Steven Gerrard','Frank Lampard','Wayne Rooney','Didier Drogba','Samuel Eto’o','Arjen Robben','Wesley Sneijder','Luka Modrić','Luis Suárez','Sergio Agüero','Ángel Di María','Carlos Tévez','Hernán Crespo','Juan Román Riquelme','Radamel Falcao','James Rodríguez','Yaya Touré','Michael Essien','Franck Ribéry','Bastian Schweinsteiger','Philipp Lahm','Miroslav Klose','Pavel Nedvěd','Andriy Shevchenko','Henrik Larsson','Dennis Bergkamp','Gianluca Zambrotta','Keisuke Honda','Santi Cazorla','Michael Carrick'
  ]
 };
-const WHO_RECOGNITION=new Map();
-for(const [tier,names] of Object.entries(WHO_RECOGNITION_TIERS))for(const name of names){
- const key=name.toLocaleLowerCase('es');
- WHO_RECOGNITION.set(key,Number(tier));
-}
-function whoRecognitionRank(name){return WHO_RECOGNITION.get(String(name||'').toLocaleLowerCase('es'))||0;}
+
+// La dificultad de cada pregunta procede de su etiqueta editorial guardada en el banco.
+// No se infiere por una lista parcial de nombres ni se redistribuye por orden alfabético.
 function baseQuestionDifficulty(m,item){
- if(m==='who')return whoRecognitionRank(item?.[0]);
  if(item&&Number.isInteger(item[item.length-1])&&item[item.length-1]>=1&&item[item.length-1]<=5)return item[item.length-1];
  return questionDifficultyLegacy(m,item);
 }
-// Normaliza los bancos que originalmente no tenían preguntas en los cinco
-// niveles. La redistribución conserva el orden de dificultad y evita que un
-// minijuego termine antes de tiempo por tener niveles vacíos.
-const PROGRESSIVE_RANK_OVERRIDES=new WeakMap();
-function splitRankGroup(mode,baseRank,targetRanks){
- const group=(DB[mode]||[]).filter(item=>baseQuestionDifficulty(mode,item)===baseRank)
-  .slice().sort((a,b)=>String(itemKey(mode,a)).localeCompare(String(itemKey(mode,b)),'es'));
- if(!group.length)return;
- group.forEach((item,i)=>{
-  const bucket=Math.min(targetRanks.length-1,Math.floor(i*targetRanks.length/group.length));
-  PROGRESSIVE_RANK_OVERRIDES.set(item,targetRanks[bucket]);
- });
+function questionDifficulty(m,item){
+ if(m==='intruder'||m==='connection'||m==='lineup')return item.rank||3;
+ return baseQuestionDifficulty(m,item);
 }
-// Verdadero/falso: el banco base estaba clasificado casi todo como difícil.
-splitRankGroup('vf',3,[1,2,3]);
-// Estadísticas: los datos de temporada se separan en los niveles bajos/medios
-// y los registros más exigentes conservan experto e imposible.
-splitRankGroup('stats',3,[1,2]);
-splitRankGroup('stats',4,[3,4]);
-// Ojo de Halcón distribuye las imágenes por los cinco niveles según reconocimiento y procedencia.
-// No se reciclan fotos para rellenar un nivel: se prefieren menos rondas a repetir imágenes.
-function questionDifficulty(m,item){if(m==='intruder')return item.rank||3;if(m==='connection')return item.rank||3;
- return PROGRESSIVE_RANK_OVERRIDES.get(item)||baseQuestionDifficulty(m,item);
-}
-
 function takeProgressive(scored,needed){
  // La escalada se reparte por bloques exactos: 1=fácil, 2=intermedio,
  // 3=difícil, 4=experto y 5=imposible. Nunca se toma una pregunta de
@@ -1279,9 +1251,9 @@ function applyDifficulty(m,pool,needed=1){
  if(level==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
- if(level==='easy')ordered=[...groups[1],...groups[2]];
- else if(level==='normal')ordered=[...groups[2],...groups[3]];
- else if(level==='hard')ordered=[...groups[3],...groups[4]];
+ if(level==='easy')ordered=groups[1];
+ else if(level==='normal')ordered=groups[2];
+ else if(level==='hard')ordered=groups[3];
  else if(level==='expert')ordered=[...groups[4]];
  else if(level==='impossible')ordered=[...groups[5]];
  if(!ordered.length)return [];
@@ -1295,9 +1267,9 @@ function selectEntriesForSession(entries,needed){
  if(difficultyLevel()==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  let ordered=[];
- if(difficultyLevel()==='easy')ordered=[...groups[1],...groups[2]];
- else if(difficultyLevel()==='normal')ordered=[...groups[2],...groups[3]];
- else if(difficultyLevel()==='hard')ordered=[...groups[3],...groups[4]];
+ if(difficultyLevel()==='easy')ordered=groups[1];
+ else if(difficultyLevel()==='normal')ordered=groups[2];
+ else if(difficultyLevel()==='hard')ordered=groups[3];
  else if(difficultyLevel()==='expert')ordered=[...groups[4]];
  else if(difficultyLevel()==='impossible')ordered=[...groups[5]];
  if(!ordered.length)return [];
@@ -1308,7 +1280,7 @@ function currentQuestionRank(){
   return questionDifficulty(lastItem.sourceMode,lastItem.raw);
  return questionDifficulty(mode,lastItem);
 }
-function rankName(rank){return rank===1?'FÁCIL':rank===2?'INTERMEDIO':rank===3?'DIFÍCIL':rank===4?'EXPERTO':'IMPOSIBLE';}
+function rankName(rank){return rank===1?'FÁCIL':rank===2?'NORMAL':rank===3?'DIFÍCIL':rank===4?'EXPERTO':'IMPOSIBLE';}
 function unseenPool(m,needed=1){
  // Devuelve el banco disponible SIN aplicar dificultad. La selección por
  // niveles se hace una sola vez en applyDifficulty/selectEntriesForSession.
@@ -1321,15 +1293,21 @@ function updateStats(){$('record').textContent=record.toLocaleString('es-CO');$(
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 
 function jerseySvg(pattern){
- const fills={"solid-yellow":"#e8c928","solid-orange":"#f07819","solid-white":"#f4f4f4","solid-blue":"#1664b6","solid-red":"#c91d32","solid-green":"#15864a","stripes-blue":"#87cde9","stripes-blue-white":"#f5f5f5","stripes-black":"#f2f2f2","stripes-red":"#f1f1f1","stripes-red-black":"#121212","stripes-red-white":"#f5f5f5","colombia-yellow-blue":"#e8c928","stripes-blue-red":"#213c99","stripes-blue-black":"#111827","checker-red":"#f4f4f4","sash-red":"#f5f5f5","horizontal-blue-yellow":"#143d91","hoops-green":"#f6f6f6","arsenal-red-white":"#d71930"};
+ const fills={"solid-yellow":"#e8c928","solid-orange":"#f07819","solid-white":"#f4f4f4","solid-blue":"#1664b6","solid-red":"#c91d32","solid-green":"#15864a","solid-purple":"#6d2b83","solid-pink":"#f18ab5","stripes-blue":"#87cde9","stripes-blue-white":"#f5f5f5","stripes-black":"#e8c928","stripes-black-white":"#f4f4f4","stripes-red":"#f1f1f1","stripes-red-black":"#121212","stripes-red-white":"#f5f5f5","colombia-yellow-blue":"#e8c928","stripes-blue-red":"#213c99","stripes-blue-black":"#111827","checker-red":"#f4f4f4","checker-blue-white":"#f4f4f4","sash-red":"#f5f5f5","horizontal-blue-yellow":"#143d91","hoops-green":"#f6f6f6","arsenal-red-white":"#d71930","pink-black":"#f18ab5","green-red-yellow":"#15864a","pattern-green":"#15864a","split-red-yellow":"#c91d32","central-red-stripe":"#f4f4f4","checker-red-white":"#f4f4f4","diagonal-red-band":"#f4f4f4","green-yellow":"#15864a","hoops-green-white":"#f4f4f4","horizontal-yellow-band":"#143d91","red-green":"#c91d32","solid-blue-red-white":"#1664b6","solid-blue-white":"#1664b6","solid-green-white":"#15864a","solid-red-blue":"#c91d32","solid-red-white":"#c91d32","solid-skyblue":"#87cde9","solid-white-black":"#f4f4f4","solid-white-blue":"#f4f4f4","solid-white-red":"#f4f4f4","solid-yellow-blue":"#e8c928","split-red-white":"#f4f4f4","stripes-green-white":"#f4f4f4","white-blue-v":"#f4f4f4","yellow-navy":"#e8c928"};
  const base=fills[pattern]||'#eeeeee';let patternSvg='';
- if(pattern.startsWith('stripes')){const c=pattern==='stripes-black'?'#111':pattern==='stripes-red'?'#c52232':pattern==='stripes-red-black'?'#c52232':pattern==='stripes-red-white'?'#c52232':pattern==='stripes-blue-white'?'#7ac3e5':pattern==='stripes-blue-red'?'#ab1745':'#101820';patternSvg=`<path d="M48 39h18v72H48z M84 39h18v72H84z M120 39h18v72h-18z" fill="${c}"/>`;}
- if(pattern==='checker-red')patternSvg='<path fill="#c91d32" d="M48 42h24v22H48zm48 0h24v22H96zM72 64h24v22H72zm48 0h24v22h-24zM48 86h24v22H48zm48 0h24v22H96z"/>';
- if(pattern==='sash-red')patternSvg='<path d="M48 45L133 108" stroke="#bd1830" stroke-width="17"/>';
- if(pattern==='horizontal-blue-yellow')patternSvg='<path d="M49 65h92v24H49z" fill="#e6be21"/>';
- if(pattern==='hoops-green')patternSvg='<path d="M48 52h92v12H48zm0 27h92v12H48z" fill="#14834b"/>';
+ if(pattern.startsWith('stripes')){const c=pattern==='stripes-black'?'#111':pattern==='stripes-red'?'#c52232':pattern==='stripes-red-black'?'#121212':pattern==='stripes-red-white'?'#c52232':pattern==='stripes-blue-white'?'#7ac3e5':pattern==='stripes-blue-red'?'#ab1745':pattern==='stripes-black-white'?'#111827':pattern==='stripes-blue-black'?'#111827':'#101820';patternSvg=`<path d="M48 39h18v72H48z M84 39h18v72H84z M120 39h18v72h-18z" fill="${c}"/>`;}
+ if(pattern==='checker-red'||pattern==='checker-blue-white'||pattern==='checker-red-white'){const c=pattern==='checker-blue-white'?'#1455a0':'#c91d32';patternSvg=`<path fill="${c}" d="M48 42h24v22H48zm48 0h24v22H96zM72 64h24v22H72zm48 0h24v22h-24zM48 86h24v22H48zm48 0h24v22H96z"/>`;}
+ if(pattern==='sash-red'||pattern==='diagonal-red-band')patternSvg='<path d="M48 45L133 108" stroke="#bd1830" stroke-width="17"/>';
+ if(pattern==='horizontal-blue-yellow'||pattern==='horizontal-yellow-band')patternSvg='<path d="M49 65h92v24H49z" fill="#e6be21"/>';
+ if(pattern==='hoops-green'||pattern==='hoops-green-white')patternSvg='<path d="M48 52h92v12H48zm0 27h92v12H48z" fill="#14834b"/>';
  if(pattern==='arsenal-red-white')patternSvg='<path d="M48 42h21v34H48zm71 0h21v34h-21z" fill="#f5f5f5"/>';
  if(pattern==='colombia-yellow-blue')patternSvg='<path d="M49 69h92v12H49z" fill="#17489b"/><path d="M49 84h92v8H49z" fill="#c51d32"/>';
+ if(pattern==='split-red-yellow'||pattern==='split-red-white')patternSvg='<path d="M95 38h47v74H95z" fill="#111827"/>';
+ if(pattern==='pink-black')patternSvg='<path d="M48 48h92v18H48zm0 37h92v18H48z" fill="#171717"/>';
+ if(pattern==='green-red-yellow')patternSvg='<path d="M48 88h92v18H48z" fill="#c91d32"/><path d="M87 39h18v73H87z" fill="#e8c928"/>';
+ if(pattern==='central-red-stripe')patternSvg='<path d="M87 38h18v74H87z" fill="#c91d32"/>';
+ if(pattern==='white-blue-v')patternSvg='<path d="M48 42l45 35 45-35" fill="none" stroke="#164a91" stroke-width="12"/>';
+ if(pattern==='pattern-green')patternSvg='<path d="M48 48l92 18v13L48 61zm0 34l92 18v10L48 96z" fill="#f4f4f4" opacity=".8"/>';
  return `<svg viewBox="0 0 190 150" role="img" aria-label="Ilustración de camiseta"><path d="M60 20 28 37 8 68l26 17 15-17v66h92V68l15 17 26-17-20-31-32-17-18 14H78z" fill="${base}" stroke="#d9e5ed" stroke-width="4" stroke-linejoin="round"/>${patternSvg}<path d="M77 20q18 23 36 0" fill="none" stroke="#d9e5ed" stroke-width="5"/></svg>`;
 }
 function activeLifelines(){
