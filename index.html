@@ -1133,7 +1133,7 @@ for(const [bank,keyFn] of Object.entries(FC_BANK_KEYS)){
  DB[bank]=DB[bank].filter(item=>{const key=keyFn(item);if(seenKeys.has(key))return false;seenKeys.add(key);return true;});
 }
 
-function itemKey(m,item){if(m==='intruder'||m==='connection'||m==='lineup')return item.id;return m==='quiz'?item[1]:m==='career'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='vf'?item[0]:m==='photo'?String(item[3]||item[0]):m==='who'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='stats'?item[1]:m==='jersey'?String(item[0])+'|'+String(item[1]):m==='badge'?String(item[0])+'|'+String(item[1]):item[0]}
+function itemKey(m,item){if(m==='intruder'||m==='connection'||m==='lineup'||m==='mysteryMatch')return item.id;return m==='quiz'?item[1]:m==='career'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='vf'?item[0]:m==='photo'?String(item[3]||item[0]):m==='who'?String(item[0])+'|'+(Array.isArray(item[1])?item[1].join('|'):item[1]):m==='stats'?item[1]:m==='jersey'?String(item[0])+'|'+String(item[1]):m==='badge'?String(item[0])+'|'+String(item[1]):item[0]}
 function saveSeen(){localStorage.setItem(SEEN_KEY,JSON.stringify(seen))}
 function difficultyLevel(){return $('difficulty')?.value||'progressive';}
 function difficultyConfig(){
@@ -1240,7 +1240,7 @@ function baseQuestionDifficulty(m,item){
  return questionDifficultyLegacy(m,item);
 }
 function questionDifficulty(m,item){
- if(m==='intruder'||m==='connection'||m==='lineup')return item.rank||3;
+ if(m==='intruder'||m==='connection'||m==='lineup'||m==='mysteryMatch')return item.rank||3;
  return baseQuestionDifficulty(m,item);
 }
 function takeProgressive(scored,needed){
@@ -1303,7 +1303,8 @@ function unseenPool(m,needed=1){
  // Antes se filtraba aquí y luego otra vez al iniciar la partida: eso
  // reducía artificialmente los cupos (por ejemplo, 7 fáciles en vez de 10).
  let used=new Set(seen[m]||[]);
- return DB[m].filter(item=>!used.has(itemKey(m,item)));
+ const source=m==='mysteryMatch'?(window.FC_MYSTERY_MATCH_BANK||[]):(DB[m]||[]);
+ return source.filter(item=>!used.has(itemKey(m,item)));
 }
 function updateStats(){$('record').textContent=record.toLocaleString('es-CO');$('totalPoints').textContent=totalPoints.toLocaleString('es-CO');$('played').textContent=played;$('bestpct').textContent=played?bestPct+'%':'—';const labels={intruder:'El intruso',connection:'Conexión futbolera',lineup:'Alineación misteriosa',quiz:'Trivia',career:'Jugadores',vf:'Verdadero/falso',badge:'Clubes',photo:'Imágenes',who:'¿Quién soy?',stats:'Estadísticas',jersey:'Camisetas'};$('poolSummary').innerHTML='<b style="color:var(--text)">Banco ampliado:</b> '+Object.entries(DB).map(([k,v])=>labels[k]+': <b style="color:var(--text)">'+v.length+'</b>').join(' · ')+'<br><b style="color:var(--text)">TOTAL: '+Object.values(DB).reduce((a,v)=>a+v.length,0)+' preguntas y desafíos.</b> El historial se guarda por modalidad y las preguntas no se repiten hasta agotar cada banco.<br><span style="color:var(--muted);font-size:12px">Banco de datos 11footy Dataset · CC BY-NC 4.0 · https://github.com/fm-devlab/11footy-dataset. Escudos: football-teams-flags / football-logos.cc.</span>'}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
@@ -1376,8 +1377,8 @@ function renderDuelNameFields(){
 function updateDuelRoundOptions(){
  if(!$('duelRounds'))return;
  const format=$('duelFormat').value,spec=duelFormatSpec(format);
- const modes=pendingDuelMode?[pendingDuelMode]:['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'];
- const total=modes.reduce((sum,m)=>sum+(DB[m]||[]).length,0);
+ const modes=pendingDuelMode?[pendingDuelMode]:['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'];
+ const total=modes.reduce((sum,m)=>sum+(m==='mysteryMatch'?(window.FC_MYSTERY_MATCH_BANK||[]).length:(DB[m]||[]).length),0);
  const max=Math.min(100,Math.floor(total/spec.sides));
  const choices=[1,2,3,5,10,15,20,25,30,40,50,60,75,100].filter(n=>n<=max);
  $('duelRounds').innerHTML=choices.map(n=>`<option value="${n}">${n} ${format==='2v2'?'por equipo':'por jugador'} · ${n*spec.sides} preguntas</option>`).join('');
@@ -1426,13 +1427,13 @@ function openTournamentSetup(){$('duelSetup').classList.add('hidden');$('gameOpt
 function tournamentRoundNames(size){return size===4?['Semifinal','Final']:size===8?['Cuartos de final','Semifinal','Final']:['Octavos de final','Cuartos de final','Semifinal','Final'];}
 function beginTournament(){const size=Number($('tournamentSize').value),lines=$('tournamentNames').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);while(lines.length<size)lines.push('Jugador '+(lines.length+1));const names=lines.slice(0,size);const shuffled=shuffle(names);const roundNames=tournamentRoundNames(size);tournamentState={size,questionsPerPlayer:Number($('tournamentQuestions').value),roundNames,roundIndex:0,matchIndex:0,champion:null,rounds:[{name:roundNames[0],matches:Array.from({length:size/2},(_,i)=>({a:shuffled[i*2],b:shuffled[i*2+1],winner:null,scoreA:null,scoreB:null}))}]};$('tournamentSetup').classList.add('hidden');$('home').classList.add('hidden');startNextTournamentMatch();}
 function startNextTournamentMatch(){if(!tournamentState)return;let round=tournamentState.rounds[tournamentState.roundIndex];if(tournamentState.matchIndex>=round.matches.length){const winners=tournamentState.onlinePlayers?round.matches.filter(m=>m.winner).map(m=>({name:m.winner,uid:m.winnerUid})):round.matches.map(m=>m.winner).filter(Boolean);if(winners.length===1){tournamentState.champion=tournamentState.onlinePlayers?winners[0].name:winners[0];showTournamentChampion();return;}const nextIndex=tournamentState.roundIndex+1;tournamentState.rounds.push({name:tournamentState.roundNames[nextIndex],matches:Array.from({length:winners.length/2},(_,i)=>tournamentState.onlinePlayers?({a:winners[i*2].name,aUid:winners[i*2].uid,b:winners[i*2+1].name,bUid:winners[i*2+1].uid,winner:null,winnerUid:null,scoreA:null,scoreB:null}):({a:winners[i*2],b:winners[i*2+1],winner:null,scoreA:null,scoreB:null}))});tournamentState.roundIndex=nextIndex;tournamentState.matchIndex=0;round=tournamentState.rounds[nextIndex];}
- const match=round.matches[tournamentState.matchIndex];if(window.FC_MULTI_SESSION?.kind==='tournament')window.FC_MULTI_SESSION.currentMatchUids=[match.aUid,match.bUid];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
+ const match=round.matches[tournamentState.matchIndex];if(window.FC_MULTI_SESSION?.kind==='tournament')window.FC_MULTI_SESSION.currentMatchUids=[match.aUid,match.bUid];duelFormat='1v1';duelPlayers=[{name:match.a,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()},{name:match.b,score:0,hits:0,streak:0,lifelines:createLifelines(),impossibleLifelines:createImpossibleLifelines()}];duelPerPlayer=tournamentState.questionsPerPlayer;const candidates=[];['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>{let pool=unseenPool(m,tournamentState.questionsPerPlayer*2);if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,tournamentState.questionsPerPlayer*2);}pool.forEach(raw=>candidates.push({m,raw}));});if(candidates.length<duelPerPlayer*2){['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>{seen[m]=[]});saveSeen();candidates.length=0;['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>applyDifficulty(m,DB[m],tournamentState.questionsPerPlayer*2).forEach(raw=>candidates.push({m,raw})));}items=selectEntriesForSession(candidates,duelPerPlayer*2).map(x=>toDuelQuestion(x.m,x.raw));mode='duel';index=0;score=0;hits=0;streak=0;duelTiebreakWinner=null;suddenDeath=null;locked=false;$('finish').classList.add('hidden');$('play').classList.remove('hidden');$('modeName').textContent='TORNEO · '+round.name.toUpperCase();$('cycleNotice').textContent=`Dificultad ${difficultyConfig().label} · ${round.name} · Partido ${tournamentState.matchIndex+1} de ${round.matches.length}: ${match.a} vs. ${match.b}. Cada jugador responde ${duelPerPlayer} preguntas.`;$('cycleNotice').classList.remove('hidden');$('duelScoreboard').classList.remove('hidden');updateDuelScoreboard();render();}
 function showTournamentChampion(){ $('play').classList.add('hidden');$('finish').classList.remove('hidden');$('duelFinal').classList.add('hidden');$('normalFinalGrid').classList.add('hidden');$('tournamentBracket').classList.remove('hidden');$('resultEmoji').textContent='🏆';$('resultTitle').textContent='¡'+tournamentState.champion+' es campeón!';$('resultText').textContent='Ha ganado todas sus eliminatorias y se lleva el torneo.';$('tournamentBracket').classList.add('hidden');showBracket();$('replay').classList.add('hidden');$('homebtn').textContent='Volver al menú';}
 function advanceTournament(){if(!tournamentState)return;startNextTournamentMatch();}
 function recordTournamentWinner(winner){const r=tournamentState.rounds[tournamentState.roundIndex],m=r.matches[tournamentState.matchIndex];m.winner=winner.name;if(tournamentState.onlinePlayers&&window.FC_MULTI_SESSION?.currentMatchUids){const wi=duelPlayers.indexOf(winner);m.winnerUid=window.FC_MULTI_SESSION.currentMatchUids[wi]||null;}m.scoreA=duelPlayers[0].score;m.scoreB=duelPlayers[1].score;tournamentState.matchIndex++;}
 function startSurvival(){
  $('gameOptions').classList.add('hidden');$('tournamentSetup').classList.add('hidden');$('duelSetup').classList.add('hidden');tournamentState=null;
- const modes=['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'];
+ const modes=['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'];
  let candidates=[];
  modes.forEach(m=>{
   let pool=unseenPool(m,DB[m].length);
@@ -1635,6 +1636,7 @@ function buildCareerOptions(answer){
 }
 function buildQuestionHints(q){
  const mode=q?.sourceMode||'';
+ if(mode==='mysteryMatch')return (q.raw?.clues||[]).slice(0,5);
  const raw=Array.isArray(q?.raw)?q.raw:[];
  const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
  const unique=arr=>[...new Set(arr.map(clean).filter(v=>v.length>12))].slice(0,4);
@@ -1745,6 +1747,7 @@ function renderLineupBoard(rows){
  $('clues').append(board);
 }
 function toDuelQuestion(m,raw){
+ if(m==='mysteryMatch')return {sourceMode:m,raw,category:raw.comp||'PARTIDO HISTÓRICO',prompt:'¿Qué partido es? Identifícalo con las pistas disponibles.',clues:[],image:null,options:[raw,...shuffle((window.FC_MYSTERY_MATCH_BANK||[]).filter(x=>x.group===raw.group&&x.id!==raw.id)).slice(0,3)].sort(()=>Math.random()-.5).map(x=>({label:x.label,correct:x.id===raw.id})),explanation:`${raw.label}. Goleadores: ${raw.scorers}. Contexto: ${raw.context} ${raw.summary}`};
  if(m==='intruder')return {sourceMode:m,raw,category:raw.category,prompt:raw.prompt,clues:[],image:null,options:raw.players.map((v,i)=>({label:v,correct:i===raw.answer})),explanation:raw.trait};
  if(m==='connection')return {sourceMode:m,raw,category:raw.category,prompt:raw.prompt,clues:[],image:null,options:raw.options.map((v,i)=>({label:v,correct:i===raw.answer})),explanation:raw.trait};
  if(m==='lineup')return {sourceMode:m,raw,category:raw.category,prompt:raw.prompt,clues:[],lineup:raw.lineup,image:null,options:raw.options.map((v,i)=>({label:v,correct:i===raw.answer})),explanation:raw.trait};
@@ -1776,15 +1779,15 @@ function beginDuel(){
   if(pool.length<required){seen[pendingDuelMode]=[];saveSeen();pool=unseenPool(pendingDuelMode,required);cycled.push(pendingDuelMode);}
   pool.forEach(raw=>candidates.push({m:pendingDuelMode,raw}));
  }else{
-  ['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{
+  ['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>{
    let pool=unseenPool(m,required);
    if(pool.length===0){seen[m]=[];saveSeen();pool=unseenPool(m,required);cycled.push(m);}
    pool.forEach(raw=>candidates.push({m,raw}));
   });
   if(candidates.length<required){
-   ['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>{seen[m]=[]});
+   ['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>{seen[m]=[]});
    saveSeen();candidates.length=0;
-   ['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'].forEach(m=>applyDifficulty(m,DB[m],required).forEach(raw=>candidates.push({m,raw})));
+   ['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'].forEach(m=>applyDifficulty(m,m==='mysteryMatch'?(window.FC_MYSTERY_MATCH_BANK||[]):DB[m],required).forEach(raw=>candidates.push({m,raw})));
   }
  }
  if(candidates.length<required&&pendingDuelMode&&candidates.length){
@@ -1796,7 +1799,7 @@ function beginDuel(){
  index=0;score=0;hits=0;streak=0;locked=false;tournamentState=null;duelTiebreakWinner=null;suddenDeath=null;
  mode='duel';
  $('duelSetup').classList.add('hidden');$('gameOptions').classList.add('hidden');$('home').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');
- const modeNames={intruder:'EL INTRUSO',connection:'CONEXIÓN FUTBOLERA',lineup:'ALINEACIÓN MISTERIOSA',quiz:'TRIVIA FUTBOLERA',career:'JUGADOR MISTERIOSO',vf:'VERDADERO O FALSO',badge:'DETECTIVE DE CLUBES',photo:'OJO DE HALCÓN',who:'¿QUIÉN SOY?',stats:'DUELO DE ESTADÍSTICAS',jersey:'ADIVINA LA CAMISETA'};
+ const modeNames={mysteryMatch:'EL PARTIDO MISTERIOSO',intruder:'EL INTRUSO',connection:'CONEXIÓN FUTBOLERA',lineup:'ALINEACIÓN MISTERIOSA',quiz:'TRIVIA FUTBOLERA',career:'JUGADOR MISTERIOSO',vf:'VERDADERO O FALSO',badge:'DETECTIVE DE CLUBES',photo:'OJO DE HALCÓN',who:'¿QUIÉN SOY?',stats:'DUELO DE ESTADÍSTICAS',jersey:'ADIVINA LA CAMISETA'};
  const formatNames={'1v1':'1 VS 1','ffa3':'TODOS CONTRA TODOS · 3','ffa4':'TODOS CONTRA TODOS · 4','2v2':'EQUIPOS · 2 VS 2'};
  $('modeName').textContent=(pendingDuelMode?modeNames[pendingDuelMode]+' · ':'DUELO MIXTO · ')+formatNames[duelFormat];
  $('cycleNotice').textContent=cycled.length?'Se reinició el banco agotado para completar el formato seleccionado.':`Dificultad ${difficultyConfig().label} · Formato ${formatNames[duelFormat]}: ${spec.sides} participantes/equipos, ${duelPerPlayer} preguntas por lado.`;
@@ -1862,13 +1865,13 @@ function render(){
   $('category').textContent=q.category;
   $('prompt').textContent=q.prompt;
   if(q.lineup)renderLineupBoard(q.lineup);
-  currentHintList=buildQuestionHints(q);currentHintIndex=0;currentHintText=currentHintList[0]||buildQuestionHint(q);$('hint').textContent='Pista inicial: '+currentHintText;
+  currentHintList=buildQuestionHints(q);currentHintIndex=0;currentHintText=currentHintList[0]||buildQuestionHint(q);$('hint').textContent=(q.sourceMode==='mysteryMatch'?'Pista 1: ':'Pista inicial: ')+currentHintText;
   (q.clues||[]).forEach((v,i)=>{if(q.sourceMode==='who')return;if(q.sourceMode==='career'&&currentQuestionRank()===2&&i>=3)return;if(q.sourceMode==='career'&&currentQuestionRank()>=3&&i>=2)return;let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el)});
   if(q.image)showQuestionImage(q.image);if(q.pattern){$('jerseyVisual').innerHTML=jerseySvg(q.pattern);$('jerseyVisual').classList.remove('hidden');}
   options=q.options;
   if(mode==='duel'){$('scoreline').textContent='Turno: '+p.name+' · '+p.score.toLocaleString('es-CO')+' pts';$('streakline').textContent='Marcador: '+duelPlayers.map(p=>p.name+' '+p.score).join(' · ');updateDuelScoreboard();}else{$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';}
  }else{
-  const q=mode==='intruder'?{category:item.category,prompt:item.prompt,options:item.players.map((v,i)=>({label:v,correct:i===item.answer})) ,explanation:item.trait}:toDuelQuestion(mode,item);$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';$('category').textContent=q.category;$('prompt').textContent=q.prompt;options=q.options;currentHintList=buildQuestionHints(q);currentHintIndex=0;currentHintText=currentHintList[0]||buildQuestionHint(q);$('hint').textContent='Pista inicial: '+currentHintText;
+  const q=mode==='intruder'?{category:item.category,prompt:item.prompt,options:item.players.map((v,i)=>({label:v,correct:i===item.answer})) ,explanation:item.trait}:toDuelQuestion(mode,item);$('scoreline').textContent='Puntos: '+score;$('streakline').textContent='Racha: '+streak+' 🔥';$('category').textContent=q.category;$('prompt').textContent=q.prompt;options=q.options;currentHintList=buildQuestionHints(q);currentHintIndex=0;currentHintText=currentHintList[0]||buildQuestionHint(q);$('hint').textContent=(q.sourceMode==='mysteryMatch'?'Pista 1: ':'Pista inicial: ')+currentHintText;
   (mode==='career'?(currentQuestionRank()===1?q.clues:currentQuestionRank()===2?q.clues.slice(0,3):q.clues.slice(0,2)):[]).forEach((v,i)=>{let el=document.createElement('span');el.className='club';el.textContent=(i+1)+'. '+v;$('clues').append(el)});
   if(q.lineup)renderLineupBoard(q.lineup);
   if(q.image)showQuestionImage(q.image);if(q.pattern){$('jerseyVisual').innerHTML=jerseySvg(q.pattern);$('jerseyVisual').classList.remove('hidden');}
@@ -3341,7 +3344,7 @@ try {
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- const MODES=['intruder','connection','lineup','quiz','career','vf','badge','photo','who','stats','jersey'];
+ const MODES=['quiz','stats','vf','who','career','badge','jersey','mysteryMatch'];
  let onlineSetupKind='duel',onlineSetupMode=null,requestUnsub=null,roomUnsub=null,processedRequests=new Set(),requestQueue=[],processingQueue=false;
  let originalRender=render,originalAnswer=answer,originalNext=$('next').onclick,originalRenderSudden=renderSuddenDeath,originalFinishDuel=finishDuel,originalAdvanceTournament=advanceTournament,originalStartNextTournamentMatch=startNextTournamentMatch,originalReplay=$('replay').onclick,originalQuit=$('quit').onclick,originalHomebtn=$('homebtn').onclick;
  window.FC_MULTI_SESSION=null;
@@ -3788,6 +3791,8 @@ const tile=document.querySelector('.mode[data-mode="mysteryMatch"]');
 // Keep the native Football Challenge selection panel; only replace the solo launch action.
 if(tile){const originalPlaySolo=$('playSolo').onclick;$('playSolo').onclick=()=>{if($('chosenGameTitle').textContent.trim()==='El Partido Misterioso'){if(originalPlaySolo){$('gameOptions').classList.add('hidden');show();start();}return;}if(originalPlaySolo)originalPlaySolo();};}
 $('mmHomeTop').addEventListener('click',home);$('mmFinishHome').addEventListener('click',home);$('mmReveal').addEventListener('click',reveal);$('mmNext').addEventListener('click',next);$('mmReplay').addEventListener('click',show);
+matches.forEach(m=>{if(!Number.isInteger(m.rank))m.rank=3;});
+window.FC_MYSTERY_MATCH_BANK=matches;
 window.FutbolChallengeMysteryMatch={version:'16.0',matchCount:matches.length,levels:levels.map(x=>x.label),validate:()=>({matchCount:matches.length,allHaveFiveClues:matches.every(x=>x.clues.length===5),allHaveFourChoicePools:Object.values(matches.reduce((a,x)=>(a[x.group]=(a[x.group]||0)+1,a),{})).every(n=>n>=4),uniqueIds:new Set(matches.map(x=>x.id)).size===matches.length})};
 })();
 </script>
