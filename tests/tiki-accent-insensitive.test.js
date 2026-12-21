@@ -60,7 +60,7 @@ for (const player of players) {
 }
 assert.ok(checked > 100, `Se esperaba comprobar una cantidad significativa de nombres con diacríticos; se comprobaron ${checked}.`);
 assert.match(html, /function lookupPlayer\(answer\)\{/);
-assert.ok(html.includes('<title>Fútbol Challenge 14.0 — Subasta online</title>'));
-assert.ok(html.includes('EDICIÓN 14.0 · SUBASTA ONLINE'));
-assert.ok(html.includes('FÚTBOL CHALLENGE 14.0 · Juego de entretenimiento no oficial.'));
-console.log(`OK: búsqueda insensible a diacríticos validada con casos concretos y ${checked} nombres reales del banco; ñ preservada; edición 14.0.`);
+assert.ok(html.includes('<title>Fútbol Challenge 16.0</title>'));
+assert.ok(html.includes('EDICIÓN 16.0'));
+assert.ok(html.includes('FÚTBOL CHALLENGE 16.0 · Juego de entretenimiento no oficial.'));
+console.log(`OK: búsqueda insensible a diacríticos validada con casos concretos y ${checked} nombres reales del banco; ñ preservada; edición 16.0.`);
