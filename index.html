@@ -1841,11 +1841,12 @@ function start(m){
  // No se reinicia porque falte una categoría de dificultad ni porque queden menos
  // preguntas que las rondas solicitadas: eso provocaba repetir imágenes antes de tiempo.
  if(!available.length){seen[m]=[];saveSeen();available=DB[m].filter(raw=>isValidSoloRaw(m,raw));resetBank=true;}
- const eligible=applyDifficulty(m,available,wanted).filter(raw=>isValidRenderedQuestion(toDuelQuestion(m,raw)));
+ const eligible=applyDifficulty(m,available,wanted);
  items=difficultyLevel()==='progressive'?eligible:shuffle(eligible);
  if(!items.length){
   $('home').classList.remove('hidden');$('gameOptions').classList.remove('hidden');$('play').classList.add('hidden');
-  const notice=$('cycleNotice');notice.textContent='No quedan preguntas disponibles para esta dificultad. Cambia el nivel o termina de agotar el banco de otra dificultad.';notice.classList.remove('hidden');
+  const notice=$('cycleNotice');notice.textContent='No hay preguntas disponibles para este nivel. Cambia la dificultad o vuelve a intentarlo.';notice.classList.remove('hidden');
+  alert('No hay preguntas disponibles para esta dificultad. Cambia el nivel e inténtalo de nuevo.');
   return;
  }
  $('home').classList.add('hidden');$('finish').classList.add('hidden');$('play').classList.remove('hidden');
@@ -2060,7 +2061,12 @@ document.querySelectorAll('.mode[data-mode]').forEach(b=>b.addEventListener('cli
  const m=b.dataset.mode;if(m==='tournament'){openTournamentSetup();return;}if(m==='duel'){openDuelSetup(null);return;}if(m==='survival'){startSurvival();return;}
  pendingDuelMode=m;$('playOnline').disabled=false;$('playOnline').title='Juega este minijuego online con una sala privada.';$('chosenGameTitle').textContent=b.querySelector('strong').textContent;$('chosenGameDescription').textContent='¿Cómo quieres jugar a '+b.querySelector('strong').textContent+'? Puedes jugar individualmente o retar a otra persona en este mismo minijuego.';$('gameOptions').classList.remove('hidden');$('gameOptions').scrollIntoView({behavior:'smooth',block:'center'});
 }));
-$('playSolo').onclick=()=>{if(pendingDuelMode){const m=pendingDuelMode;$('gameOptions').classList.add('hidden');start(m)}};
+$('playSolo').onclick=()=>{
+ const m=pendingDuelMode;
+ if(!m){alert('Selecciona primero un minijuego.');return;}
+ $('gameOptions').classList.add('hidden');
+ start(m);
+};
 $('playDuel').onclick=()=>openDuelSetup(pendingDuelMode);
 $('duelFormat').onchange=renderDuelNameFields;
 $('difficulty').onchange=()=>{if(!$('duelSetup').classList.contains('hidden'))renderDuelNameFields();};
