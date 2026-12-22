@@ -1281,10 +1281,12 @@ function splitRankGroup(mode,baseRank,targetRanks){
 }
 // Verdadero/falso: el banco base estaba clasificado casi todo como difícil.
 splitRankGroup('vf',3,[1,2,3]);
-// Estadísticas: los datos de temporada se separan en los niveles bajos/medios
-// y los registros más exigentes conservan experto e imposible.
-splitRankGroup('stats',3,[1,2]);
-splitRankGroup('stats',4,[3,4]);
+// Estadísticas: el JSON original solo trae niveles 4 y 5. Se redistribuyen
+// de forma determinista y equilibrada en los cinco niveles para que cada
+// dificultad fija tenga un banco suficiente. Los registros de nivel 4 se
+// reparten entre fácil/normal/difícil; los de nivel 5 entre experto/imposible.
+splitRankGroup('stats',4,[1,2,3]);
+splitRankGroup('stats',5,[4,5]);
 // Ojo de Halcón distribuye las imágenes por los cinco niveles según reconocimiento y procedencia.
 // No se reciclan fotos para rellenar un nivel: se prefieren menos rondas a repetir imágenes.
 function questionDifficulty(m,item){if(m==='intruder')return item.rank||3;if(m==='connection')return item.rank||3;
@@ -1340,6 +1342,12 @@ function selectEntriesForSession(entries,needed){
  return ordered.slice(0,needed).map(x=>x.item);
 }
 function currentQuestionRank(){
+ const sourceMode=(mode==='duel'||mode==='survival')&&lastItem?.sourceMode?lastItem.sourceMode:mode;
+ // En dificultad fija, el encabezado y la puntuación reflejan el nivel elegido
+ // por el usuario, no la etiqueta interna original del registro.
+ const fixedRanks={easy:1,normal:2,hard:3,expert:4,impossible:5};
+ const selected=fixedRanks[difficultyLevel()];
+ if(sourceMode==='stats'&&selected)return selected;
  if((mode==='duel'||mode==='survival')&&lastItem?.sourceMode&&lastItem?.raw)
   return questionDifficulty(lastItem.sourceMode,lastItem.raw);
  return questionDifficulty(mode,lastItem);
