@@ -1261,7 +1261,33 @@ for(const [tier,names] of Object.entries(WHO_RECOGNITION_TIERS))for(const name o
  WHO_RECOGNITION.set(key,Number(tier));
 }
 function whoRecognitionRank(name){return WHO_RECOGNITION.get(String(name||'').toLocaleLowerCase('es'))||0;}
+function statsContentRank(item){
+ const q=String(item?.[1]||'');
+ const match=q.match(/registró\s+(.+?)\s+con\s+(.+?)\s+en\s+la\s+temporada\s+(\d{4})\s+de\s+(.+?)\?/i);
+ if(!match)return 4;
+ const player=match[1].trim().toLocaleLowerCase('es');
+ const club=match[2].trim().toLocaleLowerCase('es');
+ const league=match[4].trim().toLocaleLowerCase('es');
+ const elitePlayers=['lionel messi','cristiano ronaldo','neymar','kylian mbappé','erling haaland','mohamed salah','kevin de bruyne','robert lewandowski','karim benzema','luka modrić','harry kane','vinícius júnior','jude bellingham','antoine griezmann','son heung-min','sergio ramos','wayne rooney','zlatan ibrahimović','andrés iniesta','xavi'];
+ const knownPlayers=['mason mount','sofiane boufal','antonio sanabria','fabian johnson','james rodríguez','radamel falcao','paulo dybala','lautaro martínez','angel di maria','marcus rashford','bruno fernandes','joão félix','christian pulisic','edinson cavani','alexis sánchez','arturo vidal','thiago alcântara','memphis depay','hakim ziyech','wilfried zaha','isco','isco alarcón','david silva','carlos bacca','seamus coleman'];
+ const majorClubs=['real madrid','barcelona','manchester united','manchester city','liverpool','arsenal','chelsea','bayern munich','bayern múnich','paris saint-germain','psg','juventus','inter','ac milan','atlético de madrid','tottenham','borussia dortmund','napoli','ajax','benfica','porto'];
+ const majorLeagues=['premier league','la liga','laliga','serie a','bundesliga','ligue 1','champions league','uefa champions league','europa league','world cup','copa america'];
+ let score=0;
+ if(elitePlayers.includes(player))score+=2;
+ else if(knownPlayers.includes(player))score+=1;
+ if(majorClubs.includes(club))score+=1;
+ if(majorLeagues.some(x=>league.includes(x)))score+=1;
+ // Preguntas de récords o acumulados históricos exigen mayor contexto que una cifra de temporada.
+ if(/récord|historia|máximo|más goles|más partidos|una sola edición/i.test(q))score-=1;
+ // 1=Fácil, 2=Normal, 3=Difícil, 4=Experto, 5=Imposible.
+ if(score>=4)return 1;
+ if(score===3)return 2;
+ if(score===2)return 3;
+ if(score===1)return 4;
+ return 5;
+}
 function baseQuestionDifficulty(m,item){
+ if(m==='stats')return statsContentRank(item);
  if(m==='who')return whoRecognitionRank(item?.[0]);
  if(item&&Number.isInteger(item[item.length-1])&&item[item.length-1]>=1&&item[item.length-1]<=5)return item[item.length-1];
  return questionDifficultyLegacy(m,item);
@@ -1279,15 +1305,14 @@ function splitRankGroup(mode,baseRank,targetRanks){
   PROGRESSIVE_RANK_OVERRIDES.set(item,targetRanks[bucket]);
  });
 }
-// La redistribución debe ejecutarse DESPUÉS de cargar los bancos JSON.
-// Antes se ejecutaba durante la evaluación inicial del script, cuando DB
-// todavía estaba vacío; por eso Fácil/Normal/Difícil quedaban sin preguntas.
-window.FC_DATA_READY.then(ready=>{
- if(!ready)return;
- splitRankGroup('vf',3,[1,2,3]);
- splitRankGroup('stats',4,[1,2,3]);
- splitRankGroup('stats',5,[4,5]);
-}).catch(err=>console.error('No se pudieron preparar los niveles de dificultad:',err));
+// Verdadero/falso: el banco base estaba clasificado casi todo como difícil.
+splitRankGroup('vf',3,[1,2,3]);
+// Estadísticas: el JSON original solo trae niveles 4 y 5. Se redistribuyen
+// de forma determinista y equilibrada en los cinco niveles para que cada
+// dificultad fija tenga un banco suficiente. Los registros de nivel 4 se
+// reparten entre fácil/normal/difícil; los de nivel 5 entre experto/imposible.
+// Estadísticas se clasifica por contenido mediante statsContentRank();
+// no se reparte por orden de lista ni por etiquetas heredadas.
 // Ojo de Halcón distribuye las imágenes por los cinco niveles según reconocimiento y procedencia.
 // No se reciclan fotos para rellenar un nivel: se prefieren menos rondas a repetir imágenes.
 function questionDifficulty(m,item){if(m==='intruder')return item.rank||3;if(m==='connection')return item.rank||3;
