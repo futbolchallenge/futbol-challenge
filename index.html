@@ -1320,35 +1320,35 @@ function questionDifficulty(m,item){if(m==='intruder')return item.rank||3;if(m==
 }
 
 function takeProgressive(scored,needed){
- // La escalada se reparte por bloques exactos: 1=fácil, 2=intermedio,
- // 3=difícil, 4=experto y 5=imposible. Nunca se toma una pregunta de
- // un nivel superior para rellenar el bloque de uno inferior.
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
  const base=Math.floor(needed/5),remainder=needed%5;
  const quotas=Array.from({length:5},(_,i)=>base+(i<remainder?1:0));
- const selected=[];
+ const selected=[],used=new Set();
  for(let rank=1;rank<=5;rank++){
-  const quota=quotas[rank-1],bank=groups[rank];
-  if(!quota)continue;
-  if(!bank.length)continue;
-  // Si ese nivel tiene menos preguntas que su bloque, se reciclan
-  // únicamente preguntas de ESE MISMO nivel, nunca se adelanta dificultad.
-  for(let i=0;i<Math.min(quota,bank.length);i++)selected.push(bank[i]);
+  const bank=groups[rank],quota=quotas[rank-1];
+  for(let i=0;i<Math.min(quota,bank.length);i++){selected.push(bank[i]);used.add(bank[i].item);}
  }
- return selected.map(x=>x.item);
+ if(selected.length<needed){
+  const remaining=shuffle(scored.filter(x=>!used.has(x.item)));
+  remaining.sort((a,b)=>Math.abs(a.rank-3)-Math.abs(b.rank-3));
+  for(const entry of remaining){if(selected.length>=needed)break;selected.push(entry);used.add(entry.item);}
+ }
+ return selected.slice(0,needed).map(x=>x.item);
 }
 function applyDifficulty(m,pool,needed=1){
  const level=difficultyLevel();
  const scored=pool.map(item=>({item,rank:questionDifficulty(m,item)})).filter(x=>m!=='who'||x.rank>0);
  if(level==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
- let ordered=[];
- if(level==='easy')ordered=[...groups[1],...groups[2]];
- else if(level==='normal')ordered=[...groups[2],...groups[3]];
- else if(level==='hard')ordered=[...groups[3],...groups[4]];
- else if(level==='expert')ordered=[...groups[4]];
- else if(level==='impossible')ordered=[...groups[5]];
- if(!ordered.length)return [];
+ let preferred=[],targetRank=3;
+ if(level==='easy'){preferred=[...groups[1],...groups[2]];targetRank=1.5;}
+ else if(level==='normal'){preferred=[...groups[2],...groups[3]];targetRank=2.5;}
+ else if(level==='hard'){preferred=[...groups[3],...groups[4]];targetRank=3.5;}
+ else if(level==='expert'){preferred=[...groups[4]];targetRank=4;}
+ else if(level==='impossible'){preferred=[...groups[5]];targetRank=5;}
+ const used=new Set(preferred.map(x=>x.item));
+ const fallback=shuffle(scored.filter(x=>!used.has(x.item))).sort((a,b)=>Math.abs(a.rank-targetRank)-Math.abs(b.rank-targetRank));
+ const ordered=[...preferred,...fallback];
  return ordered.slice(0,needed).map(x=>x.item);
 }
 function rankForEntry(entry){
@@ -1358,13 +1358,16 @@ function selectEntriesForSession(entries,needed){
  const scored=entries.map(entry=>({item:entry,rank:questionDifficulty(entry.m,entry.raw)})).filter(x=>x.item.m!=='who'||x.rank>0);
  if(difficultyLevel()==='progressive')return takeProgressive(scored,needed);
  const groups={1:shuffle(scored.filter(x=>x.rank===1)),2:shuffle(scored.filter(x=>x.rank===2)),3:shuffle(scored.filter(x=>x.rank===3)),4:shuffle(scored.filter(x=>x.rank===4)),5:shuffle(scored.filter(x=>x.rank===5))};
- let ordered=[];
- if(difficultyLevel()==='easy')ordered=[...groups[1],...groups[2]];
- else if(difficultyLevel()==='normal')ordered=[...groups[2],...groups[3]];
- else if(difficultyLevel()==='hard')ordered=[...groups[3],...groups[4]];
- else if(difficultyLevel()==='expert')ordered=[...groups[4]];
- else if(difficultyLevel()==='impossible')ordered=[...groups[5]];
- if(!ordered.length)return [];
+ const level=difficultyLevel();
+ let preferred=[],targetRank=3;
+ if(level==='easy'){preferred=[...groups[1],...groups[2]];targetRank=1.5;}
+ else if(level==='normal'){preferred=[...groups[2],...groups[3]];targetRank=2.5;}
+ else if(level==='hard'){preferred=[...groups[3],...groups[4]];targetRank=3.5;}
+ else if(level==='expert'){preferred=[...groups[4]];targetRank=4;}
+ else if(level==='impossible'){preferred=[...groups[5]];targetRank=5;}
+ const used=new Set(preferred.map(x=>x.item));
+ const fallback=shuffle(scored.filter(x=>!used.has(x.item))).sort((a,b)=>Math.abs(a.rank-targetRank)-Math.abs(b.rank-targetRank));
+ const ordered=[...preferred,...fallback];
  return ordered.slice(0,needed).map(x=>x.item);
 }
 function currentQuestionRank(){
