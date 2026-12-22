@@ -1373,7 +1373,7 @@ function currentQuestionRank(){
  // por el usuario, no la etiqueta interna original del registro.
  const fixedRanks={easy:1,normal:2,hard:3,expert:4,impossible:5};
  const selected=fixedRanks[difficultyLevel()];
- if(sourceMode==='stats'&&selected)return selected;
+ if(selected)return selected;
  if((mode==='duel'||mode==='survival')&&lastItem?.sourceMode&&lastItem?.raw)
   return questionDifficulty(lastItem.sourceMode,lastItem.raw);
  return questionDifficulty(mode,lastItem);
