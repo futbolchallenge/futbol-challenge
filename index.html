@@ -2046,7 +2046,36 @@ document.querySelectorAll('.mode[data-mode]').forEach(b=>b.addEventListener('cli
  const m=b.dataset.mode;if(m==='tournament'){openTournamentSetup();return;}if(m==='duel'){openDuelSetup(null);return;}if(m==='survival'){startSurvival();return;}
  pendingDuelMode=m;$('playOnline').disabled=false;$('playOnline').title='Juega este minijuego online con una sala privada.';$('chosenGameTitle').textContent=b.querySelector('strong').textContent;$('chosenGameDescription').textContent='¿Cómo quieres jugar a '+b.querySelector('strong').textContent+'? Puedes jugar individualmente o retar a otra persona en este mismo minijuego.';$('gameOptions').classList.remove('hidden');$('gameOptions').scrollIntoView({behavior:'smooth',block:'center'});
 }));
-$('playSolo').onclick=()=>{if(pendingDuelMode){const m=pendingDuelMode;$('gameOptions').classList.add('hidden');start(m)}};
+$('playSolo').onclick=async()=>{
+ if(!pendingDuelMode)return;
+ const m=pendingDuelMode;
+ if(m==='who'){
+  $('playSolo').disabled=true;
+  try{
+   if(window.FC_DATA_READY)await window.FC_DATA_READY;
+   const valid=row=>Array.isArray(row)&&typeof row[0]==='string'&&row[0].trim()&&Array.isArray(row[1])&&row[1].length>=2&&row[1].every(v=>typeof v==='string'&&v.trim())&&typeof row[2]==='string'&&row[2].trim()&&Array.isArray(row[3])&&row[3].length>=2&&Number.isInteger(row[4])&&row[4]>=1&&row[4]<=5;
+   if(!Array.isArray(DB.who)||DB.who.filter(valid).length<100){
+    const response=await fetch(new URL('./data/who.json',window.location.href),{cache:'no-store'});
+    if(!response.ok)throw new Error('No se pudo cargar data/who.json ('+response.status+')');
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('El banco ¿Quién soy? no tiene un formato válido.');
+    const merged=[...(Array.isArray(DB.who)?DB.who:[]),...rows].filter(valid);
+    const seenKeys=new Set();
+    DB.who=merged.filter(row=>{const key=row[0]+'|'+row[1].join('|');if(seenKeys.has(key))return false;seenKeys.add(key);return true;});
+   }else DB.who=DB.who.filter(valid);
+   if(DB.who.length===0)throw new Error('El banco ¿Quién soy? está vacío.');
+   window.FC_WHO_BANK_READY=true;
+  }catch(error){
+   console.error('[¿Quién soy?]',error);
+   alert('No se pudieron cargar las preguntas de ¿Quién soy?. Comprueba que data/who.json esté publicado. '+error.message);
+   $('playSolo').disabled=false;
+   return;
+  }
+  $('playSolo').disabled=false;
+ }
+ $('gameOptions').classList.add('hidden');
+ start(m);
+};
 $('playDuel').onclick=()=>openDuelSetup(pendingDuelMode);
 $('duelFormat').onchange=renderDuelNameFields;
 $('difficulty').onchange=()=>{if(!$('duelSetup').classList.contains('hidden'))renderDuelNameFields();};
