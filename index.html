@@ -792,6 +792,18 @@ button.mode > small{
 @media(max-width:650px){#mysteryMatchApp .answers{grid-template-columns:1fr!important}#mysteryMatchApp .mm-action-row{align-items:stretch}#mysteryMatchApp #mmReveal,#mysteryMatchApp #mmNext{width:100%}}
 </style>
 
+
+<style id="fc-game-header-cards">
+/* Encabezado visual uniforme para los minijuegos individuales y generales. */
+#play .fc-game-header-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 12px}
+#play .fc-game-header-stats .stat{min-width:0;background:linear-gradient(145deg,#1c342a,#13241f);border:1px solid #405c48;border-radius:15px;padding:15px 16px;box-shadow:0 9px 22px #0002}
+#play .fc-game-header-stats .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+#play .fc-game-header-stats .stat small{display:block;color:#c2cdbd;font-size:10px;font-weight:850;letter-spacing:.12em}
+#play .fc-game-header-stats .stat b{display:block;margin-top:6px;color:#fff8e9;font-size:clamp(16px,2vw,25px);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#play .fc-game-streak{justify-content:flex-end;font-size:12px;margin-top:2px}
+@media(max-width:650px){#play .fc-game-header-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#play .fc-game-header-stats .stat{padding:12px 11px}#play .fc-game-header-stats .stat b{font-size:17px}}
+</style>
+
 </head>
 <body>
 
@@ -937,16 +949,22 @@ button.mode > small{
  </div>
 </section>
 <section id="play" class="hidden">
- <div class="gamehead"><button id="quit" class="btn secondary">← Menú</button><span class="badge" id="modeName">TRIVIA</span><b id="round">RONDA 1 / 10</b></div>
+ <div class="gamehead"><button id="quit" class="btn secondary">← Menú</button><span class="badge" id="modeName">TRIVIA</span></div>
+ <div class="stats fc-game-header-stats" aria-label="Resumen de la partida">
+  <div class="stat"><small>RONDA</small><b id="round">RONDA 1 / 10</b></div>
+  <div class="stat"><small>DIFICULTAD</small><b id="levelLabel">NIVEL FÁCIL</b></div>
+  <div class="stat"><small>PUNTOS POSIBLES</small><b id="roundPoints">Puntos de esta ronda: —</b></div>
+  <div class="stat"><small>PUNTOS TOTALES</small><b id="scoreline">Puntos: 0</b></div>
+ </div>
  <div class="bar"><i id="progress"></i></div>
- <div class="gamehead muted"><span id="scoreline">Puntos: 0</span><span id="timer" class="hidden" aria-hidden="true"></span><span id="levelLabel" class="badge">NIVEL FÁCIL</span><span id="streakline">Racha: 0 🔥</span></div>
+ <div class="gamehead muted fc-game-streak"><span id="streakline">Racha: 0 🔥</span><span id="timer" class="hidden" aria-hidden="true"></span></div>
  <div id="cycleNotice" class="feedback" style="margin-top:10px"></div>
  <div id="duelScoreboard" class="duel-score hidden" aria-live="polite"></div>
  <div class="question"><div class="qcat" id="category">FÚTBOL</div><h2 id="prompt"></h2><div class="muted" id="hint"></div><div id="clues" class="clublist"></div><div id="visualImageBox" class="visual-image hidden"><img id="questionImage" alt="Imagen del desafío"><div class="credit" id="imageCredit"></div></div><div id="jerseyVisual" class="jersey-visual hidden"></div></div>
  <div id="answers" class="answers"></div>
  <div id="jokerRow" class="utility-row"><button id="jokerFifty" class="joker">✂️ 50/50 (1)</button><button id="jokerHint" class="joker">💡 Pista (1)</button><button id="jokerTime" class="joker">⭐ Doble puntos (1)</button></div>
  <div id="feedback" class="feedback hidden"></div>
- <div class="actions"><span class="muted" id="roundPoints">Puntos de esta ronda: —</span><button id="next" class="btn hidden">Siguiente →</button></div>
+ <div class="actions"><button id="next" class="btn hidden">Siguiente →</button></div>
 </section>
 <section id="finish" class="card result hidden"><div class="big" id="resultEmoji">🏆</div><div class="eyebrow">PARTIDA TERMINADA</div><h2 id="resultTitle">¡Buen partido!</h2><p class="muted" id="resultText"></p>
 <div id="tournamentBracket" class="bracket-box hidden"></div><div id="duelFinal" class="duel-final hidden">
