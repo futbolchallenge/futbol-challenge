@@ -1279,14 +1279,15 @@ function splitRankGroup(mode,baseRank,targetRanks){
   PROGRESSIVE_RANK_OVERRIDES.set(item,targetRanks[bucket]);
  });
 }
-// Verdadero/falso: el banco base estaba clasificado casi todo como difícil.
-splitRankGroup('vf',3,[1,2,3]);
-// Estadísticas: el JSON original solo trae niveles 4 y 5. Se redistribuyen
-// de forma determinista y equilibrada en los cinco niveles para que cada
-// dificultad fija tenga un banco suficiente. Los registros de nivel 4 se
-// reparten entre fácil/normal/difícil; los de nivel 5 entre experto/imposible.
-splitRankGroup('stats',4,[1,2,3]);
-splitRankGroup('stats',5,[4,5]);
+// La redistribución debe ejecutarse DESPUÉS de cargar los bancos JSON.
+// Antes se ejecutaba durante la evaluación inicial del script, cuando DB
+// todavía estaba vacío; por eso Fácil/Normal/Difícil quedaban sin preguntas.
+window.FC_DATA_READY.then(ready=>{
+ if(!ready)return;
+ splitRankGroup('vf',3,[1,2,3]);
+ splitRankGroup('stats',4,[1,2,3]);
+ splitRankGroup('stats',5,[4,5]);
+}).catch(err=>console.error('No se pudieron preparar los niveles de dificultad:',err));
 // Ojo de Halcón distribuye las imágenes por los cinco niveles según reconocimiento y procedencia.
 // No se reciclan fotos para rellenar un nivel: se prefieren menos rondas a repetir imágenes.
 function questionDifficulty(m,item){if(m==='intruder')return item.rank||3;if(m==='connection')return item.rank||3;
