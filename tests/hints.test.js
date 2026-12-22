@@ -5,9 +5,9 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const start = html.indexOf('function buildQuestionHints(q){');
+const start = html.indexOf('function hintAnswerLabel(q){');
 const end = html.indexOf('\nfunction toDuelQuestion(m,raw){', start);
-assert(start >= 0 && end > start, 'No se encontró el generador actual de pistas.');
+assert(start >= 0 && end > start, 'No se encontró el generador de pistas.');
 const context = { whoNation: () => null };
 vm.runInNewContext(`${html.slice(start, end)}\nglobalThis.buildQuestionHints=buildQuestionHints;`, context);
 const buildQuestionHints = context.buildQuestionHints;
