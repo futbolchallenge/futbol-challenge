@@ -1823,12 +1823,12 @@ function start(m){
  mode=m;index=0;score=0;hits=0;streak=0;locked=false;suddenDeath=null;duelTiebreakWinner=null;tournamentState=null;soloLifelines=createLifelines();soloImpossibleLifelines=createImpossibleLifelines();
  const wanted=Number($('roundCount').value||10);
  let available=unseenPool(m,DB[m].length),resetBank=false;
- // Reinicia el historial de ¿Quién soy? cuando las preguntas no vistas no alcanzan
- // para completar la partida en la dificultad elegida. El resto de minijuegos
- // conserva su comportamiento anterior.
- if(!available.length){seen[m]=[];saveSeen();available=DB[m].slice();resetBank=true;}
+ // Si el historial deja menos preguntas elegibles que las rondas solicitadas,
+ // reinicia el banco completo de ESTA modalidad antes de reducir la partida.
+ // La comprobación se hace después de aplicar dificultad: puede quedar banco
+ // sin usar, pero no necesariamente del nivel que el usuario eligió.
  let eligible=applyDifficulty(m,available,wanted);
- if(m==='who'&&eligible.length<wanted&&(seen[m]||[]).length){
+ if(eligible.length<wanted&&(seen[m]||[]).length){
   seen[m]=[];saveSeen();available=DB[m].slice();
   eligible=applyDifficulty(m,available,wanted);
   resetBank=true;
