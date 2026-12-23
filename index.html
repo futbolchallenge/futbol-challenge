@@ -989,6 +989,95 @@ button.mode:hover,button.mode:focus-visible,button.mode:active{
 button.mode:hover strong,button.mode:hover small{color:inherit!important}
 button.mode:focus-visible{outline:2px solid #e4bd69!important;outline-offset:3px}
 </style>
+<style id="fc17-remove-legacy-green-panels">
+/* FC17: sustituir superficies verdes heredadas en submenús y configuraciones */
+#duelSetup .duel-format-card.selected,
+#multiOnlineSetup .fc-format-choice.selected,
+#duelSetup .duel-format-card:hover,
+#multiOnlineSetup .fc-format-choice:hover{
+ background:linear-gradient(145deg,#263d59,#192d46)!important;
+ border-color:rgba(217,173,80,.72)!important;
+ color:#f4f6fb!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)!important;
+}
+#duelSetup .duel-format-card small,
+#multiOnlineSetup .fc-format-choice small{color:#b9c7d9!important}
+#duelSetup .settings,
+#multiOnlineSetup .settings{
+ background:linear-gradient(145deg,#192e48,#122238)!important;
+ border:1px solid rgba(151,174,203,.2)!important;
+ border-radius:14px!important;
+ padding:12px 14px!important;
+}
+#duelSetup .duel-player,
+#multiOnlineSetup .duel-player{
+ background:linear-gradient(145deg,#192e48,#122238)!important;
+ border-color:rgba(151,174,203,.2)!important;
+}
+#duelSetup .duel-player.active{border-color:#d9ad50!important}
+#duelSetup .fc-mode-banner,
+#multiOnlineSetup .fc-mode-banner{
+ background:linear-gradient(145deg,#1a3049,#12243a)!important;
+ border-color:rgba(217,173,80,.3)!important;
+}
+#duelSetup .select,#multiOnlineSetup .select,
+#duelSetup .duel-input,#multiOnlineSetup .duel-input{
+ background:#0d1a2b!important;color:#f4f6fb!important;
+ border-color:rgba(153,176,205,.27)!important;
+}
+</style>
+<style id="fc17-global-card-palette">
+/* FC17: unificación transversal de tarjetas y superficies de selección */
+:root{
+ --green:#d9ad50!important;
+ --gold:#d9ad50!important;
+ --panel:#14263e!important;
+ --panel2:#1a3049!important;
+ --line:#344b66!important;
+ --bg:#070f1c!important;
+}
+.mode:hover,.mode:focus-visible,
+.duel-format-card:hover,.fc-format-choice:hover,
+.tiki-choice:hover,.tiki-choice.selected,
+.duel-format-card.selected,.fc-format-choice.selected,
+.choice-card.selected,.option-card.selected,.select-card.selected,
+.format-card.selected,.team-card.selected,.player-card.selected,
+.category-card.selected,.difficulty-card.selected,.tournament-card.selected{
+ background:linear-gradient(145deg,#263d59,#192d46)!important;
+ border-color:rgba(217,173,80,.78)!important;
+ color:#f4f6fb!important;
+ box-shadow:0 10px 24px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.05)!important;
+}
+.mode,.duel-format-card,.fc-format-choice,.tiki-choice,
+.choice-card,.option-card,.select-card,.format-card,
+.team-card,.player-card,.category-card,.difficulty-card,.tournament-card{
+ background:linear-gradient(145deg,#1a3049,#12243a)!important;
+ border-color:rgba(151,174,203,.22)!important;
+ color:#f4f6fb!important;
+}
+.mode:hover,.duel-format-card:hover,.fc-format-choice:hover,
+.tiki-choice:hover,.choice-card:hover,.option-card:hover,
+.select-card:hover,.format-card:hover,.team-card:hover,
+.player-card:hover,.category-card:hover,.difficulty-card:hover,
+.tournament-card:hover{
+ border-color:rgba(217,173,80,.62)!important;
+}
+.settings,.config-panel,.setup-panel,.options-panel,
+.selection-panel,.mode-panel,.duel-setup,.tournament-setup,
+#gameOptions,#duelSetup,#multiOnlineSetup,#tournamentSetup,#tikiSetup{
+ background:linear-gradient(145deg,#14263e,#0f1d31)!important;
+ border-color:rgba(151,174,203,.22)!important;
+}
+.settings select,.settings input,.settings textarea,
+.select,.duel-input{
+ background:#0d1a2b!important;color:#f4f6fb!important;
+ border-color:rgba(153,176,205,.3)!important;
+}
+.fc-mode-banner,.mode-banner{
+ background:linear-gradient(145deg,#1a3049,#12243a)!important;
+ border-color:rgba(217,173,80,.3)!important;
+}
+</style>
 </head>
 <body>
 
