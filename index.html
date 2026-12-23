@@ -898,6 +898,56 @@ hr{border:0;border-top:1px solid rgba(154,174,201,.16)}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 </style>
+<style id="fc17-game-palette-fix">
+/* FC17 ajuste de paleta para pantallas de juego y configuración */
+#play,#finish,#gameOptions,#duelSetup,#tournamentSetup,#multiOnlineSetup,#tikiSetup,#tikiFinish{
+ color:#f4f6fb;
+}
+#play{
+ background:linear-gradient(145deg,rgba(20,36,57,.99),rgba(10,22,38,.99))!important;
+ border-color:rgba(217,173,80,.25)!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.04)!important;
+}
+#play .badge,#play .gamehead .badge{
+ background:linear-gradient(145deg,#1b2d46,#14243a)!important;
+ border-color:rgba(217,173,80,.36)!important;color:#e8d5a5!important;
+}
+#play .question{
+ background:linear-gradient(145deg,#1a2c44,#101e32)!important;
+ border-color:rgba(151,174,203,.22)!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#play .qcat{
+ background:rgba(217,173,80,.16)!important;color:#e7c77e!important;
+}
+#play .answers button,#play .answer{
+ background:linear-gradient(145deg,#1b304a,#14253b)!important;
+ border-color:rgba(151,174,203,.24)!important;color:#f2f5fa!important;
+ box-shadow:0 5px 12px rgba(0,0,0,.16)!important;
+}
+#play .answers button:hover:not(:disabled),#play .answer:hover:not(:disabled){
+ background:linear-gradient(145deg,#263d59,#1b3049)!important;
+ border-color:rgba(217,173,80,.62)!important;
+}
+#play .bar{background:#0a1728!important;border-color:rgba(151,174,203,.24)!important}
+#play .bar i{background:linear-gradient(90deg,#b98a32,#f0d28d)!important}
+#play .actions .btn.secondary,#finish .btn.secondary{
+ background:linear-gradient(145deg,#1b304a,#14243a)!important;
+ color:#edf1f7!important;border-color:rgba(151,174,203,.25)!important;
+}
+#gameOptions,#duelSetup,#tournamentSetup,#multiOnlineSetup,#tikiSetup{
+ background:linear-gradient(145deg,#14263e,#0f1d31)!important;
+ border-color:rgba(151,174,203,.2)!important;
+}
+#gameOptions .card,#duelSetup .card,#tournamentSetup .card,#multiOnlineSetup .card,#tikiSetup .card{
+ background:linear-gradient(145deg,#192e48,#122238)!important;
+ border-color:rgba(151,174,203,.2)!important;
+}
+#finish{
+ background:linear-gradient(145deg,#14263e,#0e1c30)!important;
+ border-color:rgba(217,173,80,.24)!important;
+}
+</style>
 </head>
 <body>
 
