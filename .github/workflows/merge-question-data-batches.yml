@@ -42,6 +42,10 @@ jobs:
             'jersey.json': {
               length: 7,
               key: row => norm(row[0]) + '|' + norm(row[1])
+            },
+            'badge.json': {
+              lengths: [3, 4],
+              key: row => norm(row[0]) + '|' + norm(row[1])
             }
           };
 
@@ -55,8 +59,9 @@ jobs:
 
           function validateRow(target, row, index) {
             const schema = schemas[target];
-            if (!Array.isArray(row) || row.length !== schema.length) {
-              fail(target + ': registro ' + (index + 1) + ' no tiene ' + schema.length + ' campos.');
+            const allowedLengths = schema.lengths || [schema.length];
+            if (!Array.isArray(row) || !allowedLengths.includes(row.length)) {
+              fail(target + ': registro ' + (index + 1) + ' tiene una cantidad de campos no permitida.');
             }
 
             if (target === 'quiz.json' || target === 'stats.json') {
@@ -94,9 +99,13 @@ jobs:
               if (typeof row[2] !== 'string' || !row[2].trim()) fail('jersey.json: estilo vacío en registro ' + (index + 1));
               if (!Array.isArray(row[3]) || row[3].length !== 4 || row[3].some(x => typeof x !== 'string' || !x.trim())) fail('jersey.json: se requieren cuatro opciones en registro ' + (index + 1));
               if (typeof row[4] !== 'string' || !row[4].trim() || typeof row[5] !== 'string' || !row[5].trim()) fail('jersey.json: explicaciones inválidas en registro ' + (index + 1));
+            } else if (target === 'badge.json') {
+              if (typeof row[0] !== 'string' || !row[0].trim()) fail('badge.json: club vacío en registro ' + (index + 1));
+              if (typeof row[1] !== 'string' || !row[1].trim()) fail('badge.json: pista vacía en registro ' + (index + 1));
+              if (row.length === 4 && typeof row[2] !== 'string') fail('badge.json: campo auxiliar inválido en registro ' + (index + 1));
             }
 
-            const difficulty = row[schema.length - 1];
+            const difficulty = row[row.length - 1];
             if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) {
               fail(target + ': dificultad inválida en registro ' + (index + 1));
             }
