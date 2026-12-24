@@ -118,7 +118,7 @@ jobs:
               added++;
             }
 
-            const output = '[\n' + existing.map(row => '  ' + JSON.stringify(row)).join(',\n') + '\n]\n';
+            const output = JSON.stringify(existing) + '\n';
             fs.writeFileSync(targetPath, output, 'utf8');
             fs.unlinkSync(patchPath);
 
