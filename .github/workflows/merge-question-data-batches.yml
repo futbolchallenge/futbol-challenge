@@ -33,6 +33,11 @@ jobs:
             'who.json': {
               length: 5,
               key: row => norm(row[0]) + '|' + JSON.stringify(row[1].map(norm))
+            },
+            'vf.json': { length: 4, key: row => norm(row[0]) },
+            'career.json': {
+              length: 5,
+              key: row => norm(row[0]) + '|' + JSON.stringify(row[1].map(norm))
             }
           };
 
@@ -61,7 +66,7 @@ jobs:
               if (target === 'stats.json' && (typeof row[5] !== 'string' || !row[5].trim())) {
                 fail(target + ': metadatos vacíos en registro ' + (index + 1));
               }
-            } else {
+            } else if (target === 'who.json') {
               if (typeof row[0] !== 'string' || !row[0].trim()) fail('who.json: jugador vacío en registro ' + (index + 1));
               if (!Array.isArray(row[1]) || row[1].length < 1 || row[1].some(x => typeof x !== 'string' || !x.trim())) {
                 fail('who.json: pistas inválidas en registro ' + (index + 1));
@@ -70,6 +75,15 @@ jobs:
               if (!Array.isArray(row[3]) || row[3].length !== 4 || row[3].some(x => typeof x !== 'string' || !x.trim())) {
                 fail('who.json: se requieren cuatro opciones de texto en registro ' + (index + 1));
               }
+            } else if (target === 'vf.json') {
+              if (typeof row[0] !== 'string' || !row[0].trim()) fail('vf.json: afirmación vacía en registro ' + (index + 1));
+              if (typeof row[1] !== 'boolean') fail('vf.json: respuesta debe ser booleana en registro ' + (index + 1));
+              if (typeof row[2] !== 'string' || !row[2].trim()) fail('vf.json: explicación vacía en registro ' + (index + 1));
+            } else if (target === 'career.json') {
+              if (typeof row[0] !== 'string' || !row[0].trim()) fail('career.json: jugador vacío en registro ' + (index + 1));
+              if (!Array.isArray(row[1]) || row[1].length < 2 || row[1].some(x => typeof x !== 'string' || !x.trim())) fail('career.json: trayectoria inválida en registro ' + (index + 1));
+              if (typeof row[2] !== 'string' || !row[2].trim()) fail('career.json: explicación vacía en registro ' + (index + 1));
+              if (!Array.isArray(row[3]) || row[3].length !== 4 || row[3].some(x => typeof x !== 'string' || !x.trim())) fail('career.json: se requieren cuatro opciones en registro ' + (index + 1));
             }
 
             const difficulty = row[schema.length - 1];
