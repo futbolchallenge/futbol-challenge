@@ -1,0 +1,141 @@
+name: Merge question data batches
+
+on:
+  push:
+    paths:
+      - 'data/incoming/*.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: question-data-batches
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate and merge question batches
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const incomingDir = 'data/incoming';
+          const schemas = {
+            'quiz.json': { length: 6, key: row => norm(row[1]) },
+            'stats.json': { length: 7, key: row => norm(row[1]) },
+            'who.json': {
+              length: 5,
+              key: row => norm(row[0]) + '|' + JSON.stringify(row[1].map(norm))
+            }
+          };
+
+          function norm(value) {
+            return String(value).normalize('NFKC').trim().toLocaleLowerCase('es');
+          }
+
+          function fail(message) {
+            throw new Error(message);
+          }
+
+          function validateRow(target, row, index) {
+            const schema = schemas[target];
+            if (!Array.isArray(row) || row.length !== schema.length) {
+              fail(target + ': registro ' + (index + 1) + ' no tiene ' + schema.length + ' campos.');
+            }
+
+            if (target === 'quiz.json' || target === 'stats.json') {
+              if (typeof row[0] !== 'string' || !row[0].trim()) fail(target + ': categoría vacía en registro ' + (index + 1));
+              if (typeof row[1] !== 'string' || !row[1].trim()) fail(target + ': pregunta vacía en registro ' + (index + 1));
+              if (!Array.isArray(row[2]) || row[2].length !== 4 || row[2].some(x => typeof x !== 'string' || !x.trim())) {
+                fail(target + ': se requieren cuatro opciones de texto en registro ' + (index + 1));
+              }
+              if (!Number.isInteger(row[3]) || row[3] < 0 || row[3] > 3) fail(target + ': índice de respuesta inválido en registro ' + (index + 1));
+              if (typeof row[4] !== 'string' || !row[4].trim()) fail(target + ': explicación vacía en registro ' + (index + 1));
+              if (target === 'stats.json' && (typeof row[5] !== 'string' || !row[5].trim())) {
+                fail(target + ': metadatos vacíos en registro ' + (index + 1));
+              }
+            } else {
+              if (typeof row[0] !== 'string' || !row[0].trim()) fail('who.json: jugador vacío en registro ' + (index + 1));
+              if (!Array.isArray(row[1]) || row[1].length < 1 || row[1].some(x => typeof x !== 'string' || !x.trim())) {
+                fail('who.json: pistas inválidas en registro ' + (index + 1));
+              }
+              if (typeof row[2] !== 'string' || !row[2].trim()) fail('who.json: explicación vacía en registro ' + (index + 1));
+              if (!Array.isArray(row[3]) || row[3].length !== 4 || row[3].some(x => typeof x !== 'string' || !x.trim())) {
+                fail('who.json: se requieren cuatro opciones de texto en registro ' + (index + 1));
+              }
+            }
+
+            const difficulty = row[schema.length - 1];
+            if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) {
+              fail(target + ': dificultad inválida en registro ' + (index + 1));
+            }
+          }
+
+          if (!fs.existsSync(incomingDir)) {
+            console.log('No hay carpeta de entrada; no hay nada que procesar.');
+            process.exit(0);
+          }
+
+          const files = fs.readdirSync(incomingDir)
+            .filter(name => name.endsWith('.json'))
+            .sort();
+
+          if (files.length === 0) {
+            console.log('No hay tandas pendientes.');
+            process.exit(0);
+          }
+
+          for (const file of files) {
+            const patchPath = path.join(incomingDir, file);
+            const patch = JSON.parse(fs.readFileSync(patchPath, 'utf8'));
+
+            if (!patch || typeof patch !== 'object' || !schemas[patch.target] || !Array.isArray(patch.records)) {
+              fail(file + ': formato de tanda inválido o banco no autorizado.');
+            }
+
+            const targetPath = path.join('data', patch.target);
+            const existing = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+            if (!Array.isArray(existing)) fail(patch.target + ': el banco existente no es un array.');
+
+            patch.records.forEach((row, index) => validateRow(patch.target, row, index));
+
+            const schema = schemas[patch.target];
+            const seen = new Set(existing.map(row => schema.key(row)));
+            let added = 0;
+
+            for (const row of patch.records) {
+              const key = schema.key(row);
+              if (seen.has(key)) continue;
+              existing.push(row);
+              seen.add(key);
+              added++;
+            }
+
+            const output = '[\n' + existing.map(row => '  ' + JSON.stringify(row)).join(',\n') + '\n]\n';
+            fs.writeFileSync(targetPath, output, 'utf8');
+            fs.unlinkSync(patchPath);
+
+            console.log(patch.target + ': ' + added + ' registros nuevos añadidos; ' +
+              (patch.records.length - added) + ' duplicados omitidos.');
+          }
+          NODE
+
+      - name: Commit merged data
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json data/incoming
+          if git diff --cached --quiet; then
+            echo "No hay cambios que guardar."
+            exit 0
+          fi
+          git commit -m "Add validated question data batches"
+          git push
