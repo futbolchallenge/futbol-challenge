@@ -118,7 +118,7 @@ jobs:
               added++;
             }
 
-            const output = JSON.stringify(existing) + '\n';
+            const output = JSON.stringify(existing);
             fs.writeFileSync(targetPath, output, 'utf8');
             fs.unlinkSync(patchPath);
 
