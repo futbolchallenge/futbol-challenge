@@ -28,8 +28,8 @@ jobs:
           if "<head>" not in s and "<head " not in s:
               raise SystemExit("Could not find the HTML head element.")
           import re
-          updated, count = re.subn(r"<head\\b[^>]*>", lambda m: m.group(0) + tag, s, count=1, flags=re.I)
-          if count != 1:
+          updated = s.replace("<head>", "<head>" + tag, 1)
+          if updated == s:
               raise SystemExit("Could not insert Google Analytics tag.")
           p.write_text(updated, encoding="utf-8")
           PY
