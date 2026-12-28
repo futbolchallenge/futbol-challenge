@@ -32,12 +32,12 @@ jobs:
           }
           function norm(value) {
             return String(value ?? '').normalize('NFD').toLocaleLowerCase('es')
-              .replace(/n\\u0303/g, '\\uE000').replace(/\\p{M}/gu, '')
-              .replace(/\\uE000/g, 'ñ').replace(/[^\\p{L}\\p{N}]+/gu, ' ')
-              .replace(/\\s+/g, ' ').trim();
+              .replace(/n\u0303/g, '\uE000').replace(/\p{M}/gu, '')
+              .replace(/\uE000/g, 'ñ').replace(/[^\p{L}\p{N}]+/gu, ' ')
+              .replace(/\s+/g, ' ').trim();
           }
           let source = fs.readFileSync(indexPath, 'utf8');
-          const match = source.match(/const TIKI_PLAYERS=(\\[.*?\\]);\\n/s);
+          const match = source.match(/const TIKI_PLAYERS=(\[.*?\]);\n/s);
           if (!match) throw new Error('No se encontró el bloque TIKI_PLAYERS.');
           const players = JSON.parse(match[1]);
           const byName = new Map(players.map(player => [norm(player.name), player]));
@@ -67,7 +67,7 @@ jobs:
             byName.set(key, player);
             addedPlayers++;
           }
-          source = source.replace(match[0], 'const TIKI_PLAYERS=' + JSON.stringify(players) + ';\\n');
+          source = source.replace(match[0], 'const TIKI_PLAYERS=' + JSON.stringify(players) + ';\n');
           fs.writeFileSync(indexPath, source, 'utf8');
           fs.unlinkSync(patchPath);
           console.log('Jugadores actualizados: ' + patch.updates.length);
