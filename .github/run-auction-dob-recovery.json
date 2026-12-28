@@ -1,1 +1,1 @@
-{"requested_at":"2026-12-28T15:10:00Z","retry":2,"policy":"fill blank dates only from unique exact normalized names; strip Transfermarkt numeric suffix"}
+{"requested_at":"2026-12-28T16:00:00Z","retry":3,"policy":"unique exact normalized name; use Transfermarkt primary and home-country names; fill blank dates only"}
