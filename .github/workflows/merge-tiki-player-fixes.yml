@@ -1,0 +1,85 @@
+name: Merge Tiki Taka player fixes
+
+on:
+  push:
+    paths:
+      - '.github/tiki-player-fixes.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tiki-player-data-fixes
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Apply validated Tiki Taka player updates
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const patchPath = '.github/tiki-player-fixes.json';
+          const indexPath = 'index.html';
+          const patch = JSON.parse(fs.readFileSync(patchPath, 'utf8'));
+          if (!Array.isArray(patch.updates) || !Array.isArray(patch.newPlayers)) {
+            throw new Error('Formato de parche Tiki Taka inválido.');
+          }
+          function norm(value) {
+            return String(value ?? '').normalize('NFD').toLocaleLowerCase('es')
+              .replace(/n\\u0303/g, '\\uE000').replace(/\\p{M}/gu, '')
+              .replace(/\\uE000/g, 'ñ').replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+              .replace(/\\s+/g, ' ').trim();
+          }
+          let source = fs.readFileSync(indexPath, 'utf8');
+          const match = source.match(/const TIKI_PLAYERS=(\\[.*?\\]);\\n/s);
+          if (!match) throw new Error('No se encontró el bloque TIKI_PLAYERS.');
+          const players = JSON.parse(match[1]);
+          const byName = new Map(players.map(player => [norm(player.name), player]));
+          let addedMemberships = 0;
+          for (const update of patch.updates) {
+            if (!update || typeof update.name !== 'string' || !Array.isArray(update.addClubs)) {
+              throw new Error('Actualización de jugador inválida.');
+            }
+            const player = byName.get(norm(update.name));
+            if (!player) throw new Error('No se encontró el jugador: ' + update.name);
+            if (!Array.isArray(player.clubs)) player.clubs = [];
+            const seen = new Set(player.clubs.map(norm));
+            for (const club of update.addClubs) {
+              if (typeof club !== 'string' || !club.trim()) throw new Error('Nombre de club inválido para ' + update.name);
+              const key = norm(club);
+              if (!seen.has(key)) { player.clubs.push(club.trim()); seen.add(key); addedMemberships++; }
+            }
+          }
+          let addedPlayers = 0;
+          for (const player of patch.newPlayers) {
+            if (!player || typeof player.name !== 'string' || !Array.isArray(player.clubs)) {
+              throw new Error('Nuevo jugador inválido.');
+            }
+            const key = norm(player.name);
+            if (byName.has(key)) throw new Error('El jugador ya existe: ' + player.name);
+            players.push(player);
+            byName.set(key, player);
+            addedPlayers++;
+          }
+          source = source.replace(match[0], 'const TIKI_PLAYERS=' + JSON.stringify(players) + ';\\n');
+          fs.writeFileSync(indexPath, source, 'utf8');
+          fs.unlinkSync(patchPath);
+          console.log('Jugadores actualizados: ' + patch.updates.length);
+          console.log('Vínculos de clubes añadidos: ' + addedMemberships);
+          console.log('Nuevos jugadores añadidos: ' + addedPlayers);
+          NODE
+
+      - name: Commit Tiki Taka data fixes
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html .github/tiki-player-fixes.json
+          git commit -m "Fix Tiki Taka player club affiliations"
+          git push
