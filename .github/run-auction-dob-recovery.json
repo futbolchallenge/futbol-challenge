@@ -1,1 +1,1 @@
-{"requested_at":"2026-12-28T16:00:00Z","retry":3,"policy":"unique exact normalized name; use Transfermarkt primary and home-country names; fill blank dates only"}
+{"requested_at":"2026-12-28T17:00:00Z","batch":2,"sources":["transfermarkt-player-profiles","api-football-laliga-2023-2024"],"policy":"unique normalized player name; fill blanks only; ambiguous matches skipped"}
