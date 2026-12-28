@@ -20,96 +20,60 @@ jobs:
       - name: Download public player profile dataset
         run: |
           curl -L --fail --retry 3 -o /tmp/player_profiles.csv https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv
-      - name: Match exact player names and fill missing dates only
+      - name: Match exact normalized names and fill missing dates only
         run: |
           python3 <<'PY'
           import csv, json, re, unicodedata
           from collections import defaultdict
           from datetime import datetime
-          DATA='football-challenge-13-auction-data.json'
+          DATA = 'football-challenge-13-auction-data.json'
           def norm(value):
-              value=unicodedata.normalize('NFKD', str(value or ''))
-              value=''.join(c for c in value if not unicodedata.combining(c))
-              return re.sub(r'[^a-z0-9]+',' ',value.lower()).strip()
-          profiles=defaultdict(set)
-          with open('/tmp/player_profiles.csv',newline='',encoding='utf-8-sig') as f:
-              reader=csv.DictReader(f)
-              fields={x.strip().lower():x for x in (reader.fieldnames or [])}
-              name_col=fields.get('player_name')
-              dob_col=fields.get('date_of_birth')
+              value = unicodedata.normalize('NFKD', str(value or ''))
+              value = ''.join(c for c in value if not unicodedata.combining(c))
+              return re.sub(r'[^a-z0-9]+', ' ', value.lower()).strip()
+          profiles = defaultdict(set)
+          with open('/tmp/player_profiles.csv', newline='', encoding='utf-8-sig') as f:
+              reader = csv.DictReader(f)
+              fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
+              name_col = fields.get('player_name')
+              dob_col = fields.get('date_of_birth')
+              home_col = fields.get('name_in_home_country')
               if not name_col or not dob_col:
-                  raise SystemExit('No se encontraron columnas player_name / Date of birth')
+                  raise SystemExit('CSV missing player_name or date_of_birth')
               for row in reader:
-                  name=norm(re.sub(r'\\s*\\(\\d+\\)
-                  raw=(row.get(dob_col) or '').strip()
-                  if not name or not raw or raw in ('-','N/A'):
-                      continue
+                  raw = (row.get(dob_col) or '').strip()
                   try:
-                      dob=datetime.strptime(raw,'%Y-%m-%d').strftime('%Y-%m-%d')
+                      dob = datetime.strptime(raw, '%Y-%m-%d').strftime('%Y-%m-%d')
                   except ValueError:
                       continue
-                  profiles[name].add(dob)
-          data=json.load(open(DATA,encoding='utf-8'))
-          updated=0
-          ambiguous=0
-          not_found=0
-          for player in data.get('players',[]):
+                  candidates = [row.get(name_col) or '']
+                  if home_col:
+                      candidates.append(row.get(home_col) or '')
+                  for candidate in candidates:
+                      candidate = re.sub(r'\s*\(\d+\)\s*$', '', candidate).strip()
+                      key = norm(candidate)
+                      if key:
+                          profiles[key].add(dob)
+          data = json.load(open(DATA, encoding='utf-8'))
+          updated = ambiguous = not_found = 0
+          for player in data.get('players', []):
               if player.get('b'):
                   continue
-              key=norm(player.get('n'))
-              dates=profiles.get(key,set())
-              if len(dates)==1:
-                  player['b']=next(iter(dates))
-                  updated+=1
-              elif len(dates)>1:
-                  ambiguous+=1
+              key = norm(player.get('n'))
+              dates = profiles.get(key, set())
+              if len(dates) == 1:
+                  player['b'] = next(iter(dates))
+                  updated += 1
+              elif len(dates) > 1:
+                  ambiguous += 1
               else:
-                  not_found+=1
-          with open(DATA,'w',encoding='utf-8') as f:
-              json.dump(data,f,ensure_ascii=False,separators=(',',':'))
+                  not_found += 1
+          with open(DATA, 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
           print(f'Fechas nuevas añadidas: {updated}')
           print(f'Nombres ambiguos omitidos: {ambiguous}')
           print(f'Sin coincidencia exacta: {not_found}')
-          print(f'Perfiles fuente con fecha: {len(profiles)}')
-          PY
-      - name: Commit recovered dates
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add football-challenge-13-auction-data.json .github/run-auction-dob-recovery.json
-          git commit -m "Bulk recover missing auction player birth dates"
-          git push
-,'',row.get(name_col) or ''))
-                  raw=(row.get(dob_col) or '').strip()
-                  if not name or not raw or raw in ('-','N/A'):
-                      continue
-                  try:
-                      dob=datetime.strptime(raw,'%d.%m.%Y').strftime('%Y-%m-%d')
-                  except ValueError:
-                      continue
-                  profiles[name].add(dob)
-          data=json.load(open(DATA,encoding='utf-8'))
-          updated=0
-          ambiguous=0
-          not_found=0
-          for player in data.get('players',[]):
-              if player.get('b'):
-                  continue
-              key=norm(player.get('n'))
-              dates=profiles.get(key,set())
-              if len(dates)==1:
-                  player['b']=next(iter(dates))
-                  updated+=1
-              elif len(dates)>1:
-                  ambiguous+=1
-              else:
-                  not_found+=1
-          with open(DATA,'w',encoding='utf-8') as f:
-              json.dump(data,f,ensure_ascii=False,separators=(',',':'))
-          print(f'Fechas nuevas añadidas: {updated}')
-          print(f'Nombres ambiguos omitidos: {ambiguous}')
-          print(f'Sin coincidencia exacta: {not_found}')
-          print(f'Perfiles fuente con fecha: {len(profiles)}')
+          print(f'Nombres fuente con fecha: {len(profiles)}')
           PY
       - name: Commit recovered dates
         run: |
