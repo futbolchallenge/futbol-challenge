@@ -1,1 +1,1 @@
-{"requested_at":"2026-12-28T17:00:00Z","batch":2,"sources":["transfermarkt-player-profiles","api-football-laliga-2023-2024"],"policy":"unique normalized player name; fill blanks only; ambiguous matches skipped"}
+{"requested_at":"2026-12-28T18:00:00Z","batch":3,"sources":["transfermarkt-player-profiles","api-football-laliga-2023-2024","reep-444k-player-coach-register"],"policy":"players only; exact normalized primary/full/verified alias names; unique dates only; preserve existing dates"}
