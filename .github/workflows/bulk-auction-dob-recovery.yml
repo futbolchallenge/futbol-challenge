@@ -17,10 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download public player profile dataset
+      - name: Download public player profile datasets
         run: |
-          curl -L --fail --retry 3 -o /tmp/player_profiles.csv https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv
-      - name: Match exact normalized names and fill missing dates only
+          curl -L --fail --retry 3 -o /tmp/transfermarkt.csv https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv
+          curl -L --fail --retry 3 -o /tmp/laliga.csv https://raw.githubusercontent.com/Sparsh22jn/la-liga-fantasy-optimizer/85644d1bbbf2e003242a5f0e0e384ece50dd3557/data/raw/api_football_laliga_players_2023_2024_full.csv
+      - name: Match unique names and fill missing dates only
         run: |
           python3 <<'PY'
           import csv, json, re, unicodedata
@@ -32,42 +33,37 @@ jobs:
               value = ''.join(c for c in value if not unicodedata.combining(c))
               return re.sub(r'[^a-z0-9]+', ' ', value.lower()).strip()
           profiles = defaultdict(set)
-          with open('/tmp/player_profiles.csv', newline='', encoding='utf-8-sig') as f:
-              reader = csv.DictReader(f)
-              fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
-              name_col = fields.get('player_name')
-              dob_col = fields.get('date_of_birth')
-              home_col = fields.get('name_in_home_country')
-              if not name_col or not dob_col:
-                  raise SystemExit('CSV missing player_name or date_of_birth')
-              for row in reader:
-                  raw = (row.get(dob_col) or '').strip()
-                  try:
-                      dob = datetime.strptime(raw, '%Y-%m-%d').strftime('%Y-%m-%d')
-                  except ValueError:
-                      continue
-                  candidates = [row.get(name_col) or '']
-                  if home_col:
-                      candidates.append(row.get(home_col) or '')
-                  for candidate in candidates:
-                      candidate = re.sub(r'\s*\(\d+\)\s*$', '', candidate).strip()
-                      key = norm(candidate)
-                      if key:
-                          profiles[key].add(dob)
+          def add_csv(path, name_fields, dob_field, date_format, suffix=False):
+              with open(path, newline='', encoding='utf-8-sig') as f:
+                  reader = csv.DictReader(f)
+                  fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
+                  cols = [fields.get(x) for x in name_fields]
+                  dob_col = fields.get(dob_field)
+                  if not dob_col or not any(cols):
+                      raise SystemExit('CSV missing required columns: '+path)
+                  for row in reader:
+                      raw = (row.get(dob_col) or '').strip()
+                      try:
+                          dob = datetime.strptime(raw, date_format).strftime('%Y-%m-%d')
+                      except ValueError:
+                          continue
+                      for col in cols:
+                          if not col: continue
+                          candidate = row.get(col) or ''
+                          if suffix: candidate = re.sub(r'\s*\(\d+\)\s*$', '', candidate).strip()
+                          key = norm(candidate)
+                          if key: profiles[key].add(dob)
+          add_csv('/tmp/transfermarkt.csv', ['player_name','name_in_home_country'], 'date_of_birth', '%Y-%m-%d', True)
+          add_csv('/tmp/laliga.csv', ['player_name'], 'birth_date', '%Y-%m-%d')
           data = json.load(open(DATA, encoding='utf-8'))
           updated = ambiguous = not_found = 0
           for player in data.get('players', []):
-              if player.get('b'):
-                  continue
-              key = norm(player.get('n'))
-              dates = profiles.get(key, set())
+              if player.get('b'): continue
+              dates = profiles.get(norm(player.get('n')), set())
               if len(dates) == 1:
-                  player['b'] = next(iter(dates))
-                  updated += 1
-              elif len(dates) > 1:
-                  ambiguous += 1
-              else:
-                  not_found += 1
+                  player['b'] = next(iter(dates)); updated += 1
+              elif len(dates) > 1: ambiguous += 1
+              else: not_found += 1
           with open(DATA, 'w', encoding='utf-8') as f:
               json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
           print(f'Fechas nuevas añadidas: {updated}')
@@ -80,5 +76,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add football-challenge-13-auction-data.json .github/run-auction-dob-recovery.json
-          git commit -m "Bulk recover missing auction player birth dates"
+          git commit -m "Recover more auction player birth dates from second source"
           git push
