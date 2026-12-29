@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "auctionPrivate": {
+      "$room": {
+        ".read": "auth != null && auth.uid === root.child('auctionRooms').child($room).child('hostUid').val()",
+        ".write": "auth != null && auth.uid === root.child('auctionRooms').child($room).child('hostUid').val()"
+      }
+    }
+  }
+}

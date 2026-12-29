@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict');
+const data = require('../football-challenge-13-auction-data.json');
+const engine = require('../auction-engine.js');
+const essien = data.players.find(p => p.n === 'Michael Essien');
+const iniesta = data.players.find(p => p.n === 'Andrés Iniesta');
+assert.equal(essien.q, 'RM', 'Essien debe quedar en su posición principal registrada, no LI');
+assert.equal(iniesta.q, 'LM', 'Iniesta debe quedar en su posición principal registrada, no DFC');
+assert(!engine.eligiblePlayers([essien], 'LI').length, 'No se debe usar la posición histórica ocasional de Essien');
+assert(!engine.eligiblePlayers([iniesta], 'DFC').length, 'No se debe usar la posición histórica ocasional de Iniesta');
+console.log('OK: posiciones principales calculadas por minutos; no se admiten posiciones históricas ocasionales para Essien/Iniesta.');

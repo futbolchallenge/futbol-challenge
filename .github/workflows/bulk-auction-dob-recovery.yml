@@ -1,0 +1,112 @@
+name: Bulk recover auction player birth dates
+
+on:
+  push:
+    paths:
+      - '.github/run-auction-dob-recovery.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auction-dob-bulk-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download international player datasets
+        run: |
+          curl -L --fail --retry 3 -o /tmp/transfermarkt.csv https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv
+          curl -L --fail --retry 3 -o /tmp/laliga.csv https://raw.githubusercontent.com/Sparsh22jn/la-liga-fantasy-optimizer/85644d1bbbf2e003242a5f0e0e384ece50dd3557/data/raw/api_football_laliga_players_2023_2024_full.csv
+          curl -L --fail --retry 3 -o /tmp/reep_people.csv https://raw.githubusercontent.com/withqwerty/reep/main/data/people.csv
+          curl -L --fail --retry 3 -o /tmp/reep_names.csv https://raw.githubusercontent.com/withqwerty/reep/main/data/names.csv
+      - name: Match unique identities and fill missing dates only
+        run: |
+          python3 <<'PY'
+          import csv, json, re, unicodedata
+          from collections import defaultdict
+          from datetime import datetime
+          DATA = 'football-challenge-13-auction-data.json'
+          def norm(value):
+              value = unicodedata.normalize('NFKD', str(value or ''))
+              value = ''.join(c for c in value if not unicodedata.combining(c))
+              return re.sub(r'[^a-z0-9]+', ' ', value.lower()).strip()
+          profiles = defaultdict(set)
+          def add_csv(path, name_fields, dob_field, date_format, suffix=False):
+              with open(path, newline='', encoding='utf-8-sig') as f:
+                  reader = csv.DictReader(f)
+                  fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
+                  cols = [fields.get(x) for x in name_fields]
+                  dob_col = fields.get(dob_field)
+                  if not dob_col or not any(cols):
+                      raise SystemExit('CSV missing required columns: '+path+' '+str(reader.fieldnames))
+                  for row in reader:
+                      raw = (row.get(dob_col) or '').strip()
+                      try: dob = datetime.strptime(raw, date_format).strftime('%Y-%m-%d')
+                      except ValueError: continue
+                      for col in cols:
+                          if not col: continue
+                          candidate = row.get(col) or ''
+                          if suffix: candidate = re.sub(r'\s*\(\d+\)\s*$', '', candidate).strip()
+                          key = norm(candidate)
+                          if key: profiles[key].add(dob)
+          add_csv('/tmp/transfermarkt.csv', ['player_name','name_in_home_country'], 'date_of_birth', '%Y-%m-%d', True)
+          add_csv('/tmp/laliga.csv', ['player_name'], 'birth_date', '%Y-%m-%d')
+          # Reep: 444k people across 30+ providers. Only player entities are eligible.
+          qid_dates = defaultdict(set)
+          reep_names = defaultdict(set)
+          with open('/tmp/reep_people.csv', newline='', encoding='utf-8-sig') as f:
+              reader = csv.DictReader(f)
+              fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
+              required = ['type','name','date_of_birth','key_wikidata']
+              if any(x not in fields for x in required):
+                  raise SystemExit('Reep people.csv missing required columns: '+str(reader.fieldnames))
+              for row in reader:
+                  if (row.get(fields['type']) or '').strip().lower() != 'player': continue
+                  raw = (row.get(fields['date_of_birth']) or '').strip()
+                  try: dob = datetime.strptime(raw, '%Y-%m-%d').strftime('%Y-%m-%d')
+                  except ValueError: continue
+                  qid = (row.get(fields['key_wikidata']) or '').strip()
+                  for field in ('name','full_name'):
+                      col = fields.get(field)
+                      key = norm(row.get(col) if col else '')
+                      if key: profiles[key].add(dob)
+                  if qid: qid_dates[qid].add(dob)
+          # Attach verified alternate names to the player's Wikidata identity.
+          with open('/tmp/reep_names.csv', newline='', encoding='utf-8-sig') as f:
+              reader = csv.DictReader(f)
+              fields = {x.strip().lower(): x for x in (reader.fieldnames or [])}
+              if not all(x in fields for x in ('key_wikidata','alias')):
+                  raise SystemExit('Reep names.csv missing QID/alias columns: '+str(reader.fieldnames))
+              for row in reader:
+                  qid = (row.get(fields['key_wikidata']) or '').strip()
+                  alias = norm(row.get(fields['alias']))
+                  dates = qid_dates.get(qid,set())
+                  if alias and len(dates)==1: profiles[alias].update(dates)
+          data = json.load(open(DATA, encoding='utf-8'))
+          updated = ambiguous = not_found = 0
+          for player in data.get('players', []):
+              if player.get('b'): continue
+              dates = profiles.get(norm(player.get('n')), set())
+              if len(dates)==1:
+                  player['b'] = next(iter(dates)); updated += 1
+              elif len(dates)>1: ambiguous += 1
+              else: not_found += 1
+          with open(DATA, 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+          print(f'Fechas nuevas añadidas: {updated}')
+          print(f'Nombres ambiguos omitidos: {ambiguous}')
+          print(f'Sin coincidencia exacta: {not_found}')
+          print(f'Nombres fuente con fecha: {len(profiles)}')
+          print(f'Identidades Wikidata de jugadores: {len(qid_dates)}')
+          PY
+      - name: Commit recovered dates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add football-challenge-13-auction-data.json .github/run-auction-dob-recovery.json
+          git commit -m "Recover auction player birth dates from international register"
+          git push

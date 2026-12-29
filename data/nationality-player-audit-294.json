@@ -1,0 +1,2011 @@
+{
+  "audit": "Football Challenge 15.0 — Bloque 1, auditoría integral",
+  "scope": "Apariciones con la selección absoluta masculina (partidos internacionales A); no se cuentan selecciones juveniles.",
+  "question_count": 452,
+  "country_count": 25,
+  "unique_player_count": 294,
+  "source_method": "Cruce de los 294 nombres de los tríos correctos con registros de internacionalidades y bases de apariciones de cada selección; casos de doble asociación anotados por separado.",
+  "sources_by_country": {
+    "Portugal": {
+      "url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "alt": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    "Alemania": {
+      "url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    "Marruecos": {
+      "url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    "España": {
+      "url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "alt": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    "México": {
+      "url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    "Francia": {
+      "url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    "Argentina": {
+      "url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    "Dinamarca": {
+      "url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    "Senegal": {
+      "url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "alt": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    "Brasil": {
+      "url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    "Turquía": {
+      "url": "https://www.tff.org/default.aspx?pageID=319",
+      "alt": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    "Italia": {
+      "url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    "Polonia": {
+      "url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "alt": "https://www.scoutbase.football/nations/pol"
+    },
+    "Noruega": {
+      "url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    "Inglaterra": {
+      "url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "alt": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    "Países Bajos": {
+      "url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "alt": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    "Uruguay": {
+      "url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "alt": "https://www.auf.org.uy/"
+    },
+    "Costa de Marfil": {
+      "url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    "Colombia": {
+      "url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "alt": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    "Croacia": {
+      "url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    "Bélgica": {
+      "url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "alt": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    "Estados Unidos": {
+      "url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    "Camerún": {
+      "url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "alt": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    "Japón": {
+      "url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    "Suecia": {
+      "url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    }
+  },
+  "players": [
+    {
+      "player": "Bastian Schweinsteiger",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Franz Beckenbauer",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Gerd Müller",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Jürgen Klinsmann",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Karl-Heinz Rummenigge",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Lothar Matthäus",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Manuel Neuer",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Mats Hummels",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Mesut Özil",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Michael Ballack",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Miroslav Klose",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/",
+      "review_note": "Nació en Polonia, pero su trayectoria internacional absoluta fue con Alemania.",
+      "review_note_source_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Oliver Kahn",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Philipp Lahm",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Thomas Müller",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Toni Kroos",
+      "country": "Alemania",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/germany/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Ariel Ortega",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Carlos Tévez",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Claudio Caniggia",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Esteban Cambiasso",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Gabriel Batistuta",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Gonzalo Higuaín",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Hernán Crespo",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Javier Mascherano",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Javier Zanetti",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Juan Román Riquelme",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Lionel Messi",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Mario Kempes",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Pablo Aimar",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Sergio Agüero",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Ángel Di María",
+      "country": "Argentina",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/arg-recintlp.html"
+    },
+    {
+      "player": "Cafu",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Dani Alves",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Dunga",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Jairzinho",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Kaká",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Neymar",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Pelé",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Rivaldo",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Rivellino",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Roberto Carlos",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Romário",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Ronaldinho",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Ronaldo Nazário",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Sócrates",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Vinícius Júnior",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Zico",
+      "country": "Brasil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/braz-recintlp.html"
+    },
+    {
+      "player": "Dries Mertens",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Eden Hazard",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Jan Vertonghen",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Kevin De Bruyne",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Marc Wilmots",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Romelu Lukaku",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Thibaut Courtois",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Thomas Vermaelen",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Toby Alderweireld",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Vincent Kompany",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Youri Tielemans",
+      "country": "Bélgica",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/belg-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/belgium/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Alex Song",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "André Onana",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Eric Maxim Choupo-Moting",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Geremi",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Lauren",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "review_note": "Incluido por sus internacionalidades con la selección absoluta de Camerún.",
+      "review_note_source_url": "https://www.rsssf.org/tablesk/kam-intres.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Patrick Mboma",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Roger Milla",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Samuel Eto'o",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Vincent Aboubakar",
+      "country": "Camerún",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kam-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tablesk/kam-intres.html"
+    },
+    {
+      "player": "Carlos Valderrama",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "David Ospina",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Faustino Asprilla",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Freddy Rincón",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Iván Córdoba",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Jackson Martínez",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "James Rodríguez",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Juan Cuadrado",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Luis Díaz",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Mario Yepes",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Radamel Falcao",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "René Higuita",
+      "country": "Colombia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/col-recintlp.html",
+      "secondary_evidence_url": "https://www.11v11.com/teams/colombia/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Didier Drogba",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Didier Zokora",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Franck Kessié",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Gervinho",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Kolo Touré",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Salomon Kalou",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Seydou Doumbia",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Wilfried Bony",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Wilfried Zaha",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html",
+      "review_note": "Tiene 36 internacionalidades con Costa de Marfil y también disputó dos partidos con Inglaterra; el cambio de asociación está documentado.",
+      "review_note_source_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Yaya Touré",
+      "country": "Costa de Marfil",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ivo-recintlp.html"
+    },
+    {
+      "player": "Darijo Srna",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Davor Šuker",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Ivan Perišić",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Ivan Rakitić",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Joško Gvardiol",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Luka Modrić",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Marcelo Brozović",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Mario Mandžukić",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Mateo Kovačić",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Robert Prosinečki",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html",
+      "review_note": "Disputó 15 partidos con Yugoslavia y 49 con Croacia; se incluye en Croacia porque sí representó a su selección absoluta.",
+      "review_note_source_url": "https://www.rsssf.org/miscellaneous/prosinecki-intl.html"
+    },
+    {
+      "player": "Vedran Ćorluka",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Zvonimir Boban",
+      "country": "Croacia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/kroa-recintlp.html"
+    },
+    {
+      "player": "Allan Simonsen",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Brian Laudrup",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Christian Eriksen",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Jon Dahl Tomasson",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Kasper Schmeichel",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Michael Laudrup",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Morten Olsen",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Peter Schmeichel",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Simon Kjær",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Thomas Gravesen",
+      "country": "Dinamarca",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/den-recintlp.html"
+    },
+    {
+      "player": "Andrés Iniesta",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Carles Puyol",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Cesc Fàbregas",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "David Silva",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "David Villa",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Fernando Hierro",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Fernando Torres",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Gerard Piqué",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Iker Casillas",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Luis Suárez Miramontes",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0",
+      "review_note": "No confundir con el delantero uruguayo del mismo nombre; fue internacional absoluto con España (32 partidos).",
+      "review_note_source_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Raúl González",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Sergio Busquets",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Sergio Ramos",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Xabi Alonso",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Xavi Hernández",
+      "country": "España",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/span-recintlp.html",
+      "secondary_evidence_url": "https://rfef.es/es/selecciones/jugadores/luis-suarez-0"
+    },
+    {
+      "player": "Brian McBride",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Christian Pulisic",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Claudio Reyna",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Clint Dempsey",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "DaMarcus Beasley",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Jozy Altidore",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Michael Bradley",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Tim Howard",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Weston McKennie",
+      "country": "Estados Unidos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/usa-recintlp.html"
+    },
+    {
+      "player": "Antoine Griezmann",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Claude Makélélé",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "David Trezeguet",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Didier Deschamps",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Eric Cantona",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Franck Ribéry",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Karim Benzema",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Kylian Mbappé",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Lilian Thuram",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Michel Platini",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Olivier Giroud",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Patrick Vieira",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html",
+      "review_note": "Nació en Senegal, pero representó a la selección absoluta de Francia.",
+      "review_note_source_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Paul Pogba",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Thierry Henry",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Zinedine Zidane",
+      "country": "Francia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/fran-recintlp.html"
+    },
+    {
+      "player": "Alan Shearer",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Ashley Cole",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Bobby Charlton",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "David Beckham",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Frank Lampard",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Gary Lineker",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Harry Kane",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "John Terry",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Jude Bellingham",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Michael Owen",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Paul Scholes",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Peter Crouch",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Rio Ferdinand",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Steven Gerrard",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Wayne Rooney",
+      "country": "Inglaterra",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/england/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.englandfootball.com/england/mens-senior-team/squad"
+    },
+    {
+      "player": "Alessandro Del Piero",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Alessandro Nesta",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Andrea Pirlo",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Christian Vieri",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Daniele De Rossi",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Fabio Cannavaro",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Filippo Inzaghi",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Francesco Totti",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Gennaro Gattuso",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Gianluca Zambrotta",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Gianluigi Buffon",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Giorgio Chiellini",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Marco Verratti",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Paolo Maldini",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Roberto Baggio",
+      "country": "Italia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/ital-recintlp.html"
+    },
+    {
+      "player": "Junichi Inamoto",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Keisuke Honda",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Maya Yoshida",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Shunsuke Nakamura",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Takefusa Kubo",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Takumi Minamino",
+      "country": "Japón",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/jap-recintlp.html"
+    },
+    {
+      "player": "Abdeljalil Hadda",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Achraf Hakimi",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Bono",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Hakim Ziyech",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Marouane Chamakh",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Medhi Benatia",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Mustapha Hadji",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Sofyan Amrabat",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Youssef En-Nesyri",
+      "country": "Marruecos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/maro-recintlp.html"
+    },
+    {
+      "player": "Andrés Guardado",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Carlos Salcido",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Cuauhtémoc Blanco",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Guillermo Ochoa",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Hirving Lozano",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Hugo Sánchez",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Javier Hernández",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Jorge Campos",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Luis Hernández",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Rafael Márquez",
+      "country": "México",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/mex-recintlp.html"
+    },
+    {
+      "player": "Erling Haaland",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Henning Berg",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "John Arne Riise",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "John Carew",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Joshua King",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Martin Ødegaard",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Morten Gamst Pedersen",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Ole Gunnar Solskjær",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Steffen Iversen",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Tore André Flo",
+      "country": "Noruega",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/noo-recintlp.html"
+    },
+    {
+      "player": "Arjen Robben",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Clarence Seedorf",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Dennis Bergkamp",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Edwin van der Sar",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Frank Rijkaard",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Johan Cruyff",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Marco van Basten",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Patrick Kluivert",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Rafael van der Vaart",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Robin van Persie",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Ronald Koeman",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Ruud Gullit",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Ruud van Nistelrooy",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Virgil van Dijk",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Wesley Sneijder",
+      "country": "Países Bajos",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/netherlands/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/ned-recintlp.html"
+    },
+    {
+      "player": "Grzegorz Lato",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Jakub Błaszczykowski",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Jerzy Dudek",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Kamil Glik",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Kazimierz Deyna",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Piotr Zieliński",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Robert Lewandowski",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Wojciech Szczęsny",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Zbigniew Boniek",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Łukasz Piszczek",
+      "country": "Polonia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/poland/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.scoutbase.football/nations/pol"
+    },
+    {
+      "player": "Bernardo Silva",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Bruno Fernandes",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Cristiano Ronaldo",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Deco",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html",
+      "review_note": "Nació en Brasil y representó a la selección absoluta de Portugal.",
+      "review_note_source_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Diogo Jota",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Eusébio",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "João Félix",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "João Moutinho",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Luís Figo",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Nani",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Paulo Futre",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Pepe",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html",
+      "review_note": "Nació en Brasil y representó a la selección absoluta de Portugal.",
+      "review_note_source_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/"
+    },
+    {
+      "player": "Ricardo Carvalho",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Ricardo Quaresma",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Rui Costa",
+      "country": "Portugal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/portugal/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/port-recintlp.html"
+    },
+    {
+      "player": "Demba Ba",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "El Hadji Diouf",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Habib Beye",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Henri Camara",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Idrissa Gueye",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Ismaïla Sarr",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Kalidou Koulibaly",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Papiss Cissé",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Sadio Mané",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Édouard Mendy",
+      "country": "Senegal",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/sene-recintlp.html",
+      "secondary_evidence_url": "https://www.rsssf.org/tabless/sene-intres.html"
+    },
+    {
+      "player": "Alexander Isak",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Anders Svensson",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Emil Forsberg",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Henrik Larsson",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Kim Källström",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Olof Mellberg",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Tomas Brolin",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Victor Lindelöf",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Zlatan Ibrahimović",
+      "country": "Suecia",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.rsssf.org/miscellaneous/zwed-recintlp.html"
+    },
+    {
+      "player": "Arda Turan",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Burak Yılmaz",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Cengiz Ünder",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Emre Belözoğlu",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Hakan Çalhanoğlu",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Hakan Şükür",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Hamit Altıntop",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Rüştü Reçber",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Tugay Kerimoğlu",
+      "country": "Turquía",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.tff.org/default.aspx?pageID=319",
+      "secondary_evidence_url": "https://www.rsssf.org/miscellaneous/tur-recintlp.html"
+    },
+    {
+      "player": "Diego Forlán",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Diego Godín",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Diego Lugano",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Edinson Cavani",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Enzo Francescoli",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Federico Valverde",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Fernando Muslera",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Héctor Scarone",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "José María Giménez",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Luis Suárez",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Obdulio Varela",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    },
+    {
+      "player": "Álvaro Recoba",
+      "country": "Uruguay",
+      "status": "confirmed_senior_A_team",
+      "evidence_url": "https://www.11v11.com/teams/uruguay/tab/stats/option/appearances/",
+      "secondary_evidence_url": "https://www.auf.org.uy/"
+    }
+  ]
+}

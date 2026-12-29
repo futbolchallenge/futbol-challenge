@@ -1,0 +1,41 @@
+name: Install Google Analytics 4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/install-google-analytics.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add GA4 tag to index.html
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = "G-C8XZJL1Q25"
+          if marker in s:
+              print("Google Analytics tag already present; no change needed.")
+              raise SystemExit(0)
+          tag = """\n<!-- Google Analytics 4 -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-C8XZJL1Q25"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-C8XZJL1Q25');\n</script>\n"""
+          if "<head>" not in s and "<head " not in s:
+              raise SystemExit("Could not find the HTML head element.")
+          import re
+          updated = s.replace("<head>", "<head>" + tag, 1)
+          if updated == s:
+              raise SystemExit("Could not insert Google Analytics tag.")
+          p.write_text(updated, encoding="utf-8")
+          PY
+      - name: Commit analytics installation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Instalar Google Analytics 4" && git push)
